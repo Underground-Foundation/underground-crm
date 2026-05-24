@@ -78,6 +78,7 @@ class CampaignSendEnqueueTests(TestCase):
 
         self.assertEqual(captured["func"], "underground_email.tasks.send_emails")
         self.assertEqual(captured["args"], ("abc123",))
+        self.assertEqual(captured["cluster"], "email")
 
     def test_scheduled_send_stores_send_emails_for_when_it_fires(self):
         """
@@ -90,3 +91,4 @@ class CampaignSendEnqueueTests(TestCase):
         self.assertEqual(captured, {}, "a scheduled send should not enqueue immediately")
         row = Schedule.objects.get(func="underground_email.tasks.send_emails")
         self.assertEqual(ast.literal_eval(row.args), ("abc123",))
+        self.assertEqual(row.cluster, "email")

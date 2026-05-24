@@ -1,18 +1,15 @@
 import hmac
 import json
 import logging
-from typing import (
-    Any,
-    cast,
-)
+from typing import cast
 
-from django.contrib.auth import get_user_model
 from django.http import (
     HttpRequest,
     HttpResponse,
 )
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
+from django_q.tasks import async_task
 
 from underground_email.api import (
     SMTP2GoEventType,
@@ -20,7 +17,7 @@ from underground_email.api import (
 )
 from underground_email.tasks import (
     get_smtp2go_key,
-    handle_spam_or_unsubscription,
+    process_webhook_event,
 )
 
 logger = logging.getLogger(__name__)
@@ -56,14 +53,9 @@ def email_webhook(request: HttpRequest) -> HttpResponse:
         logger.error("No recipient was specified in this webhook body: %s", request.body)
         return HttpResponse(status=200)  # No retries are going to happen anyway
     if event_type in (SMTP2GoEventType.SPAM, SMTP2GoEventType.UNSUBSCRIBED):
-        Person = get_user_model()
-        recipient = Person.objects.filter(
-            email=Person.objects.normalize_email(recipient_email)
-        ).first()
-        if recipient is None:
-            logger.warning("Ignoring %s event about unknown person %s", event_type, recipient_email)
-            return HttpResponse(status=200)
-        handle_spam_or_unsubscription(payload, recipient=recipient)
+        # Acknowledged straight away and applied by the email cluster, so that a burst of
+        # reports after a campaign does not hold web workers or database connections.
+        async_task(process_webhook_event, payload, recipient_email, cluster="email")
     elif event_type in SMTP2GoEventType:
         logger.info("Ignoring %s event about %s", event_type, recipient_email)
     else:

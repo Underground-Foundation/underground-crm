@@ -244,6 +244,28 @@ domain, which is maintained by hand and is often still "example.com". The obsole
 directive is switched off (`ROBOTS_USE_HOST = False`). The models of django-robots are
 third-party, so their primary keys and migrations are not ours to change.
 
+## Process separation
+
+The same codebase runs as three kinds of process, sharing one database and one Redis:
+
+1. **Web** (gunicorn, or `manage.py runserver`): pages, the Wagtail and Django admins, the
+   API and webhooks. SMTP2Go's spam and unsubscription reports are acknowledged at once
+   and queued for the email cluster.
+2. **Default cluster** (`manage.py qcluster`): the CRM's own queued tasks, such as
+   geocoding, profile pictures and confirmation emails.
+3. **Email cluster** (`Q_CLUSTER_NAME=email manage.py qcluster`): campaign sends and their
+   batches, collecting campaign results, and webhook reports.
+
+A campaign of many batches therefore cannot take every worker away from the CRM's tasks.
+A task goes to the email cluster when it is queued with `async_task(..., cluster="email")`
+or scheduled with `schedule(..., cluster="email")`; a task that runs on the email cluster
+and queues another without naming a cluster keeps it there. Only the cluster that a
+`Schedule` names will run it. The email cluster is configured under `ALT_CLUSTERS` in
+`Q_CLUSTER` and inherits the default cluster's timeout and retry.
+
+`DB_CONN_MAX_AGE` (default 600 seconds) sets how long a database connection is reused;
+set it to 0 behind PgBouncer in transaction pooling mode.
+
 ## Addressr (Australian address search)
 
 `docker-compose.yml` runs Addressr backed by OpenSearch. The G-NAF dataset

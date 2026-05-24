@@ -49,6 +49,16 @@ class EmailResultsScheduleTest(django.test.TestCase):
         )
         self.assertEqual(schedule.next_run, sent_at + EMAIL_RESULTS_DELAY)
 
+    def test_the_results_are_collected_by_the_email_cluster(self):
+        schedule = schedule_email_results(generate_base64_id())
+
+        self.assertEqual(
+            Schedule.objects.get(pk=schedule.pk).cluster,
+            "email",
+            "Only the cluster that a schedule names runs it, and without a name that is "
+            "the default cluster rather than the one that handles campaigns.",
+        )
+
 
 class EmailEngagementTest(django.test.TestCase):
     def setUp(self) -> None:

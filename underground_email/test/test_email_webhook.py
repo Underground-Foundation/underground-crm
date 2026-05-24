@@ -5,6 +5,7 @@ email. Each test posts a payload through the real URL, as SMTP2Go would.
 
 import json
 from typing import Any
+from unittest.mock import patch
 
 import django.test
 from django.contrib.auth import get_user_model
@@ -13,6 +14,7 @@ from django.test import override_settings
 from django.urls import reverse
 
 from underground_email.api import SMTP2GoEventType
+from underground_email.tasks import process_webhook_event
 
 Person = get_user_model()
 
@@ -22,9 +24,22 @@ WEBHOOK_SECRET = "3f2b8c1e-7a4d-4e96-b0d5-92c6a1f4e837"
 AUTHORIZATION = f"Bearer {WEBHOOK_SECRET}"
 
 
-@override_settings(SMTP2GO_WEBHOOK_SECRET=WEBHOOK_SECRET)
-class EmailWebhookAuthorizationTest(django.test.TestCase):
+def _run_now(func, *args, **_q_options):
+    """Stands in for async_task, running the queued task as the email cluster would."""
+    return func(*args)
+
+
+class _QueueRunsAtOnce(django.test.TestCase):
     def setUp(self) -> None:
+        patcher = patch("underground_email.views.webhooks.async_task", side_effect=_run_now)
+        self.async_task = patcher.start()
+        self.addCleanup(patcher.stop)
+
+
+@override_settings(SMTP2GO_WEBHOOK_SECRET=WEBHOOK_SECRET)
+class EmailWebhookAuthorizationTest(_QueueRunsAtOnce):
+    def setUp(self) -> None:
+        super().setUp()
         self.recipient = Person.objects.create_user(
             email=RECIPIENT_EMAIL,
             password="correct-horse-battery",
@@ -97,8 +112,9 @@ class EmailWebhookAuthorizationTest(django.test.TestCase):
 
 
 @override_settings(SMTP2GO_WEBHOOK_SECRET=WEBHOOK_SECRET)
-class EmailWebhookTest(django.test.TestCase):
+class EmailWebhookTest(_QueueRunsAtOnce):
     def setUp(self) -> None:
+        super().setUp()
         self.recipient = Person.objects.create_user(
             email=RECIPIENT_EMAIL,
             password="correct-horse-battery",
@@ -177,3 +193,32 @@ class EmailWebhookTest(django.test.TestCase):
             "SMTP2Go cannot do anything about an address we do not hold, so this is "
             "logged on our side rather than reported back to it as a failure.",
         )
+
+    def test_reports_are_queued_on_the_email_cluster(self) -> None:
+        for event_type in (SMTP2GoEventType.SPAM, SMTP2GoEventType.UNSUBSCRIBED):
+            with self.subTest(event_type=event_type):
+                self.async_task.reset_mock()
+                payload = {"event": event_type, "rcpt": RECIPIENT_EMAIL, "subject": SUBJECT}
+
+                self._post_event(**payload)
+
+                self.async_task.assert_called_once_with(
+                    process_webhook_event, payload, RECIPIENT_EMAIL, cluster="email"
+                )
+
+    def test_other_events_queue_nothing(self) -> None:
+        response = self._post_event(event=SMTP2GoEventType.DELIVERED, rcpt=RECIPIENT_EMAIL)
+
+        self.assertEqual(response.status_code, 200)
+        self.async_task.assert_not_called()
+
+    def test_a_body_that_is_not_json_is_refused(self) -> None:
+        response = self.client.post(
+            reverse("email_webhook"),
+            data="not-valid-json",
+            content_type="application/json",
+            headers={"Authorization": AUTHORIZATION},
+        )
+
+        self.assertEqual(response.status_code, 400)
+        self.async_task.assert_not_called()

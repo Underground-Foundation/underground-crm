@@ -335,6 +335,9 @@ def schedule_email_results(
         task_name=f"email_results_{campaign_utm_id}",
         schedule_type=Schedule.ONCE,
         next_run=(now or timezone.now()) + EMAIL_RESULTS_DELAY,
+        # Only the cluster a schedule names will run it, and campaign work belongs on the
+        # email cluster (see Q_CLUSTER in settings.py).
+        cluster="email",
     )
 
 
@@ -464,6 +467,21 @@ def handle_spam_or_unsubscription(
     if persist:
         recipient.save(update_fields=updated_fields)
     return True
+
+
+def process_webhook_event(payload: WebhookEmailDict, recipient_email: str) -> None:
+    """Apply a spam report or unsubscription that SMTP2Go delivered to email_webhook.
+
+    The view queues this on the email cluster and acknowledges the delivery at once,
+    rather than updating the person while SMTP2Go waits for its response."""
+    Person = get_user_model()
+    recipient = Person.objects.filter(email=Person.objects.normalize_email(recipient_email)).first()
+    if recipient is None:
+        logger.warning(
+            "Ignoring %s event about unknown person %s", payload.get("event"), recipient_email
+        )
+        return
+    handle_spam_or_unsubscription(payload, recipient=recipient)
 
 
 def process_email_rejection(

@@ -79,12 +79,19 @@ python manage.py createsuperuser
 python manage.py runserver
 ```
 
-In a second terminal, run the queue cluster:
+In a second terminal, run the default queue cluster, which handles the CRM's own tasks:
 ```shell
 python manage.py qcluster
 ```
 
-In a third terminal, run the associated Docker containers:
+In a third terminal, run the email queue cluster, which sends campaigns and applies
+SMTP2Go's reports of spam and unsubscriptions. Nothing else runs those tasks, so every
+deployment needs this cluster as well as the default one:
+```shell
+Q_CLUSTER_NAME=email python manage.py qcluster
+```
+
+In a fourth terminal, run the associated Docker containers:
 ```shell
 ./start_containers.sh
 ```

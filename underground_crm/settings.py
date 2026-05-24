@@ -179,6 +179,18 @@ CACHES = {
 }
 
 # https://django-q2.readthedocs.io/en/master/brokers.html#redis
+# https://django-q2.readthedocs.io/en/master/configure.html#alt-clusters
+#
+# Two clusters share this configuration, so that a campaign going out cannot take every
+# worker away from the CRM's own tasks (geocoding, profile pictures, confirmation emails):
+#
+#   python manage.py qcluster                       # the default cluster
+#   Q_CLUSTER_NAME=email python manage.py qcluster  # the email cluster
+#
+# A task goes to the email cluster when it is queued with async_task(..., cluster="email")
+# or scheduled with schedule(..., cluster="email"), and a task that a task on the email
+# cluster queues stays there unless it names another cluster. Nothing else runs email
+# tasks, so a deployment must start both clusters or campaigns will never be sent.
 Q_CLUSTER = {
     "name": "underground_crm",
     "redis": _REDIS_URL,
@@ -200,6 +212,12 @@ Q_CLUSTER = {
     # relationship: correct if the broker is ever swapped for one that does acknowledge,
     # and quiet in the logs either way.
     "retry": 180,
+    # Each key names a cluster, and its queue in Redis; the settings here override the
+    # ones above for that cluster. django-q2 ignores a "name" given here, so every cluster
+    # keeps the default one, which signs and verifies the task packages they share.
+    "ALT_CLUSTERS": {
+        "email": {},
+    },
 }
 
 _TRUE_VALUES = frozenset({"true", "1", "yes", "on"})
@@ -414,6 +432,12 @@ if _pg_name:
             "PASSWORD": os.environ.get("PGPASSWORD", ""),
             "HOST": os.environ.get("PGHOST", ""),
             "PORT": os.environ.get("PGPORT", "5432"),
+            # Reuse a connection for up to ten minutes rather than opening one per request.
+            # Set DB_CONN_MAX_AGE=0 to go back to one per request, which PgBouncer needs in
+            # transaction pooling mode.
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "600")),
+            # Checks that a reused connection still works before a request relies on it.
+            "CONN_HEALTH_CHECKS": True,
         }
     }
 else:
