@@ -315,7 +315,7 @@ Get the cookie file using e.g. the Chrome extension
 
 Get the user agent from e.g. <https://whatmyuseragent.com/>
 
-### Fetch scripts
+### Fetching scripts
 
 The `migration/` directory contains Python scripts for fetching data from the
 legacy CRM and writing newline-delimited JSON to stdout. They use the functions
