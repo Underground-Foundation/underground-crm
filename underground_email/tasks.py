@@ -244,6 +244,9 @@ def send_email_batch(campaign_utm_id: str, start_id: Optional[str], end_id: Opti
     sent_count = 0
 
     with requests.Session() as session:
+        # We could've used the SMTP2Go client here, but then we couldn't reuse the Session.
+        # Reusing it saves significant overhead. Recreating our own client also means we
+        # can use the regional endpoint.
         session.headers["X-Smtp2go-Api-Key"] = _api_key()
         for person in recipients:
             try:
