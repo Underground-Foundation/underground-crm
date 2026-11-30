@@ -13,7 +13,6 @@ URLs are indicative of legacy assets is defined in underground_crm/legacy_assets
 """
 
 import logging
-import os
 from pathlib import Path
 
 from django.conf import settings
