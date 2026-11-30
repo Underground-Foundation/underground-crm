@@ -102,11 +102,16 @@ def fetch_private_notes(
             if act.get("type") == "profile_private_note":
                 related = act.get("relatedSignups", {})
                 subject = related.get("signup", {})
+                subject_id = subject.get("id")
+                if not subject_id:
+                    # The private notes will display in the history for the author and for the subject. When they
+                    # appear for the author, the subject lacks details
+                    continue
                 author = related.get("author", {})
                 notes.append(
                     {
                         "activity_id": act["id"],
-                        "person_legacy_id": subject.get("id") or legacy_person_id,
+                        "person_legacy_id": subject_id,
                         "person_name": subject.get("name", ""),
                         "author_legacy_id": author.get("id"),
                         "author_name": author.get("name", ""),
