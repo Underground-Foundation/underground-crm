@@ -5,6 +5,7 @@ Shared utilities for legacy CRM import management commands.
 import html
 import http.cookiejar
 import json
+import logging
 import os
 import random
 import re
@@ -17,6 +18,8 @@ from pathlib import Path
 from typing import Optional, List, Dict, Iterator
 
 from django.core.management.base import CommandError
+
+logger = logging.getLogger(__name__)
 
 
 def require_env(name):
@@ -67,8 +70,8 @@ def fetch_private_notes(
     """
     Return all private note activities for a person from the legacy CRM admin endpoint.
 
-    Each returned dict has keys: activity_id, person_legacy_id, author_legacy_id,
-    text, created_at.
+    Each returned dict has keys: activity_id, person_legacy_id, person_name,
+    author_legacy_id, author_name, text, is_private, created_at.
     """
     notes: list[dict] = []
     page = 1
@@ -83,6 +86,9 @@ def fetch_private_notes(
                 "type_id": "",
             }
         )
+        # This is the endpoint called from within the browser − see that we're setting the referrer
+        # as if we're on the admin page. If we'd called
+        # https://nationbuilder.com/api/v2/reference#get-/api/v2/signups, see that only one "note" exists.
         url = f"{legacy_admin_url}/admin/activities/signup.json?{params}"
         req = urllib.request.Request(
             url,
@@ -98,12 +104,22 @@ def fetch_private_notes(
         for act in activities:
             if act.get("type") == "profile_private_note":
                 related = act.get("relatedSignups", {})
+                subject = related.get("signup", {})
+                subject_id = subject.get("id")
+                if not subject_id:
+                    # The private notes will display in the history for the author and for the subject. When they
+                    # appear for the author, the subject lacks details
+                    continue
+                author = related.get("author", {})
                 notes.append(
                     {
                         "activity_id": act["id"],
-                        "person_legacy_id": related.get("signup", {}).get("id") or legacy_person_id,
-                        "author_legacy_id": related.get("author", {}).get("id"),
+                        "person_legacy_id": subject_id,
+                        "person_name": subject.get("name", ""),
+                        "author_legacy_id": author.get("id"),
+                        "author_name": author.get("name", ""),
                         "text": extract_note_text(act.get("oneliner", "")),
+                        "is_private": act.get("isPrivate", True),
                         "created_at": act.get("timestamp", ""),
                     }
                 )
@@ -174,7 +190,8 @@ def make_legacy_api_headers(api_token: str, user_agent: str) -> dict:
 
 
 def _normalize_interaction(contact: dict) -> dict:
-    return {
+    # A 'contact' occurred between the author/sender and the recipient
+    result = {
         "contact_id": contact.get("contact_id"),
         "person_legacy_id": contact.get("person_id") or contact.get("recipient_id"),
         "author_legacy_id": contact.get("author_id") or contact.get("sender_id"),
@@ -183,9 +200,22 @@ def _normalize_interaction(contact: dict) -> dict:
         "status": contact.get("status", "") or "",
         "created_at": contact.get("created_at", ""),
     }
+    if not result["person_legacy_id"]:
+        logger.warning(
+            f"Skipping interaction {result['contact_id']} of author {result['author_legacy_id']} with a missing user"
+        )
+        return None
+    elif result["author_legacy_id"] and result["author_legacy_id"] == result["person_legacy_id"]:
+        # An interaction with oneself
+        logger.warning(
+            f"Skipping interaction {result['contact_id']} of person {result['person_legacy_id']} with themselves"
+        )
+        return None
+    else:
+        return result
 
 
-def _get_legacy_api_json(
+def get_legacy_api_json(
     legacy_admin_url: str, path: str, api_headers: dict, params: dict | None = None
 ):
     url = f"{legacy_admin_url}{path}"
@@ -200,12 +230,12 @@ def fetch_interactions_for_person(
     legacy_admin_url: str, api_headers: dict, legacy_person_id: int
 ) -> tuple[list[dict] | None, int]:
     """Return (normalized interactions, status) for a single legacy person ID."""
-    data, status = _get_legacy_api_json(
+    data, status = get_legacy_api_json(
         legacy_admin_url, f"/api/v1/people/{legacy_person_id}/contacts", api_headers, {"limit": 100}
     )
     if status != 200:
         return None, status
-    return [_normalize_interaction(c) for c in data.get("results", [])], status
+    return [n for n in (_normalize_interaction(c) for c in data.get("results", [])) if n], status
 
 
 def fetch_all_interactions(legacy_admin_url: str, api_headers: dict, stdout=None) -> list[dict]:
@@ -219,7 +249,7 @@ def fetch_all_interactions(legacy_admin_url: str, api_headers: dict, stdout=None
         if next_cursor:
             params["next"] = next_cursor
 
-        data, status = _get_legacy_api_json(
+        data, status = get_legacy_api_json(
             legacy_admin_url, "/api/v1/contacts", api_headers, params
         )
         if status != 200:
@@ -230,7 +260,9 @@ def fetch_all_interactions(legacy_admin_url: str, api_headers: dict, stdout=None
         page += 1
 
         for contact in results:
-            interactions.append(_normalize_interaction(contact))
+            interaction = _normalize_interaction(contact)
+            if interaction:
+                interactions.append(interaction)
 
         if stdout and page % 5 == 0:
             stdout.write(f"  Fetched {len(interactions)} interactions so far (page {page})...")
@@ -316,7 +348,7 @@ def read_page_graph(pages_file: Path) -> List[PageNode]:
             if page.parent:
                 page.parent.children.append(page)  # Doubly linked
             else:
-                print(
+                logger.warning(
                     f"Page {page.slug} is being skipped from the graph because its parent {page.parent_id} is not here"
                 )
         else:
