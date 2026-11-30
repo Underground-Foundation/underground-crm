@@ -280,3 +280,7 @@ verb form is only correct when the identifier literally names the action of unsu
 Please use US English spelling for the documentation too, but maintain clearer grammar than
 mainstream US parlance. Comments (and your own speech) should always be clear prose, never
 "keyword soup". A "grammar Nazi" should not be able to criticize you for omitting words.
+
+Please use client libraries where possible − if we're calling SMTP2Go for instance, and they provide a
+library to call their service from our application, then we need a great reason to reinvent such a client,
+rather than using the ready-made one.
