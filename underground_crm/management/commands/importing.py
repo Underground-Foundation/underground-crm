@@ -187,7 +187,8 @@ def make_legacy_api_headers(api_token: str, user_agent: str) -> dict:
 
 
 def _normalize_interaction(contact: dict) -> dict:
-    return {
+    # A 'contact' occurred between the author/sender and the recipient
+    result = {
         "contact_id": contact.get("contact_id"),
         "person_legacy_id": contact.get("person_id") or contact.get("recipient_id"),
         "author_legacy_id": contact.get("author_id") or contact.get("sender_id"),
@@ -196,6 +197,19 @@ def _normalize_interaction(contact: dict) -> dict:
         "status": contact.get("status", "") or "",
         "created_at": contact.get("created_at", ""),
     }
+    if not result["person_legacy_id"]:
+        print(
+            f"Skipping interaction {result['contact_id']} of author {result['author_legacy_id']} with a missing user"
+        )
+        return None
+    elif result["author_legacy_id"] and result["author_legacy_id"] == result["person_legacy_id"]:
+        # An interaction with oneself
+        print(
+            f"Skipping interaction {result['contact_id']} of person {result['person_legacy_id']} with themselves"
+        )
+        return None
+    else:
+        return result
 
 
 def get_legacy_api_json(
@@ -218,7 +232,7 @@ def fetch_interactions_for_person(
     )
     if status != 200:
         return None, status
-    return [_normalize_interaction(c) for c in data.get("results", [])], status
+    return [n for n in (_normalize_interaction(c) for c in data.get("results", [])) if n], status
 
 
 def fetch_all_interactions(legacy_admin_url: str, api_headers: dict, stdout=None) -> list[dict]:
@@ -243,7 +257,9 @@ def fetch_all_interactions(legacy_admin_url: str, api_headers: dict, stdout=None
         page += 1
 
         for contact in results:
-            interactions.append(_normalize_interaction(contact))
+            interaction = _normalize_interaction(contact)
+            if interaction:
+                interactions.append(interaction)
 
         if stdout and page % 5 == 0:
             stdout.write(f"  Fetched {len(interactions)} interactions so far (page {page})...")
