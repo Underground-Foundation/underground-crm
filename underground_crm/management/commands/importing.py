@@ -5,6 +5,7 @@ Shared utilities for legacy CRM import management commands.
 import html
 import http.cookiejar
 import json
+import logging
 import os
 import random
 import re
@@ -17,6 +18,8 @@ from pathlib import Path
 from typing import Optional, List, Dict, Iterator
 
 from django.core.management.base import CommandError
+
+logger = logging.getLogger(__name__)
 
 
 def require_env(name):
@@ -198,13 +201,13 @@ def _normalize_interaction(contact: dict) -> dict:
         "created_at": contact.get("created_at", ""),
     }
     if not result["person_legacy_id"]:
-        print(
+        logger.warning(
             f"Skipping interaction {result['contact_id']} of author {result['author_legacy_id']} with a missing user"
         )
         return None
     elif result["author_legacy_id"] and result["author_legacy_id"] == result["person_legacy_id"]:
         # An interaction with oneself
-        print(
+        logger.warning(
             f"Skipping interaction {result['contact_id']} of person {result['person_legacy_id']} with themselves"
         )
         return None
@@ -345,7 +348,7 @@ def read_page_graph(pages_file: Path) -> List[PageNode]:
             if page.parent:
                 page.parent.children.append(page)  # Doubly linked
             else:
-                print(
+                logger.warning(
                     f"Page {page.slug} is being skipped from the graph because its parent {page.parent_id} is not here"
                 )
         else:
