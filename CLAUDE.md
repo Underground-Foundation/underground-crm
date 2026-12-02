@@ -130,6 +130,12 @@ Current commands:
   `PersonNote`. With `--from-file <path>`, reads notes from a file previously written by
   `export_legacy_private_notes`; otherwise fetches them directly from the legacy CRM using the
   same cookie-based auth as that command. Idempotent via `legacy_activity_id` deduplication.
+- `grant_permissions_to_authors [--dry-run]` — for every page with an `author` (currently
+  `BlogPost`) whose author has an active membership, makes sure that the author can edit the
+  page in the CMS. An author who cannot is added to a page-editing group granting CMS access
+  and Wagtail's "change" permission on that page alone; such a group is reused when it already
+  exists. Page permissions themselves are Wagtail's own (`GroupPagePermission`), not
+  django-guardian's. The command never revokes anything.
 
 The donation migration commands live in `underground_payments/management/commands/` and are described
 in `docs/migrating_finances.md`.
