@@ -74,6 +74,11 @@ migration/                One-off data migration scripts (not Django management 
   changed. If federation across CRM instances requires stable page identifiers, add a
   secondary `UUIDField` (non-PK, `unique=True`) to the relevant page model rather than
   attempting to change the PK.
+- **Permission records:** each federated instance inevitably enforces its own permissions,
+  so permission records (Django's `Group`, Wagtail's `GroupPagePermission`, and the like)
+  are never merged between instances and never need to support migration. They may
+  therefore keep integer primary keys. The UUID convention above is for data that
+  instances share.
 - `Person.legacy_id` — integer ID from the previous CRM, used only during migration for
   lookups and deduplication. Nullable, unique. (The only sequential integers are these
   `legacy_*` fields imported from the previous system.)

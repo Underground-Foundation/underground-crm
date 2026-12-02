@@ -18,6 +18,14 @@ their changes for moderation.
 The command only ever grants permissions. It never takes a group away from an author
 whose membership has lapsed.
 
+The groups and page permissions created here keep the integer primary keys of Django's
+``Group`` and Wagtail's ``GroupPagePermission`` rather than the UUIDs used elsewhere in
+this library. That is deliberate. Each federated instance inevitably enforces its own
+permissions, deciding for itself who may edit what, so permission records are never
+merged between instances and never need to be migrated from one to another. The UUID
+convention exists to let records be merged without primary-key collisions, so it does not
+apply to them.
+
 Usage:
     python manage.py grant_permissions_to_authors
     python manage.py grant_permissions_to_authors --dry-run
