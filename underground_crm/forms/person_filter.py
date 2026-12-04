@@ -8,6 +8,7 @@ from django.utils.translation import gettext_lazy as _
 
 from underground_crm.models.filter import (
     FIELD_OPERATORS,
+    ID_FIELD,
     INTERACTION_BETWEEN_OPERATOR,
     INTERACTION_FIELD,
     INTERACTION_UNTIL_KEY,
@@ -17,7 +18,10 @@ from underground_crm.models.filter import (
     MEMBERSHIP_START_DATE_KEY,
     MEMBERSHIP_START_DATE_LOOKUPS,
     PERSON_FILTER_FIELDS,
+    MAX_ID_DIVISOR,
+    MIN_ID_DIVISOR,
     PeopleFilter,
+    parse_id_division,
     parse_membership_since,
     parse_membership_type_id,
     parse_rule_date,
@@ -57,6 +61,8 @@ class QueryBuilderWidget(forms.Textarea):
         attrs["data-membership-type-placeholder"] = str(_("Choose a membership type"))
         # The word between the two dates of "had an interaction between".
         attrs["data-period-conjunction"] = str(_("and"))
+        # The words between the divisor and the remainder of an ID condition.
+        attrs["data-remainder-conjunction"] = str(_("leaves a remainder of"))
         return attrs
 
 
@@ -92,7 +98,8 @@ class PeopleFilterAdminForm(forms.ModelForm):
     def clean_criteria(self) -> dict[str, Any]:
         """
         Require a membership condition to name an existing type, and a time or date
-        if it needs one, and require an interaction condition to give a valid period.
+        if it needs one, require an interaction condition to give a valid period, and
+        require an ID condition to give a divisor and a remainder that it can leave.
         """
         criteria: dict[str, Any] = self.cleaned_data["criteria"]
         for rule in _rules_on(criteria, MEMBERSHIP_FIELD):
@@ -133,4 +140,14 @@ class PeopleFilterAdminForm(forms.ModelForm):
                             "cannot come before its start date."
                         )
                     )
+        for rule in _rules_on(criteria, ID_FIELD):
+            if parse_id_division(rule) is None:
+                raise ValidationError(
+                    _(
+                        "Each ID condition needs a whole number from %(minimum)d to "
+                        "%(maximum)d to divide by, and a remainder from 0 to one less "
+                        "than that number."
+                    ),
+                    params={"minimum": MIN_ID_DIVISOR, "maximum": MAX_ID_DIVISOR},
+                )
         return criteria

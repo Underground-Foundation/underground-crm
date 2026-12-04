@@ -4,7 +4,10 @@ from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.db import models
-from django.db.models import Q
+from django.db.models import CharField, Q, Value
+from django.db.models.expressions import Combinable
+from django.db.models.functions import Cast, Lower, Replace, StrIndex, Substr
+from django.db.models.lookups import Exact
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -47,10 +50,30 @@ INTERACTION_SINCE_OPERATOR = "since"
 INTERACTION_BETWEEN_OPERATOR = "between"
 INTERACTION_UNTIL_KEY = "until"
 
+# The pseudo-field of an ID condition, which reads a person's UUID as one hexadecimal
+# number and matches the people whose number leaves a given remainder when divided by
+# a given divisor. The divisor is the rule's "value" and the remainder is its
+# ID_REMAINDER_KEY, both in decimal. Since UUIDs are random, this splits everybody into
+# groups of roughly equal size that stay the same from one day to the next, such as the
+# three treatment groups of an A/B/C test: the people whose ID divided by 3 leaves a
+# remainder of 0, of 1 and of 2.
+ID_FIELD = "__id__"
+ID_DIVIDED_BY_OPERATOR = "divided_by"
+ID_REMAINDER_KEY = "remainder"
+# Dividing by 1 would leave everybody with a remainder of 0, which needs no condition.
+MIN_ID_DIVISOR = 2
+# The divisor is capped so that the arithmetic of id_remainder() stays well within the
+# range of a 32-bit integer on every database; nobody needs a million treatment groups.
+MAX_ID_DIVISOR = 1_000_000
+# The digits of a UUID written in hexadecimal, in the order of their values.
+HEXADECIMAL_DIGITS = "0123456789abcdef"
+# How many hexadecimal digits a UUID has: 128 bits, at 4 bits per digit.
+UUID_HEXADECIMAL_LENGTH = len(uuid.UUID(int=0).hex)
+
 # Fields that can appear in a PersonFilter rule.
 # Each entry is (field_path, display_label, field_type).
 # field_type must be one of: "text", "presence", "boolean", "integer", "date",
-# "filter", "membership", "interaction".
+# "filter", "membership", "interaction", "id".
 PERSON_FILTER_FIELDS: list[tuple[str, str | Promise, str]] = [
     ("first_name", "First name", "text"),
     ("last_name", "Last name", "text"),
@@ -88,6 +111,7 @@ PERSON_FILTER_FIELDS: list[tuple[str, str | Promise, str]] = [
     ("__filter__", "People filter", "filter"),
     (MEMBERSHIP_FIELD, _("Membership"), "membership"),
     (INTERACTION_FIELD, _("Interaction"), "interaction"),
+    (ID_FIELD, _("ID (as a hexadecimal number)"), "id"),
 ]
 
 # Operators available for each field type.
@@ -156,6 +180,11 @@ FIELD_OPERATORS: dict[str, list[tuple[str, str | Promise, bool]]] = {
         (INTERACTION_SINCE_OPERATOR, _("had an interaction on or after"), True),
         (INTERACTION_BETWEEN_OPERATOR, _("had an interaction between"), True),
     ],
+    # The remainder is entered after the divisor, following the words "leaves a
+    # remainder of".
+    "id": [
+        (ID_DIVIDED_BY_OPERATOR, _("divided by"), True),
+    ],
 }
 
 # Field types whose blank values may be stored as "" as well as NULL.
@@ -223,6 +252,43 @@ def parse_rule_date(value: Any) -> datetime.date | None:
         return None
 
 
+def parse_id_division(rule: dict) -> tuple[int, int] | None:
+    """
+    Return the divisor and the remainder held by an ID condition, or None unless it
+    holds a divisor from MIN_ID_DIVISOR to MAX_ID_DIVISOR and a remainder that the
+    divisor can leave.
+    """
+    try:
+        divisor = int(str(rule.get("value")).strip())
+        remainder = int(str(rule.get(ID_REMAINDER_KEY)).strip())
+    except ValueError:
+        return None
+    if not MIN_ID_DIVISOR <= divisor <= MAX_ID_DIVISOR or not 0 <= remainder < divisor:
+        return None
+    return divisor, remainder
+
+
+def id_remainder(field_name: str, divisor: int) -> Combinable:
+    """
+    Return an expression for the remainder left when a UUID field, read as a hexadecimal
+    number, is divided by the given divisor.
+
+    A UUID is a 128-bit number, too large for the integers of PostgreSQL or SQLite, so
+    this works through its hexadecimal digits from the most significant, as in long
+    division: the remainder so far is multiplied by 16, the next digit is added, and the
+    sum is divided again. No step ever exceeds 16 times the divisor. Every function used
+    is available on both databases. PostgreSQL writes a UUID with hyphens and SQLite
+    stores one without them, so the hyphens are removed, and both are read in lower case.
+    """
+    hexadecimal = Lower(Replace(Cast(field_name, output_field=CharField()), Value("-"), Value("")))
+    remainder: Combinable = Value(0)
+    for position in range(1, UUID_HEXADECIMAL_LENGTH + 1):
+        # StrIndex counts from 1, so the digit "0" is found at 1 and so on.
+        digit = StrIndex(Value(HEXADECIMAL_DIGITS), Substr(hexadecimal, position, 1)) - 1
+        remainder = (remainder * len(HEXADECIMAL_DIGITS) + digit) % divisor
+    return remainder
+
+
 class PeopleFilter(models.Model):
     """
     A saved Person query, stored as a nested AND/OR/NONE tree.
@@ -257,6 +323,12 @@ class PeopleFilter(models.Model):
                     "operator": "between",
                     "value": "2026-07-01",
                     "until": "2026-07-31"
+                },
+                {
+                    "field": "__id__",
+                    "operator": "divided_by",
+                    "value": "3",
+                    "remainder": "2"
                 }
             ]
         }
@@ -372,6 +444,9 @@ class PeopleFilter(models.Model):
         if field == INTERACTION_FIELD:
             return self._interaction_rule_to_q(rule)
 
+        if field == ID_FIELD:
+            return self._id_rule_to_q(rule)
+
         field_q = self._field_rule_to_q(field, op, value)
         if op != "not_exact" and _is_many_valued(field):
             # All the conditions of one filter() call share a single join, so "tagged
@@ -463,3 +538,11 @@ class PeopleFilter(models.Model):
                 return Q(pk__in=[])
             interactions = interactions.filter(created_at__date__lte=last_date)
         return Q(pk__in=interactions.values("person"))
+
+    @staticmethod
+    def _id_rule_to_q(rule: dict) -> Q:
+        division = parse_id_division(rule)
+        if division is None:
+            return Q(pk__in=[])
+        divisor, remainder = division
+        return Q(Exact(id_remainder("pk", divisor), remainder))

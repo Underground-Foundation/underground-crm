@@ -40,6 +40,9 @@
   // The operator of an interaction condition which also needs an end date, as
   // INTERACTION_BETWEEN_OPERATOR in underground_crm/models/filter.py.
   const INTERACTION_BETWEEN_OPERATOR = "between";
+  // The field type of an ID condition, whose value is a divisor and which also needs a
+  // remainder, as the "id" entry of FIELD_OPERATORS in underground_crm/models/filter.py.
+  const ID_FIELD_TYPE = "id";
 
   // ── Rule row ───────────────────────────────────────────────────────────────
 
@@ -107,6 +110,18 @@
     untilInput.style.display = "none";
     if (rule.until) untilInput.value = rule.until;
 
+    // Remainder for "ID divided by ... leaves a remainder of", preceded by those words
+    const remainderConjunction = el("span", "qb-conjunction");
+    remainderConjunction.textContent = ruleOptions.remainderConjunction;
+    remainderConjunction.style.display = "none";
+    const remainderInput = el("input", "qb-value qb-remainder-value");
+    remainderInput.type = "number";
+    remainderInput.min = "0";
+    remainderInput.style.display = "none";
+    if (rule.remainder !== undefined && rule.remainder !== null) {
+      remainderInput.value = String(rule.remainder);
+    }
+
     function getFieldType() {
       const fieldDef = fields.find(function (f) { return f.id === fieldSel.value; });
       return fieldDef ? fieldDef.type : "text";
@@ -136,6 +151,9 @@
         fieldType === "interaction" && opSel.value === INTERACTION_BETWEEN_OPERATOR;
       untilConjunction.style.display = needsUntil ? "" : "none";
       untilInput.style.display = needsUntil ? "" : "none";
+      const isId = fieldType === ID_FIELD_TYPE;
+      remainderConjunction.style.display = isId ? "" : "none";
+      remainderInput.style.display = isId ? "" : "none";
       if (isMembership) {
         valueInput.style.display = "none";
         filterSelect.style.display = "none";
@@ -145,9 +163,15 @@
       } else {
         const ops = operators[fieldType] || operators["text"] || [];
         const selOp = ops.find(function (op) { return op.id === opSel.value; });
-        // Date fields get the browser's date picker, which submits YYYY-MM-DD.
-        valueInput.type =
-          (fieldType === "date" || fieldType === "interaction") ? "date" : "text";
+        // Date fields get the browser's date picker, which submits YYYY-MM-DD, and
+        // the divisor of an ID condition gets a number input.
+        if (fieldType === "date" || fieldType === "interaction") {
+          valueInput.type = "date";
+        } else if (isId) {
+          valueInput.type = "number";
+        } else {
+          valueInput.type = "text";
+        }
         valueInput.style.display = (selOp && !selOp.has_value) ? "none" : "";
         filterSelect.style.display = "none";
       }
@@ -174,6 +198,8 @@
     row.appendChild(startDateInput);
     row.appendChild(untilConjunction);
     row.appendChild(untilInput);
+    row.appendChild(remainderConjunction);
+    row.appendChild(remainderInput);
     row.appendChild(removeBtn);
     return row;
   }
@@ -254,13 +280,15 @@
       if (child.classList.contains("qb-rule")) {
         const fieldSel = child.querySelector(".qb-field");
         const opSel = child.querySelector(".qb-operator");
-        // The start time, start date and end date inputs also carry .qb-value for
-        // their styling, so this has to exclude them to find the row's ordinary value
-        // input.
+        // The start time, start date, end date and remainder inputs also carry
+        // .qb-value for their styling, so this has to exclude them to find the row's
+        // ordinary value input.
         const valueInput = child.querySelector(
-          "input.qb-value:not(.qb-since-value):not(.qb-start-date-value):not(.qb-until-value)"
+          "input.qb-value:not(.qb-since-value):not(.qb-start-date-value)" +
+          ":not(.qb-until-value):not(.qb-remainder-value)"
         );
         const untilInput = child.querySelector(".qb-until-value");
+        const remainderInput = child.querySelector(".qb-remainder-value");
         const membershipTypeSelect = child.querySelector(".qb-membership-type-value");
         const sinceInput = child.querySelector(".qb-since-value");
         const startDateInput = child.querySelector(".qb-start-date-value");
@@ -281,6 +309,9 @@
           rule.value = valueInput.value;
           if (untilInput && untilInput.style.display !== "none") {
             rule.until = untilInput.value;
+          }
+          if (remainderInput && remainderInput.style.display !== "none") {
+            rule.remainder = remainderInput.value;
           }
         }
         node.rules.push(rule);
@@ -322,6 +353,7 @@
         membershipTypes: membershipTypes,
         membershipTypePlaceholder: textarea.dataset.membershipTypePlaceholder || "",
         periodConjunction: textarea.dataset.periodConjunction || "and",
+        remainderConjunction: textarea.dataset.remainderConjunction || "leaves a remainder of",
       };
 
       const rootEl = buildGroupEl(fields, operators, peopleFilters, ruleOptions, criteria, true);
