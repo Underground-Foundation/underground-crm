@@ -8,7 +8,10 @@ import django.test
 from django.utils import timezone
 
 from underground_crm.models import Person
-from underground_crm.models.person import PARTIAL_EMAIL_ADDRESS_LENGTH
+from underground_crm.models.person import (
+    PARTIAL_EMAIL_ADDRESS_LENGTH,
+    SHORT_LOCAL_PART_VISIBLE_LENGTH,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -170,9 +173,10 @@ class PersonPartialEmailAddressTest(unittest.TestCase):
             f"'{person.partial_email_address}'.",
         )
 
-    def test_local_part_at_the_visible_length_is_shown_in_full(self):
+    def test_local_part_at_the_visible_length_shows_only_its_first_character(self):
         # A realistic local part cut down to exactly PARTIAL_EMAIL_ADDRESS_LENGTH
-        # characters, so there is nothing left to hide and no ellipsis should appear.
+        # characters. Showing that many characters would reveal the whole of it, so
+        # only the first character should remain visible.
         given_name = "hamish"
         self.assertGreaterEqual(
             len(given_name),
@@ -182,23 +186,23 @@ class PersonPartialEmailAddressTest(unittest.TestCase):
             "not actually reach the boundary this test is meant to exercise.",
         )
         local_part = given_name[:PARTIAL_EMAIL_ADDRESS_LENGTH]
-        email_address = f"{local_part}@example.com"
-        person = Person(email=email_address)
+        domain = "example.com"
+        person = Person(email=f"{local_part}@{domain}")
 
+        expected = f"{local_part[:SHORT_LOCAL_PART_VISIBLE_LENGTH]}…@{domain}"
         self.assertEqual(
             person.partial_email_address,
-            email_address,
+            expected,
             msg=f"A local part of exactly PARTIAL_EMAIL_ADDRESS_LENGTH "
-            f"({PARTIAL_EMAIL_ADDRESS_LENGTH}) characters leaves nothing beyond the "
-            f"visible portion, so '{email_address}' should be returned unchanged rather "
-            "than gaining a pointless ellipsis.",
+            f"({PARTIAL_EMAIL_ADDRESS_LENGTH}) characters would be revealed in full by "
+            f"the usual masking, so '{person.email}' should be shown as '{expected}'.",
         )
 
-    def test_short_local_part_is_shown_in_full(self):
+    def test_short_local_part_shows_only_its_first_character(self):
         # A local part shorter than PARTIAL_EMAIL_ADDRESS_LENGTH, e.g. a real short
         # given name.
         email_address = "amy@example.com"
-        local_part = email_address.split("@")[0]
+        local_part, _, domain = email_address.partition("@")
         self.assertLess(
             len(local_part),
             PARTIAL_EMAIL_ADDRESS_LENGTH,
@@ -209,12 +213,13 @@ class PersonPartialEmailAddressTest(unittest.TestCase):
         )
         person = Person(email=email_address)
 
+        expected = f"{local_part[:SHORT_LOCAL_PART_VISIBLE_LENGTH]}…@{domain}"
         self.assertEqual(
             person.partial_email_address,
-            email_address,
+            expected,
             msg=f"'{email_address}' has a local part shorter than "
-            f"PARTIAL_EMAIL_ADDRESS_LENGTH ({PARTIAL_EMAIL_ADDRESS_LENGTH}), so it should "
-            "be returned unchanged rather than being masked.",
+            f"PARTIAL_EMAIL_ADDRESS_LENGTH ({PARTIAL_EMAIL_ADDRESS_LENGTH}), so only its "
+            f"first character should be visible: '{expected}'.",
         )
 
 

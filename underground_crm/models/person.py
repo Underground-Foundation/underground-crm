@@ -57,6 +57,10 @@ class PersonManager(BaseUserManager):
 
 
 PARTIAL_EMAIL_ADDRESS_LENGTH = 5
+# How much of a local part is still shown when the whole of it would fit within
+# PARTIAL_EMAIL_ADDRESS_LENGTH. Showing it in full would give the address away, so
+# only its first character remains visible.
+SHORT_LOCAL_PART_VISIBLE_LENGTH = 1
 NAME_FIELD_LENGTH = 100
 
 
@@ -532,11 +536,16 @@ class Person(AbstractBaseUser, PermissionsMixin):
     def partial_email_address(self) -> str:
         """Replace a chunk of the email address with an ellipsis, in case an
         unauthorized person happens to be able to see the screen. This sort of
-        thing allows Underground CRM to be used in demonstrations."""
+        thing allows Underground CRM to be used in demonstrations.
+
+        A local part no longer than PARTIAL_EMAIL_ADDRESS_LENGTH would otherwise be
+        shown in full, so only its first character is kept visible instead."""
         local_part, separator, domain = self.email.partition("@")
         if len(local_part) <= PARTIAL_EMAIL_ADDRESS_LENGTH:
-            return self.email
-        return f"{local_part[:PARTIAL_EMAIL_ADDRESS_LENGTH]}…{separator}{domain}"
+            visible_length = SHORT_LOCAL_PART_VISIBLE_LENGTH
+        else:
+            visible_length = PARTIAL_EMAIL_ADDRESS_LENGTH
+        return f"{local_part[:visible_length]}…{separator}{domain}"
 
     @property
     def first_name_or_friend(self):
