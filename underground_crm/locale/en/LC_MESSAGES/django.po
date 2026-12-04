@@ -294,7 +294,8 @@ msgstr ""
 #: forms/person_filter.py:147
 #, python-format
 msgid ""
-"Each ID condition needs a whole number from %(minimum)d to %(maximum)d to "
+"Each UUID condition needs a whole number from %(minimum)d to %(maximum)d "
+"to "
 "divide by, and a remainder from 0 to one less than that number."
 msgstr ""
 
@@ -428,7 +429,7 @@ msgid "Interaction"
 msgstr ""
 
 #: models/filter.py:114
-msgid "ID (as a hexadecimal number)"
+msgid "UUID (base 10)"
 msgstr ""
 
 #: models/filter.py:133

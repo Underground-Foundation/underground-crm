@@ -111,7 +111,7 @@ PERSON_FILTER_FIELDS: list[tuple[str, str | Promise, str]] = [
     ("__filter__", "People filter", "filter"),
     (MEMBERSHIP_FIELD, _("Membership"), "membership"),
     (INTERACTION_FIELD, _("Interaction"), "interaction"),
-    (ID_FIELD, _("ID (as a hexadecimal number)"), "id"),
+    (ID_FIELD, _("UUID (base 10)"), "id"),
 ]
 
 # Operators available for each field type.

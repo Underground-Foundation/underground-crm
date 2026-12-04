@@ -144,7 +144,7 @@ class PeopleFilterAdminForm(forms.ModelForm):
             if parse_id_division(rule) is None:
                 raise ValidationError(
                     _(
-                        "Each ID condition needs a whole number from %(minimum)d to "
+                        "Each UUID condition needs a whole number from %(minimum)d to "
                         "%(maximum)d to divide by, and a remainder from 0 to one less "
                         "than that number."
                     ),

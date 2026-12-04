@@ -71,9 +71,7 @@ class IdDivisionFilterTest(django.test.TestCase):
     def _expected_emails(self, divisor: int, remainder: int) -> set[str]:
         """Compute the treatment group in Python, as the reference for the database's answer."""
         return {
-            person.email
-            for person in Person.objects.all()
-            if person.pk.int % divisor == remainder
+            person.email for person in Person.objects.all() if person.pk.int % divisor == remainder
         }
 
     def test_each_treatment_group_holds_the_people_whose_id_leaves_its_remainder(self):
