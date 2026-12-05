@@ -583,6 +583,7 @@ class PeopleFilter(models.Model):
         divisor, remainder = division
         return Q(Exact(id_remainder("pk", divisor), remainder))
 
+
 # These are dedicated tables for django-guardian's grants on PeopleFilter, in place of its
 # generic tables. A real foreign key replaces the generic tables' text "object_pk", so a lookup is
 # an ordinary indexed join on the filter's UUID, the database refuses a grant naming a
