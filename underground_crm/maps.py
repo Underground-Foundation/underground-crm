@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import dataclasses
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any, Iterable
+from typing import TYPE_CHECKING, Any, Callable, Iterable
 
 from django.urls import reverse
 
@@ -30,6 +30,12 @@ PRECISE_GEOCODE_MAX_RELIABILITY = 3
 # its own element, so a filter that matches a national membership list would stop
 # the tab responding rather than draw a usable map.
 DEFAULT_LOCATION_LIMIT = 2000
+
+# A person whose address the viewer may not read is drawn at their coordinates rounded to
+# this many decimal places. Two decimal places of latitude are about a kilometre, so the
+# point lands somewhere in the neighborhood rather than on the house.
+ROUNDED_COORDINATE_DECIMAL_PLACES = 2
+_ROUNDING_STEP = Decimal(1).scaleb(-ROUNDED_COORDINATE_DECIMAL_PLACES)
 
 
 @dataclasses.dataclass(frozen=True)
@@ -140,7 +146,10 @@ def tile_layer_payload(layers: Iterable[dict[str, Any]]) -> list[dict[str, Any]]
 
 
 def build_map_data(
-    people: Iterable["Person"], *, location_limit: int = DEFAULT_LOCATION_LIMIT
+    people: Iterable["Person"],
+    *,
+    location_limit: int = DEFAULT_LOCATION_LIMIT,
+    may_show_address: Callable[["Person"], bool] | None = None,
 ) -> MapData:
     """Group ``people`` into map markers by the coordinates of their location.
 
@@ -148,6 +157,11 @@ def build_map_data(
     selecting the related address rows, because this walks ``Person.location``
     for each one. Pass ``location_limit`` to change how many markers the result
     may carry.
+
+    ``may_show_address`` says whether the viewer may see a person's address. When it
+    says no, the person is drawn at rounded coordinates (see
+    ROUNDED_COORDINATE_DECIMAL_PLACES), as an approximate location, and their popup
+    shows only their neighborhood. Leave it out to show everybody's address.
     """
     grouped: dict[tuple[Decimal, Decimal], list[MappedPerson]] = {}
     person_count = 0
@@ -159,13 +173,27 @@ def build_map_data(
         if address is None or address.latitude is None or address.longitude is None:
             ungeocoded_person_count += 1
             continue
-        entry = MappedPerson(
-            name=person.name_or_email,
-            address=address.one_line,
-            admin_url=reverse("admin:underground_crm_person_change", args=[person.pk]),
-            has_precise_geocode=has_precise_geocode(address.geocode_reliability),
-        )
-        grouped.setdefault((address.latitude, address.longitude), []).append(entry)
+        admin_url = reverse("admin:underground_crm_person_change", args=[person.pk])
+        if may_show_address is None or may_show_address(person):
+            entry = MappedPerson(
+                name=person.name_or_email,
+                address=address.one_line,
+                admin_url=admin_url,
+                has_precise_geocode=has_precise_geocode(address.geocode_reliability),
+            )
+            point = (address.latitude, address.longitude)
+        else:
+            entry = MappedPerson(
+                name=person.full_name or person.partial_email_address,
+                address=person.neighborhood or "",
+                admin_url=admin_url,
+                has_precise_geocode=False,
+            )
+            point = (
+                Decimal(address.latitude).quantize(_ROUNDING_STEP),
+                Decimal(address.longitude).quantize(_ROUNDING_STEP),
+            )
+        grouped.setdefault(point, []).append(entry)
 
     locations = [
         MapLocation(latitude=latitude, longitude=longitude, people=tuple(entries))

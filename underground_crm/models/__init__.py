@@ -1,7 +1,7 @@
 from .address import Address
 from .donation import Donation
 from .engagement import Engagement
-from .filter import PeopleFilter
+from .filter import PeopleFilter, PeopleFilterGroupPermission, PeopleFilterUserPermission
 from .interaction import Interaction
 from .membership import Membership, MembershipType
 from .note import PersonNote
@@ -23,6 +23,8 @@ __all__ = [
     "Donation",
     "Engagement",
     "PeopleFilter",
+    "PeopleFilterGroupPermission",
+    "PeopleFilterUserPermission",
     "Interaction",
     "Membership",
     "MembershipType",

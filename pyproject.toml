@@ -55,6 +55,10 @@ dependencies = [
     "django-simple-history",
     # robots.txt, built from rules edited in the Django admin (underground_crm/views/robots_txt.py)
     "django-robots>=7.0",
+    # This provides object-level permissions, so that groups can be granted reading or writing
+    # over the people a saved PeopleFilter matches (underground_crm/people_permissions.py). 3.x
+    # supports the dedicated per-model permission tables that PeopleFilter uses.
+    "django-guardian>=3.0,<4",
     "django-allauth[socialaccount]>=65.0",
     "django-compressor>=4.0",
     "csscompressor>=0.9",
