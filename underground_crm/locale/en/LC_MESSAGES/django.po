@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: underground-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 15:30+1100\n"
+"POT-Creation-Date: 2026-12-05 11:35+1100\n"
 "PO-Revision-Date: 2026-06-13 00:00+1000\n"
 "Last-Translator: Underground CRM Contributors\n"
 "Language-Team: English <LL@li.org>\n"
@@ -12,94 +12,114 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: admin.py:58
+#: admin.py:141
 msgid "has membership"
 msgstr ""
 
-#: admin.py:62 templates/admin/underground_crm/peoplefilter/evaluate.html:57
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:58
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:59
+#: admin.py:145 templates/admin/underground_crm/peoplefilter/evaluate.html:60
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:61
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:62
 msgid "Yes"
 msgstr ""
 
-#: admin.py:62 templates/admin/underground_crm/peoplefilter/evaluate.html:57
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:58
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:59
+#: admin.py:145 templates/admin/underground_crm/peoplefilter/evaluate.html:60
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:61
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:62
 msgid "No"
 msgstr ""
 
-#: admin.py:242 models/form_submission.py:120
+#: admin.py:181
+msgid "global person permission"
+msgstr ""
+
+#: admin.py:182
+msgid "global person permissions"
+msgstr ""
+
+#: admin.py:333 admin.py:451 models/form_submission.py:120
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:33
 msgid "Name"
 msgstr ""
 
-#: admin.py:255 models/filter.py:112 models/pages.py:662
+#: admin.py:346 models/filter.py:116 models/pages.py:662
 msgid "Membership"
 msgstr ""
 
-#: admin.py:257
+#: admin.py:348 admin.py:465
 msgid "Contact"
 msgstr ""
 
-#: admin.py:271 forms/registration.py:350 models/pages.py:443
+#: admin.py:362 forms/registration.py:350 models/pages.py:443
 msgid "Address"
 msgstr ""
 
-#: admin.py:273
+#: admin.py:364 admin.py:480
 msgid "Biographical"
 msgstr ""
 
-#: admin.py:277
+#: admin.py:368
 msgid "Engagement"
 msgstr ""
 
-#: admin.py:293
+#: admin.py:384 admin.py:481
 msgid "Preferences"
 msgstr ""
 
-#: admin.py:304 templates/admin/underground_crm/peoplefilter/evaluate.html:36
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:101
+#: admin.py:395 templates/admin/underground_crm/peoplefilter/evaluate.html:36
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:107
 msgid "Donations"
 msgstr ""
 
-#: admin.py:317
+#: admin.py:408
 msgid "Electoral"
 msgstr ""
 
-#: admin.py:328
+#: admin.py:419 admin.py:492
 msgid "Relationships"
 msgstr ""
 
-#: admin.py:329
+#: admin.py:420
 msgid "Migration"
 msgstr ""
 
-#: admin.py:331
+#: admin.py:422
 msgid "System"
 msgstr ""
 
-#: admin.py:342
+#: admin.py:433
 msgid "Timing"
 msgstr ""
 
-#: admin.py:364
+#: admin.py:648
 msgid "Last interaction"
 msgstr ""
 
-#: admin.py:368 models/pages.py:442
+#: admin.py:652 models/pages.py:442
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:34
 msgid "Email"
 msgstr ""
 
-#: admin.py:372 admin.py:383 models/person.py:188
+#: admin.py:656 admin.py:667 models/person.py:188
 msgid "Profile picture"
 msgstr ""
 
-#: admin.py:397
+#: admin.py:681
 msgid "Select this object for an action - {}"
 msgstr ""
 
-#: admin.py:602 templates/admin/underground_crm/peoplefilter/map.html:4
+#: admin.py:686 templates/admin/underground_crm/peoplefilter/evaluate.html:35
+msgid "Age"
+msgstr ""
+
+#: admin.py:690
+msgid "Neighborhood"
+msgstr ""
+
+#: admin.py:823
+msgid "Group"
+msgstr ""
+
+#: admin.py:1075 templates/admin/underground_crm/peoplefilter/map.html:4
 #, python-format
 msgid "Map: %(filter_name)s"
 msgstr ""
@@ -107,6 +127,10 @@ msgstr ""
 #: api/serializers.py:140 views/membership.py:75
 #, python-format
 msgid "You already hold a %(membership_type)s membership."
+msgstr ""
+
+#: api/views.py:89
+msgid "You may not add this record about that person."
 msgstr ""
 
 #: blocks.py:291 blocks.py:302
@@ -265,41 +289,40 @@ msgstr ""
 msgid "leaves a remainder of"
 msgstr ""
 
-#: forms/person_filter.py:111
+#: forms/person_filter.py:132
 msgid "Choose a membership type for each membership condition."
 msgstr ""
 
-#: forms/person_filter.py:117
+#: forms/person_filter.py:138
 msgid "Choose a time for each \"has active membership since\" condition."
 msgstr ""
 
-#: forms/person_filter.py:124
+#: forms/person_filter.py:145
 msgid "Choose a start date for each membership condition that needs one."
 msgstr ""
 
-#: forms/person_filter.py:129
+#: forms/person_filter.py:150
 msgid "Choose a date for each interaction condition."
 msgstr ""
 
-#: forms/person_filter.py:134
+#: forms/person_filter.py:155
 msgid "Choose an end date for each \"had an interaction between\" condition."
 msgstr ""
 
-#: forms/person_filter.py:139
+#: forms/person_filter.py:160
 msgid ""
 "The end date of a \"had an interaction between\" condition cannot come "
 "before its start date."
 msgstr ""
 
-#: forms/person_filter.py:147
+#: forms/person_filter.py:168
 #, python-format
 msgid ""
-"Each UUID condition needs a whole number from %(minimum)d to %(maximum)d "
-"to "
+"Each UUID condition needs a whole number from %(minimum)d to %(maximum)d to "
 "divide by, and a remainder from 0 to one less than that number."
 msgstr ""
 
-#: forms/registration.py:261 models/filter.py:99 models/person.py:144
+#: forms/registration.py:261 models/filter.py:103 models/person.py:144
 msgid "Phone number"
 msgstr ""
 
@@ -319,6 +342,49 @@ msgstr ""
 
 #: forms/registration.py:423
 msgid "This phone number is already taken."
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:148
+#, python-format
+msgid "Editors of page %(page_id)s: "
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:215
+msgid "Already editable by their author"
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:217
+msgid "Skipped: the author has no active membership"
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:221
+msgid "Author added to an existing page-editing group"
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:225
+msgid "Author added to a new page-editing group"
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:232
+#, python-format
+msgid ""
+"Could not create a page-editing group for \"%(title)s\" (page %(page_id)s): "
+"a group named \"%(name)s\" already exists but grants more than editing this "
+"page."
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:245
+#, python-format
+msgid ""
+"Pages already editable by their author: %(already)d. Pages granted through "
+"existing groups: %(existing)d. Pages granted through new groups: %(new)d. "
+"Pages skipped because the author has no active membership: %(lapsed)d. Pages "
+"blocked because the group name is already taken: %(blocked)d."
+msgstr ""
+
+#: management/commands/grant_permissions_to_authors.py:258
+#, python-format
+msgid "This was a dry run, so nothing was saved: %(summary)s"
 msgstr ""
 
 #: models/address.py:41
@@ -412,72 +478,88 @@ msgstr ""
 msgid "feed subscriptions"
 msgstr ""
 
-#: models/filter.py:100 models/person.py:153
+#: models/filter.py:104 models/person.py:153
 msgid "Mobile number"
 msgstr ""
 
-#: models/filter.py:101 models/person.py:158
+#: models/filter.py:105 models/person.py:158
 msgid "Mobile opt-in"
 msgstr ""
 
-#: models/filter.py:102 models/person.py:163
+#: models/filter.py:106 models/person.py:163
 msgid "Mobile number is bad"
 msgstr ""
 
-#: models/filter.py:113
+#: models/filter.py:117
 msgid "Interaction"
 msgstr ""
 
-#: models/filter.py:114
+#: models/filter.py:118
 msgid "UUID (base 10)"
 msgstr ""
 
-#: models/filter.py:133
+#: models/filter.py:137
 msgid "is empty"
 msgstr ""
 
-#: models/filter.py:134
+#: models/filter.py:138
 msgid "is not empty"
 msgstr ""
 
-#: models/filter.py:164
+#: models/filter.py:168
 msgid "has active membership"
 msgstr ""
 
-#: models/filter.py:165
+#: models/filter.py:169
 msgid "has active membership since"
 msgstr ""
 
-#: models/filter.py:168
+#: models/filter.py:172
 msgid "has active membership that started before"
 msgstr ""
 
-#: models/filter.py:171
+#: models/filter.py:175
 msgid "has active membership that started by"
 msgstr ""
 
-#: models/filter.py:174
+#: models/filter.py:178
 msgid "has active membership awaiting approval"
 msgstr ""
 
-#: models/filter.py:180
+#: models/filter.py:184
 msgid "had an interaction on or after"
 msgstr ""
 
-#: models/filter.py:181
+#: models/filter.py:185
 msgid "had an interaction between"
 msgstr ""
 
-#: models/filter.py:186
+#: models/filter.py:190
 msgid "divided by"
 msgstr ""
 
-#: models/filter.py:390
+#: models/filter.py:370
+msgid "Minimal reading of the people matched"
+msgstr ""
+
+#: models/filter.py:372
+msgid "Full reading of the people matched"
+msgstr ""
+
+#: models/filter.py:375
+msgid "Can write notes about the matched people"
+msgstr ""
+
+#: models/filter.py:377
+msgid "Full writing of the people matched"
+msgstr ""
+
+#: models/filter.py:426
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:11
 msgid "Evaluate"
 msgstr ""
 
-#: models/filter.py:394
+#: models/filter.py:430
 #: templates/admin/underground_crm/peoplefilter/map.html:11
 msgid "Map"
 msgstr ""
@@ -1227,73 +1309,75 @@ msgstr ""
 msgid "Grants access to the Django admin interface."
 msgstr ""
 
-#: models/person.py:451
+#: models/person.py:452
 msgid "Is admin"
 msgstr ""
 
-#: models/person.py:452
-msgid "Grants elevated permissions within the CRM."
+#: models/person.py:454
+msgid ""
+"Grants elevated permissions within the CRM, allowing minimal reading of all "
+"users, plus the ability to record notes and interactions."
 msgstr ""
 
-#: models/person.py:456
+#: models/person.py:459
 msgid "Is active"
 msgstr ""
 
-#: models/person.py:457
+#: models/person.py:460
 msgid "Inactive users are treated as tombstones."
 msgstr ""
 
-#: models/person.py:461
+#: models/person.py:464
 msgid "Has HTML permission"
 msgstr ""
 
-#: models/person.py:462
+#: models/person.py:465
 msgid "Does this user have permission to create raw HTML for web pages?"
 msgstr ""
 
-#: models/person.py:474
+#: models/person.py:477
 msgid "Created at"
 msgstr ""
 
-#: models/person.py:476
+#: models/person.py:479
 msgid "Updated at"
 msgstr ""
 
-#: models/person.py:485
+#: models/person.py:488
 msgid "person"
 msgstr ""
 
-#: models/person.py:486
+#: models/person.py:489
 msgid "people"
 msgstr ""
 
-#: models/person.py:608
+#: models/person.py:627
 msgid "Was authenticated"
 msgstr ""
 
-#: models/person.py:610
+#: models/person.py:629
 msgid ""
 "Whether this tag was applied as a result of an authenticated action, rather "
 "than an anonymous form submission."
 msgstr ""
 
-#: settings.py:499
+#: settings.py:501
 msgid "Street map (Esri)"
 msgstr ""
 
-#: settings.py:509
+#: settings.py:511
 msgid "Street map (OpenStreetMap)"
 msgstr ""
 
-#: settings.py:516
+#: settings.py:518
 msgid "Satellite imagery (Esri)"
 msgstr ""
 
-#: settings.py:526
+#: settings.py:528
 msgid "Cycling map (CyclOSM)"
 msgstr ""
 
-#: settings.py:537
+#: settings.py:539
 msgid "Historical style (Thunderforest Pioneer)"
 msgstr ""
 
@@ -1322,6 +1406,11 @@ msgstr ""
 msgid "Edit filter"
 msgstr ""
 
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:23
+#: templates/admin/underground_crm/peoplefilter/map.html:43
+msgid "View filter"
+msgstr ""
+
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:25
 msgid "Map the matching people"
 msgstr ""
@@ -1334,12 +1423,8 @@ msgid_plural "%(matched)s people match this filter."
 msgstr[0] ""
 msgstr[1] ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:35
-msgid "Age"
-msgstr ""
-
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:37
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:107
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:113
 msgid "Latest engagement"
 msgstr ""
 
@@ -1348,31 +1433,31 @@ msgstr ""
 msgid "Tags"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:39
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:40
 msgid "Staff"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:40
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:41
 msgid "Admin"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:41
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:42
 msgid "Active"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:69
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:74
 msgid "No people match this filter."
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:89
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:95
 msgid "Display options"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:95
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:101
 msgid "Partial email addresses"
 msgstr ""
 
-#: templates/admin/underground_crm/peoplefilter/evaluate.html:113
+#: templates/admin/underground_crm/peoplefilter/evaluate.html:119
 msgid "Toggle display options"
 msgstr ""
 
@@ -1400,7 +1485,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: templates/admin/underground_crm/peoplefilter/map.html:60
-msgid "Approximate location, accurate only to the locality or postcode."
+msgid "Approximate location only."
 msgstr ""
 
 #: templates/admin/underground_crm/peoplefilter/map.html:61
@@ -1414,7 +1499,9 @@ msgid "A geocode of the property itself."
 msgstr ""
 
 #: templates/admin/underground_crm/peoplefilter/map.html:69
-msgid "A geocode of the surrounding locality or postcode only."
+msgid ""
+"An approximate location: either the address could only be placed in its "
+"locality or postcode, or you may not see the exact address."
 msgstr ""
 
 #: templates/admin/underground_crm/peoplefilter/map.html:72

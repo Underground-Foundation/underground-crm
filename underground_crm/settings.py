@@ -72,6 +72,8 @@ INSTALLED_APPS = [
     # Django
     "django.contrib.admin",
     "django.contrib.auth",
+    # This provides object-level permissions. See https://django-guardian.readthedocs.io/
+    "guardian",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
@@ -640,7 +642,18 @@ ROBOTS_CACHE_TIMEOUT = int(os.environ.get("ROBOTS_CACHE_TIMEOUT", "180")) or Non
 AUTHENTICATION_BACKENDS = [
     "django.contrib.auth.backends.ModelBackend",
     "allauth.account.auth_backends.AuthenticationBackend",
+    # This answers has_perm(perm, obj) from django-guardian's object-permission tables, such as
+    # whether a user holds "full_reading" on a particular PeopleFilter.
+    "guardian.backends.ObjectPermissionBackend",
+    # This turns those grants on filters into grants on the people the filters match, so that
+    # has_perm("underground_crm.full_reading", person) works. See people_permissions.py.
+    "underground_crm.people_permissions.PeopleFilterPermissionBackend",
 ]
+
+# django-guardian would otherwise create a Person record to stand for anonymous visitors,
+# so that object permissions could be granted to them. Nothing here grants permissions to
+# anonymous visitors, and Person requires an email address, so the record is switched off.
+ANONYMOUS_USER_NAME = None
 
 # django-allauth account settings
 # https://docs.allauth.org/en/latest/account/configuration.html

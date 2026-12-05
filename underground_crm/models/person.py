@@ -450,10 +450,13 @@ class Person(AbstractBaseUser, PermissionsMixin):
         verbose_name=_("Is staff"),
         help_text=_("Grants access to the Django admin interface."),
     )
+    # These scoped permissions are implemented using ADMINISTRATOR_PERMISSIONS ✅
     is_admin = models.BooleanField(
         default=False,
         verbose_name=_("Is admin"),
-        help_text=_("Grants elevated permissions within the CRM."),
+        help_text=_(
+            "Grants elevated permissions within the CRM, allowing minimal reading of all users, plus the ability to record notes and interactions."
+        ),
     )
     is_active = models.BooleanField(
         default=True,
@@ -497,12 +500,13 @@ class Person(AbstractBaseUser, PermissionsMixin):
         ]
 
     def __str__(self):
+        # This shows only part of the email address ✅, because the admin prints it in many places,
+        # such as page titles and the rows about a person, to staff who might not have permission
+        # to read the full email address.
         name = self.full_name
-        if name and self.email:
-            return f"{name} ({self.email})"
-        else:
-            # Email address is required
-            return self.email
+        if name:
+            return f"{name} ({self.partial_email_address})"
+        return self.partial_email_address
 
     def clean(self):
         super().clean()
@@ -602,6 +606,21 @@ class Person(AbstractBaseUser, PermissionsMixin):
         )
 
     @property
+    def neighborhood(self) -> str | None:
+        """
+        This is where the person lives, as precisely as the city, state, postcode and country of
+        their location (see ``location``), e.g. "Brunswick, VIC 3056, AU". The street
+        lines are left out, so this can be shown to somebody allowed only minimal
+        reading of the person.
+        """
+        address = self.location
+        if address is None:
+            return None
+        state_and_postcode = " ".join(part for part in (address.state, address.postcode) if part)
+        parts = [address.city, state_and_postcode, address.country_code]
+        return ", ".join(part for part in parts if part) or None
+
+    @property
     def latest_engagement(self):
         return self.engagements.first()  # pylint: disable=no-member
 
@@ -629,7 +648,7 @@ class PersonTag(TaggedItemBase):
 
 
 class PersonGroup(models.Model):
-    """Explicit through model for Person.groups, carrying a UUID PK for federation support."""
+    """Explicit through-model for Person.groups, carrying a UUID PK for federation support."""
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     person = models.ForeignKey(Person, on_delete=models.CASCADE)
@@ -641,7 +660,14 @@ class PersonGroup(models.Model):
 
 
 class PersonPermission(models.Model):
-    """Explicit through model for Person.user_permissions, carrying a UUID PK for federation support."""
+    """
+    This is the table behind Person.user_permissions: Django's ordinary permissions given to one
+    person directly, such as "change_person", which apply to every record of a model. Django's
+    ModelBackend reads it. It has nothing to do with ScopedPersonPermission, whose grants are
+    stored in PeopleFilterUserPermission and PeopleFilterGroupPermission.
+
+    It is declared here, rather than left to Django, only so that its primary key is a UUID.
+    """
 
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     person = models.ForeignKey(Person, on_delete=models.CASCADE)

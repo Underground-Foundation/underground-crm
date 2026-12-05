@@ -55,6 +55,16 @@ migration/                One-off data migration scripts (not Django management 
 | `FeedPage` | Index page listing dated items (child `BlogPost`s/`EventPage`s merged with subscribed external feed items), with RSS/Atom feeds of its local items at `rss/` and `atom/`. Ordering is a per-page choice: newest first (blog) or soonest first, upcoming only (events calendar). |
 | `FeedSubscription` | External RSS/Atom feed shown on a FeedPage (edited inline on the page). Items are fetched on demand at render time through an in-process TTL cache (`underground_crm.external_feeds`), never stored, and never re-syndicated in our own feed output (prevents subscription loops). |
 
+### Vocabulary
+Users who can log into the admin panel shall be known as "staff", even though they are not
+necessarily paid or officially "employed". They have the flag `is_staff` set.
+
+"Administrators" have the `is_admin` flag set. Notice that they have the permission 
+`granted_writing_notes` and `granted_minimal_reading` applied, by virtue of this flag.
+
+Superusers are the only ones who can bestow the `is_admin` role upon other users. We should avoid
+restricting too much to superusers, as this leads to the role being granted to too many people. 
+
 ## Important field conventions
 
 - **Primary keys:** All models owned by this library use
@@ -74,6 +84,11 @@ migration/                One-off data migration scripts (not Django management 
   changed. If federation across CRM instances requires stable page identifiers, add a
   secondary `UUIDField` (non-PK, `unique=True`) to the relevant page model rather than
   attempting to change the PK.
+- **Permission records:** each federated instance inevitably enforces its own permissions,
+  so permission records (Django's `Group`, Wagtail's `GroupPagePermission`, and the like)
+  are never merged between instances and never need to support migration. They may
+  therefore keep integer primary keys. The UUID convention above is for data that
+  instances share.
 - `Person.legacy_id` — integer ID from the previous CRM, used only during migration for
   lookups and deduplication. Nullable, unique. (The only sequential integers are these
   `legacy_*` fields imported from the previous system.)
@@ -83,7 +98,7 @@ migration/                One-off data migration scripts (not Django management 
 
 ## Internationalization
 All strings being presented to users should be sent for translation. This is supported in
-Django templates and in python code (`from django.utils.translation import gettext_lazy as _`).
+Django templates and in Python code (`from django.utils.translation import gettext_lazy as _`).
 
 ## Migration philosophy
 
@@ -130,6 +145,12 @@ Current commands:
   `PersonNote`. With `--from-file <path>`, reads notes from a file previously written by
   `export_legacy_private_notes`; otherwise fetches them directly from the legacy CRM using the
   same cookie-based auth as that command. Idempotent via `legacy_activity_id` deduplication.
+- `grant_permissions_to_authors [--dry-run]` — for every page with an `author` (currently
+  `BlogPost`) whose author has an active membership, makes sure that the author can edit the
+  page in the CMS. An author who cannot is added to a page-editing group granting CMS access
+  and Wagtail's "change" permission on that page alone; such a group is reused when it already
+  exists. Page permissions themselves are Wagtail's own (`GroupPagePermission`), not
+  django-guardian's. The command never revokes anything.
 
 The donation migration commands live in `underground_payments/management/commands/` and are described
 in `docs/migrating_finances.md`.
@@ -160,6 +181,49 @@ library, and both are overridable — see the `LEAFLET_*` and `MAP_TILE_LAYERS` 
 a base map from `MAP_TILE_LAYERS` with Leaflet's layers control, and their browser
 remembers the choice. A layer whose tile URL needs an `{apikey}` (Thunderforest, via
 `THUNDERFOREST_API_KEY`) is left out of the choices while its key is blank.
+
+## Permissions over people
+
+Staff can be given reading or writing over just some people: those who are the result of
+a saved `PeopleFilter`. A Django `Group` or Person can hold a permission which is managed
+by django-guardian:
+
+```python
+assign_perm("underground_crm.full_writing", brunswick_volunteers, lives_in_brunswick)
+```
+
+The filter is evaluated whenever the question is asked, so the grant follows people into
+and out of the filter with nothing to re-synchronize. `underground_crm/people_permissions.py`
+holds the logic and its module docstring explains it; briefly:
+
+- The possibilities are the members of the `ScopedPersonPermission` StrEnum
+  (`scoped_person_permission.py`), declared as permissions on `PeopleFilter`:
+  `minimal_reading` (the fields in `MINIMAL_PERSON_READING_FIELDS`, which include the
+  computed `partial_email`, `age` and `neighborhood`), `full_reading`,
+  `writing_notes` and `full_writing`. Any writing implies minimal reading, and
+  `full_writing` implies `full_reading` too. No kind of reading implies any writing. Any reading
+  shows the person's tags, memberships and notes (`PersonNote`), and either kind of writing
+  allows adding notes.
+- `PeopleFilterPermissionBackend` answers `user.has_perm("underground_crm.full_reading",
+  person)`, and `get_people_covered_by_permission`/`get_people_readable_by_user` give the
+  people as a queryset.
+- Grants are stored in `PeopleFilterUserPermission`/`PeopleFilterGroupPermission`, guardian's
+  "direct foreign key" tables for `PeopleFilter`, which guardian finds by itself.
+- A `ScopedPersonPermission` is never honored as a global permission
+  (`accept_global_perms=False`), and the Group and Person admin forms leave every
+  one out of the ordinary permission boxes.
+- Administrators (`is_admin`) hold `minimal_reading` and `writing_notes` over everybody
+  without any grant. Only superusers can change `SUPERUSER_ONLY_FIELDS` (`is_admin` and
+  `is_superuser`) in the Django admin, which `PersonAdmin.save_model` enforces.
+- These grants add to Django's ordinary permissions: anyone holding `view_person` or
+  `change_person` still reads or writes everybody. Superusers alone may open guardian's
+  "Object permissions" page on a filter, and only they may change or delete a filter that
+  is granted on, or embedded (however deeply) in one that is (`get_locked_filter_ids`).
+- `PersonAdmin` scopes its changelist, fields, inlines, page title, messages and log entries
+  to the grants. A scoped writer can never change `SCOPED_PROTECTED_FIELDS` (the email address,
+  password and system fields among them). The history pages, the password page, the person
+  autocomplete and the filter evaluation and map pages remain for global readers.
+- Logging in to the Django admin still requires `is_staff`, which a grant does not set.
 
 ## robots.txt and the sitemap
 
@@ -251,6 +315,30 @@ system, not a thought experiment.
 For the tests, please always use plausible data. Not anything like foo="bar". Humans need to read the tests
 and make sense of them. They'll be comparing the examples to real-world scenarios, not algebraic puzzles.
 
+### Testing comments
+Comments need to be trusted as authoritative. If a comment mentions some particular behavior in a function,
+you shall try to implement some sort of introspective test that verifies that the comment is still accurate.
+
+In the test itself, you might like to open a specific file and read a few lines where the verifiable comment
+exists. This way, we know why this test is running. If the verifiable comment is deleted, then the test can
+similarly be deleted.
+
+For MINIMAL_PERSON_READING_FIELDS for instance, there is a comment that these fields are what's shown
+to staff who can read them minimally − we then verify this in 
+`underground_crm.test.test_the_minimal_fieldsets_hold_exactly_the_minimal_fields`.
+
+Once a comment has a test for its authoritativeness, I want a `✅` added to it, indicating that the claim
+is verified. Maybe you need to add this in parentheses rather than at the end of the sentence.
+
+We could (but don't currently) verify that each ✅ does actually have an associated test, by using mutation
+testing. By deleting the ✅, the associated test is meant to fail. But if the test suite still passes, this
+implies that this ✅ did not have an associated test.
+
+The introspective part of the test should look for the ✅ and the stems of a few key words (usually one
+to three). Choose only the words without which the sentence would no longer be about the same thing, such
+as the name of a constant. The comment can then be reworded freely without needing to update the test. The
+stems only need to identify the claim; the test's other assertions are what verify it.
+
 ## Auth
 
 - `AUTH_USER_MODEL = "underground_crm.Person"`
@@ -268,7 +356,7 @@ Always use named arguments (e.g. `--slug foo`) rather than positional arguments 
 management commands and migration scripts. This applies to new code and to any
 arguments added to existing commands.
 
-## Final instructions
+## Writing style
 For consistency with global coding conventions (not because I prefer it), all
 code should be in US English for spelling. Please stick to UK English for grammar though − 
 do not shorten words into the wrong conjugation, like "invite" as a noun instead of "invitation", or
@@ -280,6 +368,16 @@ verb form is only correct when the identifier literally names the action of unsu
 Please use US English spelling for the documentation too, but maintain clearer grammar than
 mainstream US parlance. Comments (and your own speech) should always be clear prose, never
 "keyword soup". A "grammar Nazi" should not be able to criticize you for omitting words.
+
+Functions should be verbs or _action statements_ − avoid function names like `models_declaring_an_author()`,
+as that sounds more like a variable. It should instead be `get_models_having_authors`. I avoided 
+`get_models_with_authors` as that could ambiguously mean that we're returning the models with an extra `author`
+field also being returned. We might indeed be doing this, but if the key thing to know is that we only want
+models that have authors, then `…_having_authors` makes the most sense.
+
+For variables and functions, keyword soup is similarly frowned upon.
+
+## Reinvention
 
 Please use client libraries where possible − if we're calling SMTP2Go for instance, and they provide a
 library to call their service from our application, then we need a great reason to reinvent such a client,
