@@ -359,6 +359,19 @@
       const rootEl = buildGroupEl(fields, operators, peopleFilters, ruleOptions, criteria, true);
       textarea.parentNode.insertBefore(rootEl, textarea);
 
+      // A disabled textarea means the viewer may only read the filter. The builder still
+      // shows the criteria with its usual labels, but nothing in it can be changed, and
+      // nothing is written back.
+      if (textarea.disabled) {
+        rootEl.querySelectorAll("select, input").forEach(function (control) {
+          control.disabled = true;
+        });
+        rootEl.querySelectorAll(".qb-btn, .qb-footer").forEach(function (element) {
+          element.remove();
+        });
+        return;
+      }
+
       const form = textarea.closest("form");
       if (form) {
         form.addEventListener("submit", function () {

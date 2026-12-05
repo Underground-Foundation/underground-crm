@@ -40,7 +40,7 @@
     <p>{{ people_filter.description }}</p>
     {% endif %}
     <p>
-        <a href="{% url 'admin:underground_crm_peoplefilter_change' people_filter.pk %}">{% trans "Edit filter" %}</a>
+        <a href="{% url 'admin:underground_crm_peoplefilter_change' people_filter.pk %}">{% if can_change_filter %}{% trans "Edit filter" %}{% else %}{% trans "View filter" %}{% endif %}</a>
         &nbsp;&middot;&nbsp;
         <a href="{{ people_filter.evaluation_url }}">{% trans "List the matching people" %}</a>
     </p>
@@ -57,7 +57,7 @@
 
     {% if markers %}
     <div id="people-filter-map"
-         data-approximate-label="{% trans 'Approximate location, accurate only to the locality or postcode.' %}"
+         data-approximate-label="{% trans 'Approximate location only.' %}"
          data-library-missing-label="{% trans 'The map library could not be loaded, so the matching people cannot be shown on a map.' %}"></div>
     {{ markers|json_script:"people-filter-map-data" }}
     {{ tile_layers|json_script:"people-filter-map-tile-layers" }}
@@ -66,7 +66,7 @@
         {% trans "A geocode of the property itself." %}
         &nbsp;&nbsp;
         <span class="people-filter-map-legend-key approximate"></span>
-        {% trans "A geocode of the surrounding locality or postcode only." %}
+        {% trans "An approximate location: either the address could only be placed in its locality or postcode, or you may not see the exact address." %}
     </p>
     {% else %}
     <p>{% trans "None of the matching people has a geocoded address, so there is nothing to map yet." %}</p>

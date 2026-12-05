@@ -54,7 +54,7 @@ GROUP_NAME_MAX_LENGTH: int = Group._meta.get_field("name").max_length
 
 @dataclasses.dataclass
 class AuthorPermissionReport:
-    """What the command did, or would have done, with each page that has an author."""
+    """This records what the command did, or would have done, with each page that has an author."""
 
     already_editable: list[Page] = dataclasses.field(default_factory=list)
     without_active_membership: list[Page] = dataclasses.field(default_factory=list)
@@ -65,15 +65,15 @@ class AuthorPermissionReport:
     blocked_by_group_name: list[Page] = dataclasses.field(default_factory=list)
 
 
-def models_declaring_an_author() -> list[type[Page]]:
+def get_models_having_authors() -> list[type[Page]]:
     """
-    The page models on whose own table an ``author`` field linking to a person is
-    declared. A subclass inherits the field rather than declaring it, and its pages are
+    Return the page models on whose own table an ``author`` field linking to a person is
+    declared. A subclass inherits the field rather than models_having_authors it, and its pages are
     already rows of the declaring model, so querying the declaring models alone visits
     every authored page exactly once.
     """
-    person_model = get_user_model()
-    declaring: list[type[Page]] = []
+    User = get_user_model()
+    models_having_authors: list[type[Page]] = []
     for model in apps.get_models():
         if not issubclass(model, Page):
             continue
@@ -81,18 +81,18 @@ def models_declaring_an_author() -> list[type[Page]]:
             field = model._meta.get_field(AUTHOR_FIELD_NAME)
         except FieldDoesNotExist:
             continue
-        if field.related_model is not person_model or field.model in declaring:
+        if field.related_model is not User or field.model in models_having_authors:
             continue
-        declaring.append(field.model)
-    return declaring
+        models_having_authors.append(field.model)
+    return models_having_authors
 
 
-def _cms_access_permission() -> Permission:
+def _get_cms_access_permission() -> Permission:
     app_label, codename = CMS_ACCESS_PERMISSION.split(".")
     return Permission.objects.get(content_type__app_label=app_label, codename=codename)
 
 
-def _change_page_permission() -> Permission:
+def _get_change_page_permission() -> Permission:
     return Permission.objects.get(
         content_type=get_default_page_content_type(), codename="change_page"
     )
@@ -100,7 +100,7 @@ def _change_page_permission() -> Permission:
 
 def can_edit_in_cms(author: AbstractBaseUser, page: Page) -> bool:
     """
-    Whether the author can open the page in the CMS editor and save changes to it.
+    Return whether the author can open the page in the CMS editor and save changes to it.
     Wagtail's own ``PagePermissionTester.can_edit`` also says yes to whoever happens to
     be the reviewer of the page's current moderation task, which is temporary access, so
     that clause is left out here.
@@ -115,12 +115,12 @@ def can_edit_in_cms(author: AbstractBaseUser, page: Page) -> bool:
 
 def find_page_editing_group(page: Page) -> Group | None:
     """
-    A group that grants CMS access and the "change" permission on this page and nothing
+    Find a group that grants CMS access and the "change" permission on this page and nothing
     else, such as one that this command created earlier. A group that grants more (other
     pages, publication, model permissions) belongs to somebody's broader arrangement and
     is never handed out here.
     """
-    cms_access = _cms_access_permission()
+    cms_access = _get_cms_access_permission()
     return (
         Group.objects.annotate(
             page_permission_count=Count("page_permissions", distinct=True),
@@ -132,16 +132,16 @@ def find_page_editing_group(page: Page) -> Group | None:
             model_permission_count=1,
             cms_access_count=1,
             page_permissions__page=page,
-            page_permissions__permission=_change_page_permission(),
+            page_permissions__permission=_get_change_page_permission(),
         )
         .order_by("name")
         .first()
     )
 
 
-def page_editing_group_name(page: Page) -> str:
+def build_page_editing_group_name(page: Page) -> str:
     """
-    The name for a new page-editing group. Group names must be unique, so the page's ID
+    Build the name for a new page-editing group. Group names must be unique, so the page's ID
     is included in case two pages share a title, and the title is shortened if necessary
     to fit the name field.
     """
@@ -152,12 +152,14 @@ def page_editing_group_name(page: Page) -> str:
 def create_page_editing_group(page: Page) -> Group | None:
     """Create a group granting CMS access and the "change" permission on this page only.
     Returns None if another group already holds the name the new group would take."""
-    name = page_editing_group_name(page)
+    name = build_page_editing_group_name(page)
     if Group.objects.filter(name=name).exists():
         return None
     group = Group.objects.create(name=name)
-    group.permissions.add(_cms_access_permission())
-    GroupPagePermission.objects.create(group=group, page=page, permission=_change_page_permission())
+    group.permissions.add(_get_cms_access_permission())
+    GroupPagePermission.objects.create(
+        group=group, page=page, permission=_get_change_page_permission()
+    )
     return group
 
 
@@ -167,7 +169,7 @@ def grant_permissions_to_authors() -> AuthorPermissionReport:
     active_member_ids: set[uuid.UUID] = set(
         Membership.objects.active().values_list("person_id", flat=True)
     )
-    for model in models_declaring_an_author():
+    for model in get_models_having_authors():
         authored_pages = (
             model.objects.filter(**{f"{AUTHOR_FIELD_NAME}__isnull": False})
             .select_related(AUTHOR_FIELD_NAME)
@@ -234,15 +236,17 @@ class Command(BaseCommand):
                     % {
                         "title": page.title,
                         "page_id": page.pk,
-                        "name": page_editing_group_name(page),
+                        "name": build_page_editing_group_name(page),
                     }
                 )
             )
 
         summary = _(
-            "%(already)d already editable, %(existing)d granted through existing groups, "
-            "%(new)d granted through new groups, %(lapsed)d skipped for lacking an active "
-            "membership, %(blocked)d blocked by a group name."
+            "Pages already editable by their author: %(already)d. "
+            "Pages granted through existing groups: %(existing)d. "
+            "Pages granted through new groups: %(new)d. "
+            "Pages skipped because the author has no active membership: %(lapsed)d. "
+            "Pages blocked because the group name is already taken: %(blocked)d."
         ) % {
             "already": len(report.already_editable),
             "existing": len(report.granted_through_existing_group),
@@ -251,7 +255,9 @@ class Command(BaseCommand):
             "blocked": len(report.blocked_by_group_name),
         }
         if dry_run:
-            summary = _("Dry run, so nothing was saved: %(summary)s") % {"summary": summary}
+            summary = _("This was a dry run, so nothing was saved: %(summary)s") % {
+                "summary": summary
+            }
         self.stdout.write(self.style.SUCCESS(summary))
 
     def _list_pages(self, heading: str, pages: list[Page]) -> None:

@@ -5,7 +5,7 @@ three core capabilities:
 
 - **CRM** — a database of people and a full record of your ongoing relationship
   with each of them
-- **CMS** — Wagtail-powered page editing for your organisers
+- **CMS** — Wagtail-powered page editing for your volunteers
 - **Bulk email** — SMPT2Go integration for member communications
 
 Migration tooling is included to help you move from a previous CRM.

@@ -1,16 +1,26 @@
 from typing import cast
 
 from django.conf import settings
+from django.db.models import Model
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import mixins
 from rest_framework.decorators import api_view, permission_classes
+from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.viewsets import GenericViewSet, ModelViewSet
 
 from ..models import Address, Donation, Engagement, Interaction, Membership, PersonNote, Tag
-from .permissions import IsCRMStaff
+from .. import people_permissions
+from ..scoped_person_permission import ScopedPersonPermission
+from .permissions import (
+    HasModelPermission,
+    HasModelPermissionOrFilterGrant,
+    IsCRMStaff,
+    get_model_permission,
+)
 from .serializers import (
     AddressSerializer,
     DonationSerializer,
@@ -24,7 +34,60 @@ from .serializers import (
 
 
 class CRMStaffModelViewSet(ModelViewSet):
-    permission_classes = [IsCRMStaff]
+    """Staff use these with Django's ordinary permissions on the model, which cover every record."""
+
+    permission_classes = [IsCRMStaff, HasModelPermission]
+
+
+class PersonRecordViewSet(CRMStaffModelViewSet):
+    """
+    This serves records about one person each. Staff whose model permissions cover every record
+    use it as before. Anybody else sees only the records about people their filter grants
+    cover, as on a person's page in the admin, and may add one only about a person they may
+    write about. They are always recorded as its author.
+
+    Records can be narrowed down to one person with "?person=<id>".
+    """
+
+    permission_classes = [IsCRMStaff, HasModelPermissionOrFilterGrant]
+    model: type[Model]
+    author_field: str
+    # This is the permission over a person that lets somebody without the model permission
+    # read the records about them.
+    permission_to_read: ScopedPersonPermission
+    # This is the permission over a person that lets somebody without the model permission add
+    # a record about them.
+    permission_to_add: ScopedPersonPermission
+
+    def _holds_model_permission(self, *actions: str) -> bool:
+        return any(
+            self.request.user.has_perm(get_model_permission(self.model, action))
+            for action in actions
+        )
+
+    def get_queryset(self):
+        records = self.model.objects.all()
+        if not self._holds_model_permission("view", "change"):
+            records = records.filter(
+                person__in=people_permissions.get_people_covered_by_permission(
+                    self.request.user, self.permission_to_read
+                )
+            )
+        person_id = self.request.query_params.get("person")
+        if person_id:
+            records = records.filter(person_id=person_id)
+        return records
+
+    def perform_create(self, serializer) -> None:
+        if self._holds_model_permission("add"):
+            serializer.save()
+            return
+        person = serializer.validated_data["person"]
+        if not self.request.user.has_perm(
+            f"{people_permissions.APP_LABEL}.{self.permission_to_add}", person
+        ):
+            raise PermissionDenied(_("You may not add this record about that person."))
+        serializer.save(**{self.author_field: self.request.user})
 
 
 class TagViewSet(CRMStaffModelViewSet):
@@ -32,26 +95,21 @@ class TagViewSet(CRMStaffModelViewSet):
     serializer_class = TagSerializer
 
 
-class PersonNoteViewSet(CRMStaffModelViewSet):
+class PersonNoteViewSet(PersonRecordViewSet):
+    # As in the admin, minimal reading is enough to read the notes, but not to add one.
+    model = PersonNote
     serializer_class = PersonNoteSerializer
-
-    def get_queryset(self):
-        qs = PersonNote.objects.all()
-        person_id = self.request.query_params.get("person")
-        if person_id:
-            qs = qs.filter(person_id=person_id)
-        return qs
+    author_field = "created_by"
+    permission_to_read = ScopedPersonPermission.MINIMAL_READING
+    permission_to_add = ScopedPersonPermission.WRITING_NOTES
 
 
-class InteractionViewSet(CRMStaffModelViewSet):
+class InteractionViewSet(PersonRecordViewSet):
+    model = Interaction
     serializer_class = InteractionSerializer
-
-    def get_queryset(self):
-        qs = Interaction.objects.all()
-        person_id = self.request.query_params.get("person")
-        if person_id:
-            qs = qs.filter(person_id=person_id)
-        return qs
+    author_field = "author"
+    permission_to_read = ScopedPersonPermission.FULL_READING
+    permission_to_add = ScopedPersonPermission.WRITING_NOTES
 
 
 class EngagementViewSet(CRMStaffModelViewSet):

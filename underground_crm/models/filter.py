@@ -14,7 +14,9 @@ from django.utils.dateparse import parse_datetime
 from django.utils.functional import Promise
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+from guardian.models import GroupObjectPermissionBase, UserObjectPermissionBase
 
+from ..scoped_person_permission import ScopedPersonPermission
 from .interaction import Interaction
 from .membership import Membership
 
@@ -46,6 +48,8 @@ MEMBERSHIP_START_DATE_LOOKUPS: dict[str, str] = {
 # INTERACTION_BETWEEN_OPERATOR also takes the last date as the rule's
 # INTERACTION_UNTIL_KEY. Both dates are inclusive, and are read in the site's time zone.
 INTERACTION_FIELD = "__interaction__"
+# A rule with this field embeds another saved filter, whose UUID is the rule's value.
+EMBEDDED_FILTER_FIELD = "__filter__"
 INTERACTION_SINCE_OPERATOR = "since"
 INTERACTION_BETWEEN_OPERATOR = "between"
 INTERACTION_UNTIL_KEY = "until"
@@ -108,7 +112,7 @@ PERSON_FILTER_FIELDS: list[tuple[str, str | Promise, str]] = [
     ("inferred_support_level", "Inferred support level", "integer"),
     ("priority_level", "Priority level", "integer"),
     ("donations_count", "Donations count", "integer"),
-    ("__filter__", "People filter", "filter"),
+    (EMBEDDED_FILTER_FIELD, "People filter", "filter"),
     (MEMBERSHIP_FIELD, _("Membership"), "membership"),
     (INTERACTION_FIELD, _("Interaction"), "interaction"),
     (ID_FIELD, _("UUID (base 10)"), "id"),
@@ -355,6 +359,23 @@ class PeopleFilter(models.Model):
         verbose_name = "People filter"
         verbose_name_plural = "People filters"
         ordering = ["name"]
+        # Granted on a filter with django-guardian, each ScopedPersonPermission applies to the
+        # people whom the filter matches at the moment of asking, e.g.
+        # assign_perm("underground_crm.full_writing", brunswick_staff, members_in_brunswick).
+        # Full writing implies full reading, and any writing implies minimal reading. See
+        # people_permissions.py.
+        permissions = (
+            (
+                ScopedPersonPermission.MINIMAL_READING.value,
+                _("Minimal reading of the people matched"),
+            ),
+            (ScopedPersonPermission.FULL_READING.value, _("Full reading of the people matched")),
+            (
+                ScopedPersonPermission.WRITING_NOTES.value,
+                _("Can write notes about the matched people"),
+            ),
+            (ScopedPersonPermission.FULL_WRITING.value, _("Full writing of the people matched")),
+        )
 
     def __str__(self) -> str:
         return self.name
@@ -367,6 +388,21 @@ class PeopleFilter(models.Model):
         """Return the queryset narrowed by this filter's criteria tree."""
         seen = _seen | {self.pk}
         return queryset.filter(self._build_q(self.criteria, seen))
+
+    def get_embedded_filter_ids(self) -> set[uuid.UUID]:
+        """Return the IDs of the saved filters that this filter's rules embed directly. A
+        change to any of them changes whom this filter matches."""
+        found: set[uuid.UUID] = set()
+        pending: list[dict] = [self.criteria] if isinstance(self.criteria, dict) else []
+        while pending:
+            node = pending.pop()
+            if node.get("field") == EMBEDDED_FILTER_FIELD:
+                try:
+                    found.add(uuid.UUID(str(node.get("value"))))
+                except ValueError:
+                    pass  # A malformed reference matches nobody (see _rule_to_q).
+            pending.extend(rule for rule in node.get("rules", []) if isinstance(rule, dict))
+        return found
 
     @property
     def sql(self) -> str:
@@ -426,7 +462,7 @@ class PeopleFilter(models.Model):
         op: str = rule["operator"]
         value: Any = rule.get("value")
 
-        if field == "__filter__":
+        if field == EMBEDDED_FILTER_FIELD:
             try:
                 sub_filter = PeopleFilter.objects.get(pk=value)
             except PeopleFilter.DoesNotExist:
@@ -546,3 +582,27 @@ class PeopleFilter(models.Model):
             return Q(pk__in=[])
         divisor, remainder = division
         return Q(Exact(id_remainder("pk", divisor), remainder))
+
+# These are dedicated tables for django-guardian's grants on PeopleFilter, in place of its
+# generic tables. A real foreign key replaces the generic tables' text "object_pk", so a lookup is
+# an ordinary indexed join on the filter's UUID, the database refuses a grant naming a
+# filter that does not exist, and deleting a filter deletes its grants. Guardian finds these
+# tables by itself (guardian.utils.get_obj_perms_model), so assign_perm, remove_perm,
+# get_objects_for_user and its admin pages all use them without further configuration.
+# Their field must be named content_object for guardian to recognize them.
+
+
+class PeopleFilterUserPermission(UserObjectPermissionBase):
+    """This is a permission over the people a filter matches, granted to one person."""
+
+    content_object = models.ForeignKey(
+        PeopleFilter, on_delete=models.CASCADE, related_name="user_permissions"
+    )
+
+
+class PeopleFilterGroupPermission(GroupObjectPermissionBase):
+    """This is a permission over the people a filter matches, granted to a group."""
+
+    content_object = models.ForeignKey(
+        PeopleFilter, on_delete=models.CASCADE, related_name="group_permissions"
+    )

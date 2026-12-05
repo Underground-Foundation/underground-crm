@@ -1,5 +1,5 @@
 import json
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from typing import Any
 
 from django import forms
@@ -66,6 +66,29 @@ class QueryBuilderWidget(forms.Textarea):
         return attrs
 
 
+def build_query_builder_widget(
+    people_filters: Iterable[PeopleFilter], *, is_read_only: bool = False
+) -> QueryBuilderWidget:
+    """
+    Build the query builder, offering these filters to be embedded in the one being edited.
+
+    When is_read_only is true, the builder shows the criteria with the same labels, but none
+    of its controls can be changed.
+    """
+    attrs: dict[str, Any] = {
+        "rows": 6,
+        "data-people-filters": json.dumps(
+            [{"id": str(f.pk), "label": f.name} for f in people_filters]
+        ),
+        "data-membership-types": json.dumps(
+            [{"id": str(t.pk), "label": t.name} for t in MembershipType.objects.all()]
+        ),
+    }
+    if is_read_only:
+        attrs["disabled"] = True
+    return QueryBuilderWidget(attrs=attrs)
+
+
 def _rules_on(node: dict[str, Any], field: str) -> Iterator[dict[str, Any]]:
     """Yield every condition on the given field in a criteria tree, however deeply nested."""
     for rule in node.get("rules", []):
@@ -82,18 +105,16 @@ class PeopleFilterAdminForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        if "criteria" not in self.fields:
+            # When the user may view the filter but not change it, the Django admin builds this
+            # form without the criteria field. PeopleFilterAdmin.readable_criteria shows them
+            # instead.
+            return
         current_pk = self.instance.pk if self.instance and self.instance.pk else None
         qs = PeopleFilter.objects.order_by("-updated_at")
         if current_pk:
             qs = qs.exclude(pk=current_pk)
-        people_filters = [{"id": str(f.pk), "label": f.name} for f in qs]
-        membership_types = [
-            {"id": str(t.pk), "label": t.name} for t in MembershipType.objects.all()
-        ]
-        widget = QueryBuilderWidget(attrs={"rows": 6})
-        widget.attrs["data-people-filters"] = json.dumps(people_filters)
-        widget.attrs["data-membership-types"] = json.dumps(membership_types)
-        self.fields["criteria"].widget = widget
+        self.fields["criteria"].widget = build_query_builder_widget(qs)
 
     def clean_criteria(self) -> dict[str, Any]:
         """

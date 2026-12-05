@@ -1,17 +1,30 @@
+import json
+
 from django import forms
 from django.conf import settings
 from django.contrib import admin
 from django.contrib.admin import helpers
-from django.contrib.auth.admin import UserAdmin
-from django.contrib.auth.models import Permission
-from django.db.models import Exists, Max, OuterRef
+from django.contrib.admin.utils import flatten_fieldsets
+from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
+from django.contrib.auth.admin import GroupAdmin, UserAdmin
+from django.contrib.auth.models import Group, Permission
+from django.core.exceptions import PermissionDenied
+from django.db.models import Exists, Max, OuterRef, QuerySet
+from guardian.admin import GuardedModelAdminMixin
+from guardian.shortcuts import get_objects_for_user
 from simple_history.admin import SimpleHistoryAdmin
 from django.template.response import TemplateResponse
-from django.urls import path
+from django.urls import path, reverse
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
 
-from .forms.person_filter import PeopleFilterAdminForm
+from . import people_permissions
+
+from .forms.person_filter import (
+    PeopleFilterAdminForm,
+    QueryBuilderWidget,
+    build_query_builder_widget,
+)
 from .maps import build_map_data, tile_layer_payload
 from .models import (
     Address,
@@ -23,11 +36,81 @@ from .models import (
     MembershipType,
     Person,
     PeopleFilter,
+    PeopleFilterGroupPermission,
     PersonNote,
     SubmittedField,
     Tag,
 )
 from .models.person import PersonGroup, PersonPermission, PersonTag
+
+PERMISSION_TO_VIEW_EVERY_PERSON = "underground_crm.view_person"
+PERMISSION_TO_CHANGE_EVERY_PERSON = "underground_crm.change_person"
+
+
+def can_read_every_person(request) -> bool:
+    """Return whether the user reads every person through Django's ordinary permissions, as
+    opposed to reading only the people their filter grants cover."""
+    return request.user.has_perm(PERMISSION_TO_VIEW_EVERY_PERSON) or request.user.has_perm(
+        PERMISSION_TO_CHANGE_EVERY_PERSON
+    )
+
+
+def can_write_every_person(request) -> bool:
+    return request.user.has_perm(PERMISSION_TO_CHANGE_EVERY_PERSON)
+
+
+def get_scoped_permissions():
+    """Return Django's record of each ScopedPersonPermission, which is only ever granted on a filter
+    with django-guardian. These are left out of the ordinary permission boxes, where ticking
+    one would grant it over every filter at once."""
+    return Permission.objects.filter(
+        content_type__app_label=PeopleFilter._meta.app_label,
+        content_type__model=PeopleFilter._meta.model_name,
+        codename__in=list(people_permissions.ScopedPersonPermission),
+    )
+
+
+def get_assignable_permissions():
+    # Permission.__str__ reads content_type, which the widget resolves for every choice;
+    # select_related avoids one query per distinct content type, as in GroupAdmin.
+    return Permission.objects.exclude(pk__in=get_scoped_permissions()).select_related(
+        "content_type"
+    )
+
+
+class ScopedInlineMixin:
+    """
+    This lets a user's filter grants open an inline on a person's page, in addition to
+    the inline model's ordinary Django permissions. Each attribute names the PersonAccess
+    property required, or None when filter grants never allow the action.
+    """
+
+    access_required_to_view: str | None = "can_read_fully"
+    access_required_to_add: str | None = None
+    _parent_person: Person | None = None
+
+    def get_formset(self, request, obj=None, **kwargs):
+        # Django's get_queryset asks has_view_permission without naming the person, and empties
+        # the list when refused. An inline instance serves one person's page for one request,
+        # and its formset is made before its queryset, so the person is remembered here.
+        self._parent_person = obj
+        return super().get_formset(request, obj, **kwargs)
+
+    @staticmethod
+    def _is_granted_access(request, obj, requirement: str | None) -> bool:
+        if requirement is None or not isinstance(obj, Person):
+            return False
+        return getattr(people_permissions.get_access_to_person(request.user, obj), requirement)
+
+    def has_view_permission(self, request, obj=None):
+        return super().has_view_permission(request, obj) or self._is_granted_access(
+            request, obj or self._parent_person, self.access_required_to_view
+        )
+
+    def has_add_permission(self, request, obj=None):
+        return super().has_add_permission(request, obj) or self._is_granted_access(
+            request, obj, self.access_required_to_add
+        )
 
 
 class SavedFilterListFilter(admin.SimpleListFilter):
@@ -70,7 +153,9 @@ class HasMembershipListFilter(admin.SimpleListFilter):
         return queryset
 
 
-class PersonTagInline(admin.TabularInline):
+# Minimal reading is enough to see a person's tags ✅.
+class PersonTagInline(ScopedInlineMixin, admin.TabularInline):
+    access_required_to_view = "can_read_minimally"
     model = PersonTag
     extra = 1
     fields = ["tag"]
@@ -92,20 +177,20 @@ class PersonGroupInline(admin.TabularInline):
 
 class PersonPermissionInline(admin.TabularInline):
     model = PersonPermission
+    # These permissions apply to everybody, unlike those granted on a PeopleFilter.
+    verbose_name = _("global person permission")
+    verbose_name_plural = _("global person permissions")
     extra = 1
     fields = ["permission"]
 
     def formfield_for_foreignkey(self, db_field, request, **kwargs):
         if db_field.name == "permission":
-            # Permission.__str__ reads content_type, which the dropdown widget
-            # resolves for every choice; select_related avoids one query per
-            # distinct content type. Same fix as django.contrib.auth.admin.GroupAdmin.
-            kwargs["queryset"] = Permission.objects.select_related("content_type")
+            kwargs["queryset"] = get_assignable_permissions()
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
 class ExistingAuthorFormMixin:
-    """Fixes the author of an existing record to whoever wrote it."""
+    """Disables modification of the attributed author."""
 
     author_field = None
 
@@ -151,7 +236,10 @@ class CurrentUserAuthorMixin:
         return super().formfield_for_foreignkey(db_field, request, **kwargs)
 
 
-class PersonNoteInline(CurrentUserAuthorMixin, admin.TabularInline):
+class PersonNoteInline(ScopedInlineMixin, CurrentUserAuthorMixin, admin.TabularInline):
+    # Minimal reading is enough to read the notes, but not to add one ✅.
+    access_required_to_view = "can_read_notes"
+    access_required_to_add = "can_write_notes"
     form = PersonNoteAuthorForm
     author_field = "created_by"
     model = PersonNote
@@ -163,10 +251,11 @@ class PersonNoteInline(CurrentUserAuthorMixin, admin.TabularInline):
     def get_queryset(self, request):
         # PersonNote.__str__ reads self.person, which the tabular inline
         # template renders per row; select_related avoids one query per note.
-        return super().get_queryset(request).select_related("person")
+        return super().get_queryset(request).select_related("person", "created_by")
 
 
-class InteractionInline(CurrentUserAuthorMixin, admin.TabularInline):
+class InteractionInline(ScopedInlineMixin, CurrentUserAuthorMixin, admin.TabularInline):
+    access_required_to_add = "can_write_interactions"
     form = InteractionAuthorForm
     author_field = "author"
     model = Interaction
@@ -178,10 +267,12 @@ class InteractionInline(CurrentUserAuthorMixin, admin.TabularInline):
     def get_queryset(self, request):
         # Interaction.__str__ reads self.person, which the tabular inline
         # template renders per row; select_related avoids one query per interaction.
-        return super().get_queryset(request).select_related("person")
+        return super().get_queryset(request).select_related("person", "author")
 
 
-class MembershipInline(admin.TabularInline):
+# Minimal reading is enough to see a person's memberships ✅.
+class MembershipInline(ScopedInlineMixin, admin.TabularInline):
+    access_required_to_view = "can_read_minimally"
     model = Membership
     extra = 0
     fields = ["type", "started_at", "expires_on", "suspended_at", "is_approved"]
@@ -352,14 +443,207 @@ class PersonAdmin(SimpleHistoryAdmin, UserAdmin):
         ),
     )
 
+    # These fields are shown to somebody allowed only minimal reading of a person. Every field
+    # in people_permissions.MINIMAL_PERSON_READING_FIELDS appears here exactly once ✅.
+    minimal_fieldsets = (
+        (None, {"fields": ("id", "partial_email")}),
+        (
+            _("Name"),
+            {
+                "fields": (
+                    "prefix",
+                    "first_name",
+                    "middle_name",
+                    "last_name",
+                    "suffix",
+                    "legal_name",
+                    "preferred_name",
+                )
+            },
+        ),
+        (
+            _("Contact"),
+            {
+                "fields": (
+                    "email_is_bad",
+                    "phone_number",
+                    "mobile_number",
+                    "mobile_opt_in",
+                    "is_mobile_bad",
+                    "work_phone_number",
+                    "twitter_login",
+                    "facebook_username",
+                    "website",
+                )
+            },
+        ),
+        (_("Biographical"), {"fields": ("age", "neighborhood")}),
+        (_("Preferences"), {"fields": ("do_not_call", "do_not_contact")}),
+    )
+
+    # The changelist of somebody who reads people only through filter grants shows minimal
+    # fields alone, since its rows can include people they may only read minimally.
+    minimal_list_display = ["partial_email", "first_name", "last_name", "neighborhood"]
+    minimal_search_fields = ["first_name", "last_name", "preferred_name"]
+    minimal_ordering = ["last_name", "first_name"]
+
+    # Sections never shown to somebody reading through filter grants. The relationships
+    # name other people, who may lie outside the reader's grants.
+    sections_withheld_from_scoped_readers = (_("Relationships"),)
+
     def get_queryset(self, request):
         # select_related cannot follow a reverse foreign key, so the most recent
         # Interaction is aggregated in the same query rather than fetched per row.
-        return (
+        queryset = (
             super()
             .get_queryset(request)
             .annotate(last_interaction_at=Max("interactions__created_at"))
         )
+        if not can_read_every_person(request):
+            queryset = queryset.filter(
+                pk__in=people_permissions.get_people_readable_by_user(request.user).values("pk")
+            ).select_related(
+                # Person.neighborhood, shown in the minimal changelist, falls back through
+                # these addresses in turn; selecting them saves four queries per row.
+                "home_address",
+                "registered_address",
+                "billing_address",
+                "mailing_address",
+            )
+        return queryset
+
+    # ------------------------------------------------------------------
+    # Permissions granted through PeopleFilters (people_permissions.py)
+    # ------------------------------------------------------------------
+
+    def _get_access(self, request, obj) -> people_permissions.PersonAccess:
+        if obj is None:
+            return people_permissions.NO_ACCESS
+        return people_permissions.get_access_to_person(request.user, obj)
+
+    def has_module_permission(self, request):
+        return super().has_module_permission(request) or people_permissions.has_any_grant(
+            request.user
+        )
+
+    def has_view_permission(self, request, obj=None):
+        if super().has_view_permission(request, obj):
+            return True
+        if obj is None:
+            return people_permissions.has_any_grant(request.user)
+        return self._get_access(request, obj).can_read_minimally
+
+    def has_change_permission(self, request, obj=None):
+        if super().has_change_permission(request, obj):
+            return True
+        if obj is None:
+            return people_permissions.has_any_writing_grant(request.user)
+        # Adding a note or an interaction needs the change form, to save its inline, but
+        # get_readonly_fields leaves every field of the person itself read-only.
+        return self._get_access(request, obj).can_write_notes
+
+    def has_view_history_or_change_history_permission(self, request, obj=None):
+        # SimpleHistoryAdmin guards its history pages with this check, which otherwise
+        # falls back to has_view_permission and so would admit readers through filters.
+        return can_read_every_person(
+            request
+        ) and super().has_view_history_or_change_history_permission(request, obj)
+
+    def has_view_history_permission(self, request, obj=None):
+        # The history shows every past value of every field, so it is for global readers.
+        return can_read_every_person(request) and super().has_view_history_permission(request, obj)
+
+    def has_change_history_permission(self, request, obj=None):
+        # Reverting to a past version could restore any field, protected ones included.
+        return can_write_every_person(request) and super().has_change_history_permission(
+            request, obj
+        )
+
+    def user_change_password(self, request, id, form_url=""):  # pylint: disable=redefined-builtin
+        if not can_write_every_person(request):
+            raise PermissionDenied
+        return super().user_change_password(request, id, form_url)
+
+    def get_list_display(self, request):
+        if can_read_every_person(request):
+            return super().get_list_display(request)
+        return self.minimal_list_display
+
+    def get_list_display_links(self, request, list_display):
+        if can_read_every_person(request):
+            return super().get_list_display_links(request, list_display)
+        return ["partial_email"]
+
+    def get_list_filter(self, request):
+        # Narrowing the list by a withheld field would reveal that field's value.
+        if can_read_every_person(request):
+            return super().get_list_filter(request)
+        return []
+
+    def get_search_fields(self, request):
+        if can_read_every_person(request):
+            return super().get_search_fields(request)
+        return self.minimal_search_fields
+
+    def get_ordering(self, request):
+        if can_read_every_person(request):
+            return super().get_ordering(request)
+        return self.minimal_ordering
+
+    def get_search_results(self, request, queryset, search_term):
+        # The recruiter and point-person widgets search people through this admin. Somebody
+        # reading through filter grants is never shown those widgets, so the endpoint behind
+        # them answers them with nobody.
+        is_autocomplete = getattr(request.resolver_match, "url_name", None) == "autocomplete"
+        if is_autocomplete and not can_read_every_person(request):
+            return queryset.none(), False
+        return super().get_search_results(request, queryset, search_term)
+
+    def get_fieldsets(self, request, obj=None):
+        if obj is None or can_read_every_person(request):
+            return super().get_fieldsets(request, obj)
+        if not self._get_access(request, obj).can_read_fully:
+            return self.minimal_fieldsets
+        # Full reading through a filter grant shows every section, except for the withheld
+        # ones and the password hash.
+        fieldsets = []
+        for name, options in super().get_fieldsets(request, obj):
+            if name in self.sections_withheld_from_scoped_readers:
+                continue
+            fields = tuple(field for field in options["fields"] if field != "password")
+            if fields:
+                fieldsets.append((name, {**options, "fields": fields}))
+        return fieldsets
+
+    def get_readonly_fields(self, request, obj=None):
+        readonly = list(super().get_readonly_fields(request, obj))
+        if not request.user.is_admin:
+            readonly.append("has_html_permission")
+        if not request.user.is_superuser:
+            readonly.extend(people_permissions.SUPERUSER_ONLY_FIELDS)
+        readonly.extend(people_permissions.COMPUTED_MINIMAL_FIELDS)
+        if obj is not None and not can_write_every_person(request):
+            if self._get_access(request, obj).can_write_fully:
+                readonly.extend(people_permissions.SCOPED_PROTECTED_FIELDS)
+            else:
+                readonly.extend(flatten_fieldsets(self.get_fieldsets(request, obj)))
+        return list(dict.fromkeys(readonly))
+
+    def get_inlines(self, request, obj):
+        if obj is None or can_read_every_person(request):
+            return super().get_inlines(request, obj)
+        access = self._get_access(request, obj)
+        if access.can_read_fully:
+            # Groups and permissions stay with global administrators.
+            return [PersonTagInline, MembershipInline, PersonNoteInline, InteractionInline]
+        inlines = []
+        if access.can_read_minimally:
+            inlines.extend([PersonTagInline, MembershipInline])
+        if access.can_read_notes:
+            inlines.append(PersonNoteInline)
+        if access.can_write_interactions:
+            inlines.append(InteractionInline)
+        return inlines
 
     @admin.display(description=_("Last interaction"), ordering="last_interaction_at")
     def last_interaction(self, obj: Person):
@@ -399,19 +683,34 @@ class PersonAdmin(SimpleHistoryAdmin, UserAdmin):
         checkbox = forms.CheckboxInput(attrs, lambda value: False)
         return checkbox.render(helpers.ACTION_CHECKBOX_NAME, str(obj.pk))
 
-    def get_readonly_fields(self, request, obj=None):
-        readonly = list(super().get_readonly_fields(request, obj))
-        if not request.user.is_admin:
-            readonly.append("has_html_permission")
-        return readonly
+    @admin.display(description=_("Age"))
+    def age(self, obj: Person) -> int | None:
+        return obj.age
+
+    @admin.display(description=_("Neighborhood"))
+    def neighborhood(self, obj: Person) -> str | None:
+        return obj.neighborhood
 
     def save_model(self, request, obj, form, change):
+        if (
+            change
+            and not can_write_every_person(request)
+            and not self._get_access(request, obj).can_write_fully
+        ):
+            # Only the inlines were editable, and save_related saves that. Saving
+            # the person would record a change that nobody made.
+            return
+        # The form's read-only fields are not protection enough: reverting to a historical
+        # version of a person restores all of its fields, whichever the form offers.
+        protected_fields: list[str] = []
         if not request.user.is_admin:
-            if change:
-                original = Person.objects.get(pk=obj.pk)
-                obj.has_html_permission = original.has_html_permission
-            else:
-                obj.has_html_permission = False
+            protected_fields.append("has_html_permission")
+        if not request.user.is_superuser:
+            protected_fields.extend(people_permissions.SUPERUSER_ONLY_FIELDS)
+        if protected_fields:
+            original = Person.objects.get(pk=obj.pk) if change else None
+            for field in protected_fields:
+                setattr(obj, field, getattr(original, field) if original else False)
         super().save_model(request, obj, form, change)
 
 
@@ -518,15 +817,160 @@ class InteractionAdmin(CurrentUserAuthorMixin, admin.ModelAdmin):
     readonly_fields = ["created_at"]
 
 
+class GroupSelectionForm(forms.Form):
+    """This chooses a group from a menu, where guardian's own form asks for its name to be typed."""
+
+    group = forms.ModelChoiceField(queryset=Group.objects.order_by("name"), label=_("Group"))
+
+
+class SuperuserGuardedModelAdminMixin(GuardedModelAdminMixin):
+    """
+    This opens django-guardian's "Object permissions" pages to superusers alone. A grant on a
+    PeopleFilter gives reading or writing over people, so whoever could grant one could
+    give themselves access to anybody; guardian's own mixin would admit anyone allowed to
+    change filters.
+    """
+
+    def obj_perms_manage_view(self, request, object_pk):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return super().obj_perms_manage_view(request, object_pk)
+
+    def obj_perms_manage_user_view(self, request, object_pk, user_id):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return super().obj_perms_manage_user_view(request, object_pk, user_id)
+
+    def obj_perms_manage_group_view(self, request, object_pk, group_id):
+        if not request.user.is_superuser:
+            raise PermissionDenied
+        return super().obj_perms_manage_group_view(request, object_pk, group_id)
+
+    def get_obj_perms_group_select_form(self, request):
+        admin_site = self.admin_site
+        # The "+" button beside the menu opens a popup for adding a group, as on Django's own
+        # change forms, and selects the new group once it is saved.
+        group_relation = PeopleFilterGroupPermission._meta.get_field("group").remote_field
+        can_add_group = admin_site.is_registered(Group) and admin_site.get_model_admin(
+            Group
+        ).has_add_permission(request)
+
+        class GroupSelectionFormWithAddButton(GroupSelectionForm):
+            def __init__(self, *args, **kwargs):
+                super().__init__(*args, **kwargs)
+                field = self.fields["group"]
+                field.widget = RelatedFieldWidgetWrapper(
+                    field.widget, group_relation, admin_site, can_add_related=can_add_group
+                )
+
+        return GroupSelectionFormWithAddButton
+
+
 @admin.register(PeopleFilter)
-class PeopleFilterAdmin(admin.ModelAdmin):
+class PeopleFilterAdmin(SuperuserGuardedModelAdminMixin, admin.ModelAdmin):
     form = PeopleFilterAdminForm
     list_display = ["name", "description", "evaluation_link", "map_link"]
     search_fields = ["name", "description"]
-    readonly_fields = ["sql", "evaluation_link", "map_link"]
+    readonly_fields = ["sql", "evaluation_link", "map_link", "readable_criteria"]
+
+    @property
+    def media(self):
+        # The read-only criteria are drawn by the query builder too, but Django loads a
+        # widget's scripts only for fields that can be edited, so they are loaded here.
+        return super().media + forms.Media(QueryBuilderWidget.Media)
+
+    @admin.display(description=PeopleFilter._meta.get_field("criteria").verbose_name)
+    def readable_criteria(self, obj: PeopleFilter):
+        # Only the filters this one embeds are passed in, since the builder needs nothing more
+        # to name them, and the viewer may not be allowed to see the others.
+        embedded = PeopleFilter.objects.filter(pk__in=obj.get_embedded_filter_ids())
+        widget = build_query_builder_widget(embedded, is_read_only=True)
+        return widget.render("criteria", json.dumps(obj.criteria))
+
+    def _is_locked_for(self, request, obj) -> bool:
+        """Return whether this filter decides somebody's permissions over people, so that only a
+        superuser may change or delete it (see people_permissions.get_locked_filter_ids)."""
+        return (
+            obj is not None
+            and not request.user.is_superuser
+            and obj.pk in people_permissions.get_locked_filter_ids()
+        )
+
+    def has_change_permission(self, request, obj=None):
+        return super().has_change_permission(request, obj) and not self._is_locked_for(request, obj)
+
+    def has_delete_permission(self, request, obj=None):
+        return super().has_delete_permission(request, obj) and not self._is_locked_for(request, obj)
+
+    def get_deleted_objects(self, objs, request):
+        # The "Delete selected" action asks has_delete_permission without naming any filter,
+        # so locked filters among those selected are refused here, on its confirmation page.
+        deleted_objects, model_count, perms_needed, protected = super().get_deleted_objects(
+            objs, request
+        )
+        if not request.user.is_superuser:
+            locked = people_permissions.get_locked_filter_ids()
+            perms_needed = set(perms_needed) | {
+                str(people_filter) for people_filter in objs if people_filter.pk in locked
+            }
+        return deleted_objects, model_count, perms_needed, protected
+
+    def _get_filters_granted_to(self, request) -> QuerySet[PeopleFilter]:
+        """Return the filters on which the user holds any permission of their own, such as
+        "Can view People filter" or a ScopedPersonPermission, granted with guardian's "Object
+        permissions" page."""
+        codenames = [
+            f"{people_permissions.APP_LABEL}.{action}_peoplefilter" for action in ("view", "change")
+        ] + [
+            f"{people_permissions.APP_LABEL}.{p}" for p in people_permissions.ScopedPersonPermission
+        ]
+        return get_objects_for_user(
+            request.user,
+            codenames,
+            klass=PeopleFilter,
+            any_perm=True,
+            accept_global_perms=False,
+            with_superuser=False,
+        )
+
+    def _can_view_every_filter(self, request) -> bool:
+        return super().has_view_permission(request)
+
+    def get_queryset(self, request):
+        queryset = super().get_queryset(request)
+        if self._can_view_every_filter(request):
+            return queryset
+        return queryset.filter(pk__in=self._get_filters_granted_to(request).values("pk"))
+
+    def has_module_permission(self, request):
+        return super().has_module_permission(request) or (
+            request.user.is_staff and self._get_filters_granted_to(request).exists()
+        )
+
+    def has_view_permission(self, request, obj=None):
+        if super().has_view_permission(request, obj):
+            return True
+        filters = self._get_filters_granted_to(request)
+        if obj is None:
+            return filters.exists()
+        return filters.filter(pk=obj.pk).exists()
+
+    def _get_people_to_show(self, request, people_filter: PeopleFilter, people):
+        """Refuse anybody who may not view this filter, and narrow the people it matches to
+        those the user may read."""
+        if not self.has_view_permission(request, people_filter):
+            raise PermissionDenied
+        if can_read_every_person(request):
+            return people
+        return people.filter(
+            pk__in=people_permissions.get_people_readable_by_user(request.user).values("pk")
+        )
 
     def get_fieldsets(self, request, obj=None):
-        base = [(None, {"fields": ("name", "description", "criteria")})]
+        # Somebody who may not change the filter gets the criteria drawn by the query builder,
+        # with every control locked, rather than as raw JSON.
+        criteria = "criteria" if self.has_change_permission(request, obj) else "readable_criteria"
+        base = [(None, {"fields": ("name", "description", criteria)})]
         if obj is not None:
             base.append((None, {"fields": ("evaluation_link", "map_link")}))
             base.append(("Generated SQL", {"fields": ("sql",)}))
@@ -552,16 +996,29 @@ class PeopleFilterAdmin(admin.ModelAdmin):
         from django.shortcuts import get_object_or_404
 
         people_filter = get_object_or_404(PeopleFilter, pk=pk)
-        people = people_filter.apply(Person.objects.prefetch_related("tags")).order_by(
-            "last_name", "first_name"
+        people = self._get_people_to_show(
+            request,
+            people_filter,
+            people_filter.apply(Person.objects.prefetch_related("tags")).order_by(
+                "last_name", "first_name"
+            ),
         )
-        show_donations = "show-donations" in request.GET
-        show_engagement = "show-engagement" in request.GET
-        should_display_partial_email = request.GET.get("partial-email-addresses", "true") != "false"
+        # Somebody who reads people through filter grants sees only the columns that come
+        # from MINIMAL_PERSON_READING_FIELDS (the name, partial email address and age) and the
+        # tags, which minimal reading also shows. Each name links to the person's own page,
+        # which shows whatever more they may read.
+        is_minimal = not can_read_every_person(request)
+        show_donations = not is_minimal and "show-donations" in request.GET
+        show_engagement = not is_minimal and "show-engagement" in request.GET
+        should_display_partial_email = (
+            is_minimal or request.GET.get("partial-email-addresses", "true") != "false"
+        )
         context = {
             **self.admin_site.each_context(request),
             "people_filter": people_filter,
             "people": people,
+            "is_minimal": is_minimal,
+            "can_change_filter": self.has_change_permission(request, people_filter),
             "show_donations": show_donations,
             "show_engagement": show_engagement,
             "partial_email_addresses": should_display_partial_email,
@@ -580,18 +1037,34 @@ class PeopleFilterAdmin(admin.ModelAdmin):
         # Person.location falls back through the home, registered, billing and mailing
         # addresses in turn, so all four are selected here rather than left to emit a
         # query apiece as the map data is built.
-        people = people_filter.apply(
-            Person.objects.select_related(
-                "home_address",
-                "registered_address",
-                "billing_address",
-                "mailing_address",
+        people = self._get_people_to_show(
+            request,
+            people_filter,
+            people_filter.apply(
+                Person.objects.select_related(
+                    "home_address",
+                    "registered_address",
+                    "billing_address",
+                    "mailing_address",
+                )
+            ).order_by("last_name", "first_name"),
+        )
+        if can_read_every_person(request):
+            map_data = build_map_data(people)
+        else:
+            # Exact coordinates would reveal the street address, which only full reading shows.
+            fully_readable_ids = set(
+                people_permissions.get_people_covered_by_permission(
+                    request.user, people_permissions.ScopedPersonPermission.FULL_READING
+                ).values_list("pk", flat=True)
             )
-        ).order_by("last_name", "first_name")
-        map_data = build_map_data(people)
+            map_data = build_map_data(
+                people, may_show_address=lambda person: person.pk in fully_readable_ids
+            )
         context = {
             **self.admin_site.each_context(request),
             "people_filter": people_filter,
+            "can_change_filter": self.has_change_permission(request, people_filter),
             "map_data": map_data,
             "markers": map_data.as_marker_payload(),
             "leaflet_css_url": settings.LEAFLET_CSS_URL,
@@ -606,3 +1079,17 @@ class PeopleFilterAdmin(admin.ModelAdmin):
             "admin/underground_crm/peoplefilter/map.html",
             context,
         )
+
+
+admin.site.unregister(Group)
+
+
+@admin.register(Group)
+class GroupWithoutScopedPermissionsAdmin(GroupAdmin):
+    """This is Django's Group admin, without the permissions that are only ever granted on a
+    PeopleFilter (see get_scoped_permissions)."""
+
+    def formfield_for_manytomany(self, db_field, request=None, **kwargs):
+        if db_field.name == "permissions":
+            kwargs["queryset"] = get_assignable_permissions()
+        return super().formfield_for_manytomany(db_field, request=request, **kwargs)
