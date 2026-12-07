@@ -66,6 +66,7 @@
 </form>
 
 {% if enabled_social_providers %}
+{% include "underground_crm/auth/google_one_tap.html" %}
 <hr class="divider">
 <fieldset>
   <h2 class="{{ h2_class }}">{% trans "Or log in with" %}</h2>
@@ -75,6 +76,9 @@
     {% endif %}
     {% if "facebook" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="facebook" provider_name="Facebook" image_src="underground_crm/images/facebook.svg" %}
+    {% endif %}
+    {% if "google" in enabled_social_providers %}
+      {% include "underground_crm/auth/oauth_login_button.html" with provider_id="google" provider_name="Google" image_src="underground_crm/images/google.svg" %}
     {% endif %}
     {% if "linkedin" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="linkedin" provider_name="LinkedIn" image_src="underground_crm/images/linkedin.svg" %}

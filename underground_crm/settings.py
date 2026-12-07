@@ -94,6 +94,7 @@ INSTALLED_APPS = [
     "allauth.socialaccount.providers.discord",
     "allauth.socialaccount.providers.facebook",
     "allauth.socialaccount.providers.openid_connect",  # used for LinkedIn
+    "allauth.socialaccount.providers.google",
     "compressor",
 ]
 
@@ -755,6 +756,26 @@ def _build_social_providers() -> tuple[dict, list[str]]:
             },
         }
         enabled.append("facebook")
+
+    # https://docs.allauth.org/en/latest/socialaccount/providers/google.html
+    # Google reports whether it has verified the email address (email_verified),
+    # and allauth honors that flag, so VERIFIED_EMAIL is not overridden here.
+    missing = _missing_env_vars("GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
+    if missing:
+        _warn("Google", missing)
+    else:
+        providers["google"] = {
+            "SCOPE": ["profile", "email"],
+            # "online" access asks for no refresh token, since we only need the
+            # identity at the moment of login, not continued access to the account.
+            "AUTH_PARAMS": {"access_type": "online"},
+            "OAUTH_PKCE_ENABLED": True,
+            "APP": {
+                "client_id": os.environ.get("GOOGLE_CLIENT_ID"),
+                "secret": os.environ.get("GOOGLE_CLIENT_SECRET"),
+            },
+        }
+        enabled.append("google")
 
     # LinkedIn is now an OpenID Connect provider — configured via the generic
     # openid_connect provider rather than a dedicated LinkedIn app entry.

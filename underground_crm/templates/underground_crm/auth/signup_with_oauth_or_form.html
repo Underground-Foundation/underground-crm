@@ -65,6 +65,7 @@
 </form>
 
 {% if enabled_social_providers %}
+{% include "underground_crm/auth/google_one_tap.html" %}
 <hr class="divider">
 <fieldset>
   <h2 class="{{ h2_class }}">{% trans "Or sign up with" %}</h2>
@@ -84,6 +85,14 @@
            alt="" aria-hidden="true" width="20" height="20"
            style="background: white; border-radius: 50%;" class="mr-2">
       {% trans "Sign up with Facebook" %}
+    </a>
+    {% endif %}
+    {% if "google" in enabled_social_providers %}
+    <a href="{% provider_login_url 'google' %}"
+       class="btn btn-outline-secondary mb-2 d-flex align-items-center justify-content-center">
+      <img src="{% static 'underground_crm/images/google.svg' %}"
+           alt="" aria-hidden="true" width="20" height="20" class="mr-2">
+      {% trans "Sign up with Google" %}
     </a>
     {% endif %}
 

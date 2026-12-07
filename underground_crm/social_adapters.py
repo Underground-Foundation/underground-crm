@@ -88,7 +88,23 @@ class PersonSocialAccountAdapter(DefaultSocialAccountAdapter):
         )
 
     def _picture_url(self, sociallogin: SocialLogin, data: dict[str, Any]) -> str | None:
-        return data.get("picture") or self._facebook_picture_url(sociallogin) or None
+        return (
+            data.get("picture")
+            or self._google_picture_url(sociallogin)
+            or self._facebook_picture_url(sociallogin)
+            or None
+        )
+
+    @staticmethod
+    def _google_picture_url(sociallogin: SocialLogin) -> str | None:
+        """
+        Google's userinfo response holds the picture URL as a top-level "picture"
+        string, but allauth's GoogleProvider leaves it out of extract_common_fields,
+        so it isn't present in `data`.
+        """
+        if sociallogin.account.provider != "google":
+            return None
+        return sociallogin.account.extra_data.get("picture") or None
 
     @staticmethod
     def _facebook_picture_url(sociallogin: SocialLogin) -> str | None:

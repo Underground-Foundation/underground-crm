@@ -188,14 +188,20 @@ class PersonAdminProfilePictureTest(django.test.TestCase):
         )
 
 
-# pre_social_login asks allauth for the provider, and allauth refuses unless a
-# Facebook app is configured. Settings only configure one when FACEBOOK_APP_ID
-# and FACEBOOK_APP_SECRET are set (they aren't in CI), so the tests supply their
+# pre_social_login asks allauth for the provider, and allauth refuses unless an
+# app is configured for it. Settings only configure one when the provider's
+# client ID and secret are set (they aren't in CI), so the tests supply their
 # own rather than depending on the environment. Replacing the providers outright
 # also stops a locally configured app from making the lookup ambiguous.
 TEST_SOCIAL_PROVIDERS = {
     "facebook": {
         "APP": {"client_id": "1093847562019384", "secret": "test-facebook-app-secret"},
+    },
+    "google": {
+        "APP": {
+            "client_id": "418302957164-k2v8q.apps.googleusercontent.com",
+            "secret": "test-google-client-secret",
+        },
     },
 }
 
@@ -209,6 +215,7 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
     """
 
     FACEBOOK_PICTURE_URL = "https://platform-lookaside.fbsbx.com/portrait.jpg"
+    GOOGLE_PICTURE_URL = "https://lh3.googleusercontent.com/a/ACg8ocJ4portrait=s96-c"
 
     def setUp(self) -> None:
         self.person = Person.objects.create_user(
@@ -230,6 +237,23 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             ),
         )
 
+    def _google_login(self, user: Person) -> SocialLogin:
+        return SocialLogin(
+            user=user,
+            account=SocialAccount(
+                provider="google",
+                uid="108374620193847562019",
+                extra_data={
+                    "sub": "108374620193847562019",
+                    "email": user.email,
+                    "email_verified": True,
+                    "given_name": "Priya",
+                    "family_name": "Raman",
+                    "picture": self.GOOGLE_PICTURE_URL,
+                },
+            ),
+        )
+
     def _pre_social_login(self, sociallogin: SocialLogin) -> mock.MagicMock:
         with mock.patch("underground_crm.social_adapters.async_task") as async_task:
             with self.captureOnCommitCallbacks(execute=True):
@@ -243,6 +267,17 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             "underground_crm.tasks.import_profile_picture",
             str(self.person.pk),
             self.FACEBOOK_PICTURE_URL,
+        )
+
+    def test_queues_the_import_of_a_google_picture(self) -> None:
+        # allauth's GoogleProvider leaves "picture" out of its common fields, so
+        # this only passes if the adapter reads it from the raw extra_data.
+        async_task = self._pre_social_login(self._google_login(self.person))
+
+        async_task.assert_called_once_with(
+            "underground_crm.tasks.import_profile_picture",
+            str(self.person.pk),
+            self.GOOGLE_PICTURE_URL,
         )
 
     def test_leaves_an_existing_person_who_has_a_picture_alone(self) -> None:
