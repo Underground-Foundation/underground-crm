@@ -47,7 +47,7 @@ dependencies = [
     # 2.35 promoted enable_logs to a top-level sentry_sdk.init() option; before that it
     # lived under _experiments. Sending log records (not just error events) to GlitchTip
     # depends on it, so an older SDK would silently forward nothing to the log view.
-    "sentry-sdk>=2.35,<3",
+    "sentry-sdk>=2.35,<4",
     "smtp2go",
     "stripe>=15,<18",
     "wagtail>=6.0,<7.0",
