@@ -61,7 +61,7 @@ services:
   # rebuilds this service for arm64 rather than emulating it there — see that repository's
   # docker/addressr.Dockerfile. Nothing in this file needs that rebuild.
   addressr:
-    image: ghcr.io/mountain-pass/addressr:3.3.0
+    image: ghcr.io/mountain-pass/addressr:3.3.1
     environment:
       - ELASTIC_HOST=opensearch
       - ELASTIC_PORT=9200
@@ -128,7 +128,7 @@ services:
   # writable by that uid or the loader fails partway through indexing; update-gnaf.sh
   # checks for it and prints the `chmod -R o+rwx` to fix it.
   addressr-loader:
-    image: ghcr.io/mountain-pass/addressr:3.3.0
+    image: ghcr.io/mountain-pass/addressr:3.3.1
     profiles: ["loader"]
     command: ["/opt/addressr/lib/node_modules/@mountainpass/addressr/bin/addressr-loader.js"]
     environment:
