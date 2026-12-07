@@ -1,8 +1,8 @@
 {% comment %}
 Google's One Tap prompt, offered on the login and signup pages while Google login is
 enabled. Google posts the ID token to allauth's google_login_by_token view, which checks
-its own double-submit cookie (g_csrf_token) in place of Django's CSRF token. The page's
-"next" parameter is passed along, so the person still reaches their destination.
+its own double-submission cookie (g_csrf_token) in place of Django's CSRF token. The
+page's "next" parameter is passed along, so the person still reaches their destination.
 https://docs.allauth.org/en/latest/socialaccount/providers/google.html#one-tap-sign-in
 {% endcomment %}
 {% if "google" in enabled_social_providers and google_client_id %}

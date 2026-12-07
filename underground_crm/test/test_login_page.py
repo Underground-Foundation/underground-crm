@@ -1,3 +1,6 @@
+import random
+import string
+
 import django.test
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.test import override_settings
@@ -247,7 +250,9 @@ class SocialButtonsCarryNextTest(django.test.TestCase):
         self._assert_page_links_discord_login_with_next(reverse("underground_crm:signup"))
 
 
-GOOGLE_CLIENT_ID = "418302957164-k2v8q.apps.googleusercontent.com"
+GOOGLE_CLIENT_ID = (
+    f"{''.join(random.choices(string.digits + '-', k=12))}.apps.googleusercontent.com"
+)
 
 
 @override_settings(

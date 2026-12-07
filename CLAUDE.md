@@ -339,6 +339,11 @@ to three). Choose only the words without which the sentence would no longer be a
 as the name of a constant. The comment can then be reworded freely without needing to update the test. The
 stems only need to identify the claim; the test's other assertions are what verify it.
 
+#### Testing samples
+If we need some shared variable for testing, lean towards introducing a bit of randomness where possible
+during the generation of this variable, so it's clear to readers that this variable wasn't taken from
+some canonical, external source − that it can be interpreted purely as an arbitrary value.
+
 ## Auth
 
 - `AUTH_USER_MODEL = "underground_crm.Person"`
@@ -346,6 +351,12 @@ stems only need to identify the claim; the test's other assertions are what veri
 - Django admin: `/django-admin/`
 - Wagtail CMS: `/cms/`
 - Public auth views: `/account/login/`, `/account/signup/`, `/account/logout/`
+- Social login (django-allauth): Discord, Facebook, Google and LinkedIn. Each provider is
+  enabled only while its client ID and secret are set in the environment (see `.env.example`);
+  `_build_social_providers` in `settings.py` logs a warning for each one left out, and
+  templates check `enabled_social_providers` before offering its button.
+- Google's One Tap prompt (`auth/google_one_tap.html`) is offered on the login and signup
+  pages only, not site-wide, so that nobody is asked to log in unless they came to do so.
 
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 

@@ -8,7 +8,9 @@ URL (LinkedIn answers a request for an expired signed URL with 403 Forbidden)
 and a login page served in place of the picture.
 """
 
+import random
 import shutil
+import string
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -188,6 +190,10 @@ class PersonAdminProfilePictureTest(django.test.TestCase):
         )
 
 
+GOOGLE_CLIENT_ID = (
+    f"{''.join(random.choices(string.digits + '-', k=12))}.apps.googleusercontent.com"
+)
+
 # pre_social_login asks allauth for the provider, and allauth refuses unless an
 # app is configured for it. Settings only configure one when the provider's
 # client ID and secret are set (they aren't in CI), so the tests supply their
@@ -199,7 +205,7 @@ TEST_SOCIAL_PROVIDERS = {
     },
     "google": {
         "APP": {
-            "client_id": "418302957164-k2v8q.apps.googleusercontent.com",
+            "client_id": GOOGLE_CLIENT_ID,
             "secret": "test-google-client-secret",
         },
     },
@@ -215,7 +221,11 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
     """
 
     FACEBOOK_PICTURE_URL = "https://platform-lookaside.fbsbx.com/portrait.jpg"
-    GOOGLE_PICTURE_URL = "https://lh3.googleusercontent.com/a/ACg8ocJ4portrait=s96-c"
+    GOOGLE_PICTURE_URL = (
+        "https://lh3.googleusercontent.com/a/"
+        f"{''.join(random.choices(string.ascii_letters + string.digits, k=24))}=s96-c"
+    )
+    GOOGLE_SUBJECT = "".join(random.choices(string.digits, k=21))
 
     def setUp(self) -> None:
         self.person = Person.objects.create_user(
@@ -242,9 +252,9 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             user=user,
             account=SocialAccount(
                 provider="google",
-                uid="108374620193847562019",
+                uid=self.GOOGLE_SUBJECT,
                 extra_data={
-                    "sub": "108374620193847562019",
+                    "sub": self.GOOGLE_SUBJECT,
                     "email": user.email,
                     "email_verified": True,
                     "given_name": "Priya",
