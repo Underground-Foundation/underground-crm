@@ -49,7 +49,7 @@ dependencies = [
     # depends on it, so an older SDK would silently forward nothing to the log view.
     "sentry-sdk>=2.35,<3",
     "smtp2go",
-    "stripe>=15,<16",
+    "stripe>=15,<18",
     "wagtail>=6.0,<7.0",
     "django-taggit>=6.0",
     "django-simple-history",
