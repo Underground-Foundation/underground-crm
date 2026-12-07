@@ -41,7 +41,7 @@ dependencies = [
     "nameparser>=2.2.0,<3",
     "Pillow>=10.0",
     "psycopg[binary]",
-    "python-dateutil>=2.9.0.post0,<3.0",
+    "python-dateutil>=2.9.0.post0,<5.0",
     "redis",
     "requests>=2.31",
     # 2.35 promoted enable_logs to a top-level sentry_sdk.init() option; before that it
