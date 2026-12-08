@@ -8,7 +8,9 @@ URL (LinkedIn answers a request for an expired signed URL with 403 Forbidden)
 and a login page served in place of the picture.
 """
 
+import random
 import shutil
+import string
 import tempfile
 import threading
 from datetime import datetime, timezone
@@ -188,14 +190,24 @@ class PersonAdminProfilePictureTest(django.test.TestCase):
         )
 
 
-# pre_social_login asks allauth for the provider, and allauth refuses unless a
-# Facebook app is configured. Settings only configure one when FACEBOOK_APP_ID
-# and FACEBOOK_APP_SECRET are set (they aren't in CI), so the tests supply their
+GOOGLE_CLIENT_ID = (
+    f"{''.join(random.choices(string.digits + '-', k=12))}.apps.googleusercontent.com"
+)
+
+# pre_social_login asks allauth for the provider, and allauth refuses unless an
+# app is configured for it. Settings only configure one when the provider's
+# client ID and secret are set (they aren't in CI), so the tests supply their
 # own rather than depending on the environment. Replacing the providers outright
 # also stops a locally configured app from making the lookup ambiguous.
 TEST_SOCIAL_PROVIDERS = {
     "facebook": {
         "APP": {"client_id": "1093847562019384", "secret": "test-facebook-app-secret"},
+    },
+    "google": {
+        "APP": {
+            "client_id": GOOGLE_CLIENT_ID,
+            "secret": "test-google-client-secret",
+        },
     },
 }
 
@@ -209,6 +221,11 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
     """
 
     FACEBOOK_PICTURE_URL = "https://platform-lookaside.fbsbx.com/portrait.jpg"
+    GOOGLE_PICTURE_URL = (
+        "https://lh3.googleusercontent.com/a/"
+        f"{''.join(random.choices(string.ascii_letters + string.digits, k=24))}=s96-c"
+    )
+    GOOGLE_SUBJECT = "".join(random.choices(string.digits, k=21))
 
     def setUp(self) -> None:
         self.person = Person.objects.create_user(
@@ -230,6 +247,25 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             ),
         )
 
+    def _google_login(self, user: Person, with_picture: bool = True) -> SocialLogin:
+        extra_data = {
+            "sub": self.GOOGLE_SUBJECT,
+            "email": user.email,
+            "email_verified": True,
+            "given_name": "Priya",
+            "family_name": "Raman",
+        }
+        if with_picture:
+            extra_data["picture"] = self.GOOGLE_PICTURE_URL
+        return SocialLogin(
+            user=user,
+            account=SocialAccount(
+                provider="google",
+                uid=self.GOOGLE_SUBJECT,
+                extra_data=extra_data,
+            ),
+        )
+
     def _pre_social_login(self, sociallogin: SocialLogin) -> mock.MagicMock:
         with mock.patch("underground_crm.social_adapters.async_task") as async_task:
             with self.captureOnCommitCallbacks(execute=True):
@@ -244,6 +280,25 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             str(self.person.pk),
             self.FACEBOOK_PICTURE_URL,
         )
+
+    def test_queues_the_import_of_a_google_picture(self) -> None:
+        # allauth's GoogleProvider leaves "picture" out of its common fields, so
+        # this only passes if the adapter reads it from the raw extra_data.
+        async_task = self._pre_social_login(self._google_login(self.person))
+
+        async_task.assert_called_once_with(
+            "underground_crm.tasks.import_profile_picture",
+            str(self.person.pk),
+            self.GOOGLE_PICTURE_URL,
+        )
+
+    def test_a_google_login_without_a_picture_is_logged_and_queues_nothing(self) -> None:
+        # Google never guarantees the "picture" claim (see _google_picture_url).
+        with self.assertLogs("underground_crm.social_adapters", level="WARNING") as logs:
+            async_task = self._pre_social_login(self._google_login(self.person, with_picture=False))
+
+        async_task.assert_not_called()
+        self.assertIn("No picture was found", logs.output[0])
 
     def test_leaves_an_existing_person_who_has_a_picture_alone(self) -> None:
         self.person.profile_picture_file.save("existing.jpg", ContentFile(PORTRAIT_JPEG))

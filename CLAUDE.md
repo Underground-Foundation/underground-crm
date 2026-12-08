@@ -291,6 +291,8 @@ Database is PostgreSQL. Settings are read from environment variables; copy
 `.env.example` to `.env` and fill in values.
 
 ## Testing
+Run the tests with the environment in `.env.test` loaded, as described in README.md ("Running the tests").
+
 Do not use "magic numbers" or equivalently, "magic variables" of any sort in tests. If you are expecting
 some result to be `2` for instance, that should be a constant that gets fed in as an input to the
 function you're testing. Especially when this cannot be done, there should be a message for the assertion,
@@ -339,6 +341,11 @@ to three). Choose only the words without which the sentence would no longer be a
 as the name of a constant. The comment can then be reworded freely without needing to update the test. The
 stems only need to identify the claim; the test's other assertions are what verify it.
 
+#### Testing samples
+If we need some shared variable for testing, lean towards introducing a bit of randomness where possible
+during the generation of this variable, so it's clear to readers that this variable wasn't taken from
+some canonical, external source − that it can be interpreted purely as an arbitrary value.
+
 ## Auth
 
 - `AUTH_USER_MODEL = "underground_crm.Person"`
@@ -346,6 +353,12 @@ stems only need to identify the claim; the test's other assertions are what veri
 - Django admin: `/django-admin/`
 - Wagtail CMS: `/cms/`
 - Public auth views: `/account/login/`, `/account/signup/`, `/account/logout/`
+- Social login (django-allauth): the providers in `POSSIBLE_SOCIAL_PROVIDERS`. Each one is
+  configured either by its client ID and secret in the environment (see `.env.example`),
+  which `_build_social_providers` in `settings.py` collects into `CONFIGURED_SOCIAL_PROVIDERS`
+  (logging a warning for each one left out), or as a social application in the Django admin.
+  Templates check `enabled_social_providers`, defined in `context_processors.py`, before
+  offering a provider's button.
 
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 

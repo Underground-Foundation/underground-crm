@@ -12,7 +12,9 @@
     <img src="{% static 'underground_crm/images/facebook.svg' %}"
          alt="" aria-hidden="true" width="20" height="20"
          style="background: white; border-radius: 50%;" class="mr-2">
-
+    {% elif provider.id == "google" %}
+    <img src="{% static 'underground_crm/images/google.svg' %}"
+         alt="" aria-hidden="true" width="20" height="20" class="mr-2">
     {% elif "linkedin" in provider.id %}
     <img src="{% static 'underground_crm/images/linkedin.svg' %}"
          alt="" aria-hidden="true" width="20" height="20" class="mr-2">

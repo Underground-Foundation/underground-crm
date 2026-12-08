@@ -86,6 +86,14 @@
       {% trans "Sign up with Facebook" %}
     </a>
     {% endif %}
+    {% if "google" in enabled_social_providers %}
+    <a href="{% provider_login_url 'google' %}"
+       class="btn btn-outline-secondary mb-2 d-flex align-items-center justify-content-center">
+      <img src="{% static 'underground_crm/images/google.svg' %}"
+           alt="" aria-hidden="true" width="20" height="20" class="mr-2">
+      {% trans "Sign up with Google" %}
+    </a>
+    {% endif %}
 
     {% if "linkedin" in enabled_social_providers %}
     <a href="{% provider_login_url 'linkedin' %}"

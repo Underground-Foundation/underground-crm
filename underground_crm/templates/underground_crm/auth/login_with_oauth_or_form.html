@@ -76,6 +76,13 @@
     {% if "facebook" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="facebook" provider_name="Facebook" image_src="underground_crm/images/facebook.svg" %}
     {% endif %}
+    {% if "google" in enabled_social_providers %}
+      {% include "underground_crm/auth/oauth_login_button.html" with provider_id="google" provider_name="Google" image_src="underground_crm/images/google.svg" %}
+    {% endif %}
+    {% comment %}
+    We avoid offering the One-Tap option, as we would miss out on a profile picture.
+    https://developers.google.com/identity/gsi/web/reference/js-reference
+    {% endcomment %}
     {% if "linkedin" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="linkedin" provider_name="LinkedIn" image_src="underground_crm/images/linkedin.svg" %}
     {% endif %}

@@ -225,7 +225,7 @@ class NextUrlSurvivesSwitchingPagesTest(django.test.TestCase):
 
 
 @override_settings(
-    ENABLED_SOCIAL_PROVIDERS=["discord"],
+    CONFIGURED_SOCIAL_PROVIDERS=["discord"],
     SOCIALACCOUNT_PROVIDERS={
         "discord": {"APPS": [{"client_id": "1234567890", "secret": "discord-client-secret"}]}
     },
