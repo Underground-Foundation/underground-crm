@@ -3,11 +3,15 @@ import secrets
 import django.test
 from allauth.socialaccount.models import SocialApp
 from django.contrib.sites.models import Site
+from django.core.cache import cache
 from django.test import RequestFactory, override_settings
 
 from underground_crm.context_processors import enabled_social_providers
 
-# Each test gets an empty cache of its own, so that no lookup is reused from another test.
+# A cache that is local to this process, rather than the shared Redis cache, so that clearing
+# it before each test discards no one else's entries. LocMemCache keeps its entries for the
+# life of the process (they are keyed by LOCATION), so they survive from one test to the next
+# unless they are cleared.
 ISOLATED_CACHE = {
     "default": {
         "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
@@ -34,6 +38,11 @@ def _add_social_app(provider: str, provider_id: str = "", site: Site | None = No
     CONFIGURED_SOCIAL_PROVIDERS=["discord"],
 )
 class EnabledSocialProvidersTest(django.test.TestCase):
+    def setUp(self) -> None:
+        # Otherwise, a lookup cached by an earlier test would hide the social applications
+        # that this test adds.
+        cache.clear()
+
     def _enabled(self) -> list[str]:
         return enabled_social_providers(RequestFactory().get("/"))["enabled_social_providers"]
 

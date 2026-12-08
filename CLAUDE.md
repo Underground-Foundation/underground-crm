@@ -291,6 +291,8 @@ Database is PostgreSQL. Settings are read from environment variables; copy
 `.env.example` to `.env` and fill in values.
 
 ## Testing
+Run the tests with the environment in `.env.test` loaded, as described in README.md ("Running the tests").
+
 Do not use "magic numbers" or equivalently, "magic variables" of any sort in tests. If you are expecting
 some result to be `2` for instance, that should be a constant that gets fed in as an input to the
 function you're testing. Especially when this cannot be done, there should be a message for the assertion,
