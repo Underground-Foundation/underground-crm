@@ -351,10 +351,12 @@ some canonical, external source − that it can be interpreted purely as an arbi
 - Django admin: `/django-admin/`
 - Wagtail CMS: `/cms/`
 - Public auth views: `/account/login/`, `/account/signup/`, `/account/logout/`
-- Social login (django-allauth): Discord, Facebook, Google and LinkedIn. Each provider is
-  enabled only while its client ID and secret are set in the environment (see `.env.example`);
-  `_build_social_providers` in `settings.py` logs a warning for each one left out, and
-  templates check `enabled_social_providers` before offering its button.
+- Social login (django-allauth): the providers in `POSSIBLE_SOCIAL_PROVIDERS`. Each one is
+  configured either by its client ID and secret in the environment (see `.env.example`),
+  which `_build_social_providers` in `settings.py` collects into `CONFIGURED_SOCIAL_PROVIDERS`
+  (logging a warning for each one left out), or as a social application in the Django admin.
+  Templates check `enabled_social_providers`, defined in `context_processors.py`, before
+  offering a provider's button.
 
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 

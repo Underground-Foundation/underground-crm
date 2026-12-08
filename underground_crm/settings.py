@@ -683,23 +683,31 @@ def _missing_env_vars(*names: str) -> list[str]:
     return [name for name in names if not os.environ.get(name, "")]
 
 
+# Every social login provider that the templates can offer a button for, by public
+# provider ID (``"linkedin"``, not the allauth key ``"openid_connect"``). Each one is
+# offered while it is configured either here, through the environment variables read
+# by _build_social_providers, or as a social application in the Django admin; see
+# underground_crm.context_processors.enabled_social_providers.
+POSSIBLE_SOCIAL_PROVIDERS = ["discord", "facebook", "google", "linkedin"]
+
+
 def _build_social_providers() -> tuple[dict, list[str]]:
     """
     Constructs SOCIALACCOUNT_PROVIDERS from environment variables.
     Any provider whose credentials are absent is omitted, and a warning
     identifying the missing variable(s) is logged at import time.
 
-    Returns a (providers, enabled_names) tuple.  ``enabled_names`` uses the
-    public provider ID in every case (e.g. ``"linkedin"``, not the allauth
-    key ``"openid_connect"``), so templates can check membership directly.
+    Returns a (providers, configured_names) tuple.  ``configured_names`` uses
+    the public provider ID in every case (see POSSIBLE_SOCIAL_PROVIDERS).
     """
     providers: dict = {}
-    enabled: list[str] = []
+    configured: list[str] = []
 
     def _warn(provider: str, missing: list[str]) -> None:
         verb = "is" if len(missing) == 1 else "are"
         _startup_logger.warning(
-            "%s social login is disabled: %s %s not set.",
+            "%s social login is not configured in the environment, because %s %s not set. "
+            "It is offered only if it is configured as a social application in the Django admin.",
             provider,
             " and ".join(missing),
             verb,
@@ -718,7 +726,7 @@ def _build_social_providers() -> tuple[dict, list[str]]:
                 "secret": os.environ.get("DISCORD_CLIENT_SECRET"),
             },
         }
-        enabled.append("discord")
+        configured.append("discord")
 
     missing = _missing_env_vars("FACEBOOK_APP_ID", "FACEBOOK_APP_SECRET")
     if missing:
@@ -755,7 +763,7 @@ def _build_social_providers() -> tuple[dict, list[str]]:
                 "secret": os.environ.get("FACEBOOK_APP_SECRET"),
             },
         }
-        enabled.append("facebook")
+        configured.append("facebook")
 
     # https://docs.allauth.org/en/latest/socialaccount/providers/google.html
     # Google reports whether it has verified the email address (email_verified),
@@ -779,7 +787,7 @@ def _build_social_providers() -> tuple[dict, list[str]]:
                 "secret": os.environ.get("GOOGLE_CLIENT_SECRET"),
             },
         }
-        enabled.append("google")
+        configured.append("google")
 
     # LinkedIn is now an OpenID Connect provider — configured via the generic
     # openid_connect provider rather than a dedicated LinkedIn app entry.
@@ -807,12 +815,12 @@ def _build_social_providers() -> tuple[dict, list[str]]:
                 },
             ],
         }
-        enabled.append("linkedin")
+        configured.append("linkedin")
 
-    return providers, enabled
+    return providers, configured
 
 
-SOCIALACCOUNT_PROVIDERS, ENABLED_SOCIAL_PROVIDERS = _build_social_providers()
+SOCIALACCOUNT_PROVIDERS, CONFIGURED_SOCIAL_PROVIDERS = _build_social_providers()
 
 
 UNDERGROUND_COLOR_PALETTE = [
