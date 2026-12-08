@@ -441,7 +441,7 @@ UNSUBSCRIBE_SIGNING_KEY = os.environ.get("UNSUBSCRIBE_SIGNING_KEY", "")
 SMTP2GO_WEBHOOK_SECRET = os.environ.get("SMTP2GO_WEBHOOK_SECRET", "")
 
 # Allow users to query these tags in calls to /me (?has-tag=<slug>). Every
-# other tag on a Person is internal CRM data and is never exposed to them.
+# other tag on a Person is internal CRM data and is never exposed to them ✅.
 SELF_QUERYABLE_TAGS = ["Newsletter", "Press releases"]
 
 # The Wagtail site and Django site are two separate things

@@ -27,6 +27,8 @@ from wagtail.models import Site
 
 from underground_crm.models.person import Tag
 from underground_crm.tasks import send_subscription_confirmation
+from underground_crm.test.verified_comments import VerifiedCommentMixin
+from underground_crm.views import subscribe
 
 Person = get_user_model()
 
@@ -37,7 +39,7 @@ CONFIRMATION_LINK_PATTERN = re.compile(r'href="([^"]*/account/confirm-email/[^"]
 
 @override_settings(SELF_QUERYABLE_TAGS=[NEWSLETTER_TAG_NAME])
 @patch.dict(os.environ, {"SMTP_KEY": "api-1234567890"})
-class SubscriptionOptInTests(TestCase):
+class SubscriptionOptInTests(VerifiedCommentMixin, TestCase):
     def setUp(self) -> None:
         Tag.objects.get_or_create(name=NEWSLETTER_TAG_NAME)
         self.home_page = Site.objects.get(is_default_site=True).root_page
@@ -92,6 +94,11 @@ class SubscriptionOptInTests(TestCase):
         self.assertTrue(subscriber.email_opt_in)
         self.assertIs(subscriber.email_is_bad, False)
         self.assertFalse(EmailAddress.objects.filter(user=subscriber).exists())
+        self.assert_claim_is_marked(
+            subscribe,
+            "if not should_create and not target_person.email_opt_in:",
+            ("opted", "confirm"),
+        )
 
     def test_subscriber_whose_address_is_known_to_work_is_not_emailed(self) -> None:
         async_task = self._subscribe()

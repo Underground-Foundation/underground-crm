@@ -187,8 +187,8 @@ def me(request):
     # ?has-tag=<slug> (repeatable) lets subscription UI ask whether the
     # visitor already carries specific mailing-list tags without a page render
     # leaking user-specific state. Only tags whitelisted in
-    # SELF_QUERYABLE_TAGS may be asked about — the rest of a person's tags are
-    # internal CRM data and must never be exposed to them. The response lists
+    # SELF_QUERYABLE_TAGS may be asked about, for the reason given beside that
+    # setting. The response lists
     # the slugs of the queried, whitelisted tags the visitor carries;
     # anything else (not carried, not whitelisted, misspelt) is simply absent.
     queried_slugs = request.GET.getlist("has-tag")

@@ -450,7 +450,7 @@ class PeopleFilter(models.Model):
         if logic == LOGIC_NONE:
             # This excludes every person who matches any of the rules, so that the
             # negation always applies to the person and never to a row that one of
-            # the rules happens to have joined.
+            # the rules happens to have joined ✅.
             from .person import Person
 
             matching_people = Person.objects.filter(result)
@@ -520,7 +520,7 @@ class PeopleFilter(models.Model):
             # as tags__name: Django would join in one related row per person and
             # exclude only that row, so a person with both the excluded tag and
             # some other tag would still match on the other tag's join row. This
-            # excludes by person, not by join row: it excludes every person who
+            # excludes by person, not by join row ✅: it excludes every person who
             # has the value at all, wherever it comes from.
             from .person import Person
 

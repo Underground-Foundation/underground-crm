@@ -419,6 +419,24 @@ class FullWritingTest(PeoplePermissionsAdminTestCase):
         self.assertFalse(self.resident.is_superuser)
         self.assertFalse(self.resident.is_staff)
 
+    def test_the_form_offers_none_of_the_protected_fields(self) -> None:
+        self._grant(ScopedPersonPermission.FULL_WRITING)
+
+        response = self.client.get(_get_change_url(self.resident))
+
+        editable_fields = response.context["adminform"].form.fields
+        self.assertIn(
+            "first_name",
+            editable_fields,
+            "A full writer should be able to change the ordinary fields, or this test would "
+            "pass merely because the form offers nothing at all.",
+        )
+        for field in people_permissions.SCOPED_PROTECTED_FIELDS:
+            self.assertNotIn(field, editable_fields, f"A scoped writer must never change {field}.")
+        self.assert_claim_is_marked(
+            people_permissions, "SCOPED_PROTECTED_FIELDS:", ("scoped writer", "never")
+        )
+
     def test_the_password_cannot_be_changed(self) -> None:
         self._grant(ScopedPersonPermission.FULL_WRITING)
 
@@ -843,6 +861,27 @@ class AdministratorTest(PeoplePermissionsAdminTestCase):
                 )
                 for field in people_permissions.SUPERUSER_ONLY_FIELDS:
                     self.assertEqual(getattr(self.resident, field), may_bestow, field)
+        self.assert_claim_is_marked(
+            people_permissions, "SUPERUSER_ONLY_FIELDS:", ("only a superuser",)
+        )
+
+    def test_the_computed_fields_are_only_displayed(self) -> None:
+        self._allow_changing_every_person(self.administrator)
+
+        response = self.client.get(_get_change_url(self.resident))
+
+        editable_fields = response.context["adminform"].form.fields
+        self.assertIn(
+            "first_name",
+            editable_fields,
+            "This administrator may change every person, so the form should offer the "
+            "ordinary fields; otherwise this test would pass merely because it offers nothing.",
+        )
+        for field in people_permissions.COMPUTED_MINIMAL_FIELDS:
+            self.assertNotIn(field, editable_fields, f"{field} is computed, so not editable.")
+        self.assert_claim_is_marked(
+            people_permissions, "COMPUTED_MINIMAL_FIELDS:", ("computed", "display")
+        )
 
     def test_saving_a_historical_version_does_not_restore_the_role(self) -> None:
         self._allow_changing_every_person(self.administrator)

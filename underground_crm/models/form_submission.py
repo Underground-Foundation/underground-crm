@@ -29,7 +29,7 @@ class FormSubmission(models.Model):
     # This FK is only ever set for a user who can actually log in (has a usable
     # password) and who was logged in at the moment they submitted this form —
     # never for a placeholder Person created/matched from an anonymous
-    # submission's email address. See FormSubmissionForm.save() for how
+    # submission's email address ✅. See FormSubmissionForm.save() for how
     # anonymous submissions still resolve a target Person (for tags/engagement)
     # without ever writing it here.
     person = models.ForeignKey(

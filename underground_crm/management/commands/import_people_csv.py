@@ -116,7 +116,7 @@ def get_legacy_source_timezone() -> ZoneInfo:
 
 # A row whose CSV carried no usable email address is given a synthetic address so
 # the Person can still exist (email is unique and required). These are never real
-# and must never be treated as an identity: the placeholder is derived from the legacy ID.
+# and must never be treated as an identity ✅: the placeholder is derived from the legacy ID.
 PLACEHOLDER_EMAIL_SUFFIX = "@import.invalid"
 
 

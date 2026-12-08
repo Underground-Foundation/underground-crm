@@ -22,7 +22,9 @@ from django.test import SimpleTestCase
 from sentry_sdk import get_global_scope
 from sentry_sdk.transport import Transport
 
+from underground_crm import error_reporting
 from underground_crm.error_reporting import QueuedTaskReporter
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 _REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -54,7 +56,7 @@ class _CollectingTransport(Transport):
         pass
 
 
-class QueuedTaskReporterTests(SimpleTestCase):
+class QueuedTaskReporterTests(VerifiedCommentMixin, SimpleTestCase):
     def setUp(self):
         self.transport = _CollectingTransport()
         # Restores whatever client the settings module built, so a test run that does have
@@ -164,6 +166,10 @@ class QueuedTaskReporterTests(SimpleTestCase):
                 self._report_like_the_worker_does(_TASK)
 
         self.assertIn("Failed to report a queued task's exception", captured.output[0])
+        # The statement is an ordinary "try:", so it is found as the first below report().
+        self.assert_claim_is_marked(
+            error_reporting, "try:", ("break", "watching"), after="def report("
+        )
 
     def test_reporter_is_registered_as_an_entry_point(self):
         """

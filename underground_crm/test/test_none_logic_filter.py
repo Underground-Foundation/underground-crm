@@ -2,12 +2,14 @@ import django.test
 from django.contrib.auth import get_user_model
 
 from underground_crm.models import PeopleFilter, Tag
+from underground_crm.models import filter as filter_module
 from underground_crm.models.filter import LOGIC_ALL, LOGIC_NONE
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 Person = get_user_model()
 
 
-class NoneLogicFilterTest(django.test.TestCase):
+class NoneLogicFilterTest(VerifiedCommentMixin, django.test.TestCase):
     """
     Verifies groups whose logic is "none", which match the people who match
     none of the group's conditions: for instance, a mailing list that leaves
@@ -75,6 +77,12 @@ class NoneLogicFilterTest(django.test.TestCase):
             self._matched_emails(self.people_filter),
             "A person carrying both the spam tag and another tag must still be "
             "excluded, not slip through via the other tag's join row.",
+        )
+        self.assert_claim_is_marked(
+            filter_module,
+            "from .person import Person",
+            ("negation", "person"),
+            after="if logic == LOGIC_NONE:",
         )
 
     def test_includes_person_matching_none_of_the_conditions(self):

@@ -8,10 +8,12 @@ import django.test
 from django.utils import timezone
 
 from underground_crm.models import Person
+from underground_crm.models import person as person_module
 from underground_crm.models.person import (
     PARTIAL_EMAIL_ADDRESS_LENGTH,
     SHORT_LOCAL_PART_VISIBLE_LENGTH,
 )
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -142,7 +144,7 @@ class PersonLanguageTest(unittest.TestCase):
         )
 
 
-class PersonPartialEmailAddressTest(unittest.TestCase):
+class PersonPartialEmailAddressTest(VerifiedCommentMixin, unittest.TestCase):
     def test_masks_local_part_beyond_the_visible_length(self):
         # A real-looking address whose local part is longer than the visible length,
         # so the masking behaviour is actually exercised.
@@ -220,6 +222,9 @@ class PersonPartialEmailAddressTest(unittest.TestCase):
             msg=f"'{email_address}' has a local part shorter than "
             f"PARTIAL_EMAIL_ADDRESS_LENGTH ({PARTIAL_EMAIL_ADDRESS_LENGTH}), so only its "
             f"first character should be visible: '{expected}'.",
+        )
+        self.assert_claim_is_marked(
+            person_module, "SHORT_LOCAL_PART_VISIBLE_LENGTH =", ("first character",)
         )
 
 

@@ -128,7 +128,7 @@ class MembershipSerializer(serializers.ModelSerializer):
             "is_approved",
         ]
         # is_approved is for staff to grant, so a client can never approve
-        # its own membership.
+        # its own membership ✅.
         read_only_fields = ["id", "started_at", "expires_on", "suspended_at", "is_approved"]
 
     def validate_type(self, membership_type):

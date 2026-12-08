@@ -16,6 +16,7 @@ from underground_crm.contactability import (
     get_validated_email_address,
     parse_verified_phone_number,
 )
+from underground_crm.management.commands import import_people_csv
 from underground_crm.management.commands.import_people_csv import (
     AmbiguousPersonMatchError,
     _LEGACY_SOURCE_TIMEZONE_ENV_VAR,
@@ -27,6 +28,7 @@ from underground_crm.management.commands.import_people_csv import (
     parse_memberships,
 )
 from underground_crm.models import Membership, MembershipType, Person
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 
 def _write_people_csv(rows: list[dict]) -> str:
@@ -386,7 +388,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
         )
 
 
-class FindMatchingPersonTest(django.test.TestCase):
+class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
     """The importer trusts the CSV email address above the legacy numeric ID: a
     row reconnects to whichever existing Person currently holds that email, and
     only falls back to the legacy_id (then the first name) when the row carries
@@ -603,6 +605,32 @@ class FindMatchingPersonTest(django.test.TestCase):
             established.first_name,
             "Priyanka",
             msg="A rejected row must not overwrite the name of the record it collided " "with.",
+        )
+
+    def test_a_placeholder_email_address_is_never_treated_as_an_identity(self):
+        someone_elses_legacy_id = 60422
+        self.assertNotEqual(
+            _placeholder_email(self.LEGACY_ID),
+            _placeholder_email(someone_elses_legacy_id),
+            msg="Each placeholder is derived from its row's legacy ID, so that two people "
+            "without email addresses never collide on the same one.",
+        )
+        # This record holds exactly the placeholder the row would be given, but nothing else
+        # connects it to the row's legacy person: it has no legacy ID and another first name.
+        Person.objects.create(email=_placeholder_email(self.LEGACY_ID), first_name="Tomasz")
+
+        with self.assertRaises(
+            AmbiguousPersonMatchError,
+            msg="A real email address shared by the row and a record would be enough to adopt "
+            "that record, but a placeholder is not, so the first name must still be compared.",
+        ):
+            find_existing_person(
+                legacy_id=self.LEGACY_ID,
+                email=_placeholder_email(self.LEGACY_ID),
+                first_name=self.FIRST_NAME,
+            )
+        self.assert_claim_is_marked(
+            import_people_csv, "PLACEHOLDER_EMAIL_SUFFIX =", ("never", "identity")
         )
 
     def test_raises_when_a_legacy_id_match_has_no_first_name_to_confirm_identity(self):

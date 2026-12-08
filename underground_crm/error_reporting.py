@@ -84,7 +84,7 @@ class QueuedTaskReporter:
         # so the worker would never reach the code below it that puts the task's result on
         # the result queue: a failed task would be left with no recorded outcome and the
         # worker process would die, purely because reporting the failure went wrong.  The
-        # error tracker must not be able to break the thing it is watching, so every
+        # error tracker must not be able to break the thing it is watching ✅, so every
         # failure to report is contained and downgraded to a local log record.
         try:
             self._capture(exception_info)

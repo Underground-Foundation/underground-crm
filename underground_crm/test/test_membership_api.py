@@ -5,7 +5,9 @@ from django.utils import timezone
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from underground_crm.api import serializers
 from underground_crm.models import Membership, MembershipType, Person
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 MEMBERSHIP_TYPE_NAME = "Pirate Party"
 # How close the server-set started_at must land to the moment of the test's
@@ -17,7 +19,7 @@ STARTED_AT_TOLERANCE = datetime.timedelta(seconds=5)
 SPOOFED_STARTED_AT = timezone.now() - datetime.timedelta(days=3650)
 
 
-class MembershipAPITestCase(APITestCase):
+class MembershipAPITestCase(VerifiedCommentMixin, APITestCase):
     def setUp(self) -> None:
         self.member = Person.objects.create_user(
             email="priya.sharma@example.com", password="correct-horse-battery"
@@ -96,6 +98,11 @@ class MembershipAPITestCase(APITestCase):
         self.assertFalse(
             Membership.objects.get(pk=response.data["id"]).is_approved,
             "Only staff may approve a membership, whatever the request body claims.",
+        )
+        self.assert_claim_is_marked(
+            serializers,
+            'read_only_fields = ["id", "started_at"',
+            ("is_approved", "never"),
         )
 
     def test_cannot_hold_two_current_memberships_of_one_type(self) -> None:
