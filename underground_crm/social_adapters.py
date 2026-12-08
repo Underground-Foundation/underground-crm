@@ -98,13 +98,24 @@ class PersonSocialAccountAdapter(DefaultSocialAccountAdapter):
     @staticmethod
     def _google_picture_url(sociallogin: SocialLogin) -> str | None:
         """
-        Google's userinfo response holds the picture URL as a top-level "picture"
-        string, but allauth's GoogleProvider leaves it out of extract_common_fields,
-        so it isn't present in `data`.
+        allauth's GoogleProvider leaves the picture out of extract_common_fields, so it
+        isn't present in `data`; its GoogleAccount.get_avatar_url reads it instead.
+
+        Google says of the ID token's "picture" claim that it "is never guaranteed to be
+        present":
+        https://developers.google.com/identity/openid-connect/openid-connect#an-id-tokens-payload
+        allauth says it is missing for somebody whose avatar is private, unless
+        FETCH_USERINFO asks Google's userinfo endpoint for it, as settings.py does:
+        https://docs.allauth.org/en/latest/socialaccount/providers/google.html
         """
         if sociallogin.account.provider != "google":
             return None
-        return sociallogin.account.extra_data.get("picture") or None
+        result = sociallogin.account.get_provider_account().get_avatar_url() or None
+        if not result:
+            logger.warning(
+                "No picture was found for %s: %s", sociallogin.user, sociallogin.account.extra_data
+            )
+        return result
 
     @staticmethod
     def _facebook_picture_url(sociallogin: SocialLogin) -> str | None:

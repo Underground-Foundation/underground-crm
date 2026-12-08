@@ -66,7 +66,6 @@
 </form>
 
 {% if enabled_social_providers %}
-{% include "underground_crm/auth/google_one_tap.html" %}
 <hr class="divider">
 <fieldset>
   <h2 class="{{ h2_class }}">{% trans "Or log in with" %}</h2>
@@ -80,6 +79,10 @@
     {% if "google" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="google" provider_name="Google" image_src="underground_crm/images/google.svg" %}
     {% endif %}
+    {% comment %}
+    We avoid offering the One-Tap option, as we would miss out on a profile picture.
+    https://developers.google.com/identity/gsi/web/reference/js-reference
+    {% endcomment %}
     {% if "linkedin" in enabled_social_providers %}
       {% include "underground_crm/auth/oauth_login_button.html" with provider_id="linkedin" provider_name="LinkedIn" image_src="underground_crm/images/linkedin.svg" %}
     {% endif %}

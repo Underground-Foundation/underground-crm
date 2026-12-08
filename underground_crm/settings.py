@@ -770,6 +770,10 @@ def _build_social_providers() -> tuple[dict, list[str]]:
             # identity at the moment of login, not continued access to the account.
             "AUTH_PARAMS": {"access_type": "online"},
             "OAUTH_PKCE_ENABLED": True,
+            # The ID token omits the picture of somebody whose avatar is private, so allauth
+            # then asks Google's userinfo endpoint for it, letting PersonSocialAccountAdapter
+            # import it. https://docs.allauth.org/en/latest/socialaccount/providers/google.html
+            "FETCH_USERINFO": True,
             "APP": {
                 "client_id": os.environ.get("GOOGLE_CLIENT_ID"),
                 "secret": os.environ.get("GOOGLE_CLIENT_SECRET"),

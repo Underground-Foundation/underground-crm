@@ -247,20 +247,22 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             ),
         )
 
-    def _google_login(self, user: Person) -> SocialLogin:
+    def _google_login(self, user: Person, with_picture: bool = True) -> SocialLogin:
+        extra_data = {
+            "sub": self.GOOGLE_SUBJECT,
+            "email": user.email,
+            "email_verified": True,
+            "given_name": "Priya",
+            "family_name": "Raman",
+        }
+        if with_picture:
+            extra_data["picture"] = self.GOOGLE_PICTURE_URL
         return SocialLogin(
             user=user,
             account=SocialAccount(
                 provider="google",
                 uid=self.GOOGLE_SUBJECT,
-                extra_data={
-                    "sub": self.GOOGLE_SUBJECT,
-                    "email": user.email,
-                    "email_verified": True,
-                    "given_name": "Priya",
-                    "family_name": "Raman",
-                    "picture": self.GOOGLE_PICTURE_URL,
-                },
+                extra_data=extra_data,
             ),
         )
 
@@ -289,6 +291,14 @@ class SocialLoginQueuesPictureImportTest(django.test.TestCase):
             str(self.person.pk),
             self.GOOGLE_PICTURE_URL,
         )
+
+    def test_a_google_login_without_a_picture_is_logged_and_queues_nothing(self) -> None:
+        # Google never guarantees the "picture" claim (see _google_picture_url).
+        with self.assertLogs("underground_crm.social_adapters", level="WARNING") as logs:
+            async_task = self._pre_social_login(self._google_login(self.person, with_picture=False))
+
+        async_task.assert_not_called()
+        self.assertIn("No picture was found", logs.output[0])
 
     def test_leaves_an_existing_person_who_has_a_picture_alone(self) -> None:
         self.person.profile_picture_file.save("existing.jpg", ContentFile(PORTRAIT_JPEG))

@@ -1,6 +1,3 @@
-import random
-import string
-
 import django.test
 from django.contrib.auth import SESSION_KEY, get_user_model
 from django.test import override_settings
@@ -248,48 +245,3 @@ class SocialButtonsCarryNextTest(django.test.TestCase):
 
     def test_signup_page_button_carries_next(self) -> None:
         self._assert_page_links_discord_login_with_next(reverse("underground_crm:signup"))
-
-
-GOOGLE_CLIENT_ID = (
-    f"{''.join(random.choices(string.digits + '-', k=12))}.apps.googleusercontent.com"
-)
-
-
-@override_settings(
-    ENABLED_SOCIAL_PROVIDERS=["google"],
-    SOCIALACCOUNT_PROVIDERS={
-        "google": {"APP": {"client_id": GOOGLE_CLIENT_ID, "secret": "google-client-secret"}}
-    },
-)
-class GoogleOneTapTest(django.test.TestCase):
-    """Google's One Tap prompt is offered on the login and signup pages, and posts its
-    token to allauth's token login, passing along the page's own destination."""
-
-    def _assert_page_offers_the_prompt_with_next(self, page_url: str) -> None:
-        response = self.client.get(page_url, query_params={"next": TARGET_WITH_QUERY_STRING})
-
-        self.assertContains(response, f'data-client_id="{GOOGLE_CLIENT_ID}"')
-        self.assertContains(
-            response,
-            f'data-login_uri="{reverse("google_login_by_token")}'
-            f'?next={ENCODED_TARGET_WITH_QUERY_STRING}"',
-        )
-
-    def test_the_login_page_offers_the_prompt(self) -> None:
-        self._assert_page_offers_the_prompt_with_next(reverse("underground_crm:login"))
-
-    def test_the_signup_page_offers_the_prompt(self) -> None:
-        self._assert_page_offers_the_prompt_with_next(reverse("underground_crm:signup"))
-
-    def test_the_prompt_carries_no_empty_next_when_there_is_none(self) -> None:
-        # Without a destination, allauth falls back to LOGIN_REDIRECT_URL, rather than
-        # returning the person to the login page they started on.
-        response = self.client.get(reverse("underground_crm:login"))
-
-        self.assertContains(response, f'data-login_uri="{reverse("google_login_by_token")}"')
-
-    @override_settings(ENABLED_SOCIAL_PROVIDERS=[], SOCIALACCOUNT_PROVIDERS={})
-    def test_is_absent_while_google_login_is_disabled(self) -> None:
-        response = self.client.get(reverse("underground_crm:login"))
-
-        self.assertNotContains(response, 'id="g_id_onload"')

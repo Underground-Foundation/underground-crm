@@ -355,8 +355,6 @@ some canonical, external source − that it can be interpreted purely as an arbi
   enabled only while its client ID and secret are set in the environment (see `.env.example`);
   `_build_social_providers` in `settings.py` logs a warning for each one left out, and
   templates check `enabled_social_providers` before offering its button.
-- Google's One Tap prompt (`auth/google_one_tap.html`) is offered on the login and signup
-  pages only, not site-wide, so that nobody is asked to log in unless they came to do so.
 
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 
