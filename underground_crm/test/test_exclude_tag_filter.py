@@ -73,9 +73,9 @@ class ExcludeTagFilterTest(VerifiedCommentMixin, django.test.TestCase):
             "row.",
         )
         self.assert_claim_is_marked(
-            filter_module,
-            "from .person import Person",
-            ("person", "join row"),
+            module=filter_module,
+            declaration="from .person import Person",
+            stems=("person", "join row"),
             after='if op == "not_exact":',
         )
 

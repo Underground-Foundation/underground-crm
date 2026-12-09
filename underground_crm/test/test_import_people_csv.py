@@ -608,7 +608,14 @@ class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
         )
 
     def test_a_placeholder_email_address_is_never_treated_as_an_identity(self):
-        someone_elses_legacy_id = 60422
+        # The next legacy ID along, as a neighboring row of the same export would have.
+        someone_elses_legacy_id = self.LEGACY_ID + 1
+        self.assertNotEqual(
+            someone_elses_legacy_id,
+            self.LEGACY_ID,
+            msg="The two legacy IDs must differ, or comparing their placeholders below would "
+            "prove nothing.",
+        )
         self.assertNotEqual(
             _placeholder_email(self.LEGACY_ID),
             _placeholder_email(someone_elses_legacy_id),
@@ -617,7 +624,14 @@ class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
         )
         # This record holds exactly the placeholder the row would be given, but nothing else
         # connects it to the row's legacy person: it has no legacy ID and another first name.
-        Person.objects.create(email=_placeholder_email(self.LEGACY_ID), first_name="Tomasz")
+        other_first_name = "Tomasz"
+        self.assertNotEqual(
+            other_first_name,
+            self.FIRST_NAME,
+            msg="The record must have a different first name from the row's, or a match on "
+            "the first name alone would rightly adopt it and this test would prove nothing.",
+        )
+        Person.objects.create(email=_placeholder_email(self.LEGACY_ID), first_name=other_first_name)
 
         with self.assertRaises(
             AmbiguousPersonMatchError,
@@ -630,7 +644,9 @@ class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
                 first_name=self.FIRST_NAME,
             )
         self.assert_claim_is_marked(
-            import_people_csv, "PLACEHOLDER_EMAIL_SUFFIX =", ("never", "identity")
+            module=import_people_csv,
+            declaration="PLACEHOLDER_EMAIL_SUFFIX =",
+            stems=("never", "identity"),
         )
 
     def test_raises_when_a_legacy_id_match_has_no_first_name_to_confirm_identity(self):

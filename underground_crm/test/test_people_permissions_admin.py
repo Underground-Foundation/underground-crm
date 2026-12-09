@@ -184,7 +184,9 @@ class MinimalReadingTest(PeoplePermissionsAdminTestCase):
     def test_no_part_of_the_page_reveals_the_email_or_the_street(self) -> None:
         # The title and breadcrumbs print str(person), which must not include the full
         # email address.
-        self.assert_claim_is_marked(person_module, "name = self.full_name", stems=("part", "email"))
+        self.assert_claim_is_marked(
+            module=person_module, declaration="name = self.full_name", stems=("part", "email")
+        )
         response = self.client.get(_get_change_url(self.resident))
 
         self.assertNotContains(response, RESIDENT_EMAIL)
@@ -234,8 +236,8 @@ class MinimalReadingTest(PeoplePermissionsAdminTestCase):
         # This is the comment being verified. If it is deleted deliberately, then this
         # assertion can be deleted too. That a reader cannot add a note is tested above.
         self.assert_claim_is_marked(
-            underground_admin,
-            'access_required_to_view = "can_read_notes"',
+            module=underground_admin,
+            declaration='access_required_to_view = "can_read_notes"',
             stems=("minimal", "note"),
         )
         self._create_note_by_fitzroy_resident()
@@ -255,10 +257,12 @@ class MinimalReadingTest(PeoplePermissionsAdminTestCase):
         # These are the comments being verified. If they are deleted deliberately, then these
         # assertions can be deleted too.
         self.assert_claim_is_marked(
-            underground_admin, "class PersonTagInline(", stems=("minimal", "tag")
+            module=underground_admin, declaration="class PersonTagInline(", stems=("minimal", "tag")
         )
         self.assert_claim_is_marked(
-            underground_admin, "class MembershipInline(", stems=("minimal", "membership")
+            module=underground_admin,
+            declaration="class MembershipInline(",
+            stems=("minimal", "membership"),
         )
         tag = Tag.objects.create(name="Street stall host")
         self.resident.tags.add(tag)
@@ -434,7 +438,9 @@ class FullWritingTest(PeoplePermissionsAdminTestCase):
         for field in people_permissions.SCOPED_PROTECTED_FIELDS:
             self.assertNotIn(field, editable_fields, f"A scoped writer must never change {field}.")
         self.assert_claim_is_marked(
-            people_permissions, "SCOPED_PROTECTED_FIELDS:", ("scoped writer", "never")
+            module=people_permissions,
+            declaration="SCOPED_PROTECTED_FIELDS:",
+            stems=("scoped writer", "never"),
         )
 
     def test_the_password_cannot_be_changed(self) -> None:
@@ -544,13 +550,13 @@ class GlobalPermissionsTest(PeoplePermissionsAdminTestCase):
         # These are the comments being verified. The stems allow a little rewording. If a
         # comment is deleted deliberately, then its part of this test can be deleted too.
         self.assert_claim_is_marked(
-            people_permissions,
-            "MINIMAL_PERSON_READING_FIELDS",
+            module=people_permissions,
+            declaration="MINIMAL_PERSON_READING_FIELDS",
             stems=("field", "read", "minimal"),
         )
         self.assert_claim_is_marked(
-            underground_admin,
-            "minimal_fieldsets =",
+            module=underground_admin,
+            declaration="minimal_fieldsets =",
             stems=("MINIMAL_PERSON_READING_FIELDS",),
         )
 
@@ -733,8 +739,8 @@ class AdministratorTest(PeoplePermissionsAdminTestCase):
         # This is the comment being verified. If it is deleted deliberately, then this test can
         # be deleted too.
         self.assert_claim_is_marked(
-            person_module,
-            "is_admin = models.BooleanField",
+            module=person_module,
+            declaration="is_admin = models.BooleanField",
             stems=("ADMINISTRATOR_PERMISSIONS",),
         )
 
@@ -862,7 +868,9 @@ class AdministratorTest(PeoplePermissionsAdminTestCase):
                 for field in people_permissions.SUPERUSER_ONLY_FIELDS:
                     self.assertEqual(getattr(self.resident, field), may_bestow, field)
         self.assert_claim_is_marked(
-            people_permissions, "SUPERUSER_ONLY_FIELDS:", ("only a superuser",)
+            module=people_permissions,
+            declaration="SUPERUSER_ONLY_FIELDS:",
+            stems=("only a superuser",),
         )
 
     def test_the_computed_fields_are_only_displayed(self) -> None:
@@ -880,7 +888,9 @@ class AdministratorTest(PeoplePermissionsAdminTestCase):
         for field in people_permissions.COMPUTED_MINIMAL_FIELDS:
             self.assertNotIn(field, editable_fields, f"{field} is computed, so not editable.")
         self.assert_claim_is_marked(
-            people_permissions, "COMPUTED_MINIMAL_FIELDS:", ("computed", "display")
+            module=people_permissions,
+            declaration="COMPUTED_MINIMAL_FIELDS:",
+            stems=("computed", "display"),
         )
 
     def test_saving_a_historical_version_does_not_restore_the_role(self) -> None:

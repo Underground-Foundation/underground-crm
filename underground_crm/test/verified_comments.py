@@ -33,7 +33,7 @@ def _find_the_only_line(
 
 
 def get_verified_claims(
-    module: ModuleType, declaration: str, after: str | None = None
+    *, module: ModuleType, declaration: str, after: str | None = None
 ) -> list[str]:
     """
     Read the block of comments directly above the line that starts with this declaration, and
@@ -63,12 +63,13 @@ class VerifiedCommentMixin(unittest.TestCase):
 
     def assert_claim_is_marked(
         self,
+        *,
         module: ModuleType,
         declaration: str,
         stems: tuple[str, ...],
         after: str | None = None,
     ) -> None:
-        claims = get_verified_claims(module, declaration, after=after)
+        claims = get_verified_claims(module=module, declaration=declaration, after=after)
         location = f"{declaration!r}" if after is None else f"{declaration!r} after {after!r}"
         self.assertTrue(
             any(all(stem.lower() in claim.lower() for stem in stems) for claim in claims),

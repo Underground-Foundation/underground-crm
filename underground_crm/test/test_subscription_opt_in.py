@@ -95,9 +95,9 @@ class SubscriptionOptInTests(VerifiedCommentMixin, TestCase):
         self.assertIs(subscriber.email_is_bad, False)
         self.assertFalse(EmailAddress.objects.filter(user=subscriber).exists())
         self.assert_claim_is_marked(
-            subscribe,
-            "if not should_create and not target_person.email_opt_in:",
-            ("opted", "confirm"),
+            module=subscribe,
+            declaration="if not should_create and not target_person.email_opt_in:",
+            stems=("opted", "confirm"),
         )
 
     def test_subscriber_whose_address_is_known_to_work_is_not_emailed(self) -> None:

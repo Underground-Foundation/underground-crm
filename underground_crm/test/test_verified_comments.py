@@ -15,14 +15,14 @@ class GetVerifiedClaimsTest(unittest.TestCase):
             ValueError,
             msg="Picking one of several matching lines would verify a claim at random.",
         ):
-            get_verified_claims(filter_module, REPEATED_DECLARATION)
+            get_verified_claims(module=filter_module, declaration=REPEATED_DECLARATION)
 
     def test_an_anchor_picks_the_first_matching_line_below_it(self) -> None:
         claims_below_none_logic = get_verified_claims(
-            filter_module, REPEATED_DECLARATION, after="if logic == LOGIC_NONE:"
+            module=filter_module, declaration=REPEATED_DECLARATION, after="if logic == LOGIC_NONE:"
         )
         claims_below_not_exact = get_verified_claims(
-            filter_module, REPEATED_DECLARATION, after='if op == "not_exact":'
+            module=filter_module, declaration=REPEATED_DECLARATION, after='if op == "not_exact":'
         )
 
         self.assertTrue(
@@ -39,5 +39,7 @@ class GetVerifiedClaimsTest(unittest.TestCase):
         # PeopleFilter is declared above the permission models, never below them.
         with self.assertRaises(ValueError):
             get_verified_claims(
-                filter_module, "class PeopleFilter(", after="class PeopleFilterGroupPermission("
+                module=filter_module,
+                declaration="class PeopleFilter(",
+                after="class PeopleFilterGroupPermission(",
             )

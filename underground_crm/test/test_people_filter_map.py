@@ -222,7 +222,9 @@ class MapDataTest(VerifiedCommentMixin, django.test.TestCase):
             sorted(tied_points),
             msg="Markers carrying as many people as each other are ordered by latitude first",
         )
-        self.assert_claim_is_marked(maps, "locations.sort(", ("ties", "same way"))
+        self.assert_claim_is_marked(
+            module=maps, declaration="locations.sort(", stems=("ties", "same way")
+        )
 
 
 class GeocodePrecisionTest(VerifiedCommentMixin, django.test.TestCase):
@@ -241,7 +243,9 @@ class GeocodePrecisionTest(VerifiedCommentMixin, django.test.TestCase):
         )
         self.assertFalse(has_precise_geocode(PRECISE_GEOCODE_MAX_RELIABILITY + 1))
         self.assert_claim_is_marked(
-            maps, "PRECISE_GEOCODE_MAX_RELIABILITY =", ("grades 1 to 3", "property")
+            module=maps,
+            declaration="PRECISE_GEOCODE_MAX_RELIABILITY =",
+            stems=("grades 1 to 3", "property"),
         )
 
     def test_a_geocode_without_a_recorded_grade_is_not_precise(self):

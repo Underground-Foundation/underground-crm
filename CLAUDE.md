@@ -350,6 +350,12 @@ stems only need to identify the claim; the test's other assertions are what veri
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 
 
+When calling a function, pass every argument from the third onwards by name, so that nobody
+has to remember what each position means. Where even the first two could be confused (two
+strings or two IDs that could be swapped, say), name every argument. A function of our own
+whose arguments are easily confused can enforce this with a bare `*` in its signature, as
+`assert_claim_is_marked` does.
+
 ## CLI argument style
 
 Always use named arguments (e.g. `--slug foo`) rather than positional arguments in

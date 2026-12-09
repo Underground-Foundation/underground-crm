@@ -168,7 +168,10 @@ class QueuedTaskReporterTests(VerifiedCommentMixin, SimpleTestCase):
         self.assertIn("Failed to report a queued task's exception", captured.output[0])
         # The statement is an ordinary "try:", so it is found as the first below report().
         self.assert_claim_is_marked(
-            error_reporting, "try:", ("break", "watching"), after="def report("
+            module=error_reporting,
+            declaration="try:",
+            stems=("break", "watching"),
+            after="def report(",
         )
 
     def test_reporter_is_registered_as_an_entry_point(self):

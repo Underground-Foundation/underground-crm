@@ -173,9 +173,9 @@ class FormSubmissionFormTest(VerifiedCommentMixin, django.test.TestCase):
             msg="FormSubmission.person is only ever set for a real logged-in session",
         )
         self.assert_claim_is_marked(
-            form_submission_module,
-            "person = models.ForeignKey(",
-            ("never", "placeholder"),
+            module=form_submission_module,
+            declaration="person = models.ForeignKey(",
+            stems=("never", "placeholder"),
         )
         self.assertEqual(submission.email_address, anonymous_email)
         self.assertEqual(submission.ip_address, "127.0.0.1")

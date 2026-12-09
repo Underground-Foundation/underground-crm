@@ -100,9 +100,9 @@ class MembershipAPITestCase(VerifiedCommentMixin, APITestCase):
             "Only staff may approve a membership, whatever the request body claims.",
         )
         self.assert_claim_is_marked(
-            serializers,
-            'read_only_fields = ["id", "started_at"',
-            ("is_approved", "never"),
+            module=serializers,
+            declaration='read_only_fields = ["id", "started_at"',
+            stems=("is_approved", "never"),
         )
 
     def test_cannot_hold_two_current_memberships_of_one_type(self) -> None:

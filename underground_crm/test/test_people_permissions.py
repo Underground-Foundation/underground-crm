@@ -220,9 +220,9 @@ class ReadingAndWritingTest(PeopleFilterGrantTestCase):
             "Nobody can edit the fields of a person if they are not shown those fields.",
         )
         self.assert_claim_is_marked(
-            people_permissions,
-            "return self.granted_full_reading or self.granted_full_writing",
-            ("full writ", "full read"),
+            module=people_permissions,
+            declaration="return self.granted_full_reading or self.granted_full_writing",
+            stems=("full writ", "full read"),
         )
 
     def test_people_covered_by_full_reading_include_those_covered_by_full_writing(self) -> None:

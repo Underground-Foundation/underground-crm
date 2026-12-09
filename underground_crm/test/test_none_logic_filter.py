@@ -79,9 +79,9 @@ class NoneLogicFilterTest(VerifiedCommentMixin, django.test.TestCase):
             "excluded, not slip through via the other tag's join row.",
         )
         self.assert_claim_is_marked(
-            filter_module,
-            "from .person import Person",
-            ("negation", "person"),
+            module=filter_module,
+            declaration="from .person import Person",
+            stems=("negation", "person"),
             after="if logic == LOGIC_NONE:",
         )
 
