@@ -22,7 +22,9 @@ from underground_crm.forms.form_submission import (
 )
 from underground_crm.models.pages import FormPage
 from underground_crm.models.person import Tag
+from underground_crm.models import form_submission as form_submission_module
 from underground_crm.models.form_submission import FormSubmission
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 from underground_crm.blocks import CHOICE_SEPARATOR
 from underground_crm.test.form_inputs import checkbox_input, choice_input, picker_input, typed_input
 
@@ -57,7 +59,7 @@ class FormSubmissionValidationTest(django.test.TestCase):
         submission.clean()  # should not raise
 
 
-class FormSubmissionFormTest(django.test.TestCase):
+class FormSubmissionFormTest(VerifiedCommentMixin, django.test.TestCase):
     def setUp(self):
         self.factory = RequestFactory()
         root = Page.objects.get(id=1)
@@ -169,6 +171,11 @@ class FormSubmissionFormTest(django.test.TestCase):
         self.assertIsNone(
             submission.person,
             msg="FormSubmission.person is only ever set for a real logged-in session",
+        )
+        self.assert_claim_is_marked(
+            module=form_submission_module,
+            declaration="person = models.ForeignKey(",
+            stems=("never", "placeholder"),
         )
         self.assertEqual(submission.email_address, anonymous_email)
         self.assertEqual(submission.ip_address, "127.0.0.1")

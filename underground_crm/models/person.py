@@ -59,7 +59,7 @@ class PersonManager(BaseUserManager):
 PARTIAL_EMAIL_ADDRESS_LENGTH = 5
 # How much of a local part is still shown when the whole of it would fit within
 # PARTIAL_EMAIL_ADDRESS_LENGTH. Showing it in full would give the address away, so
-# only its first character remains visible.
+# only its first character remains visible ✅.
 SHORT_LOCAL_PART_VISIBLE_LENGTH = 1
 NAME_FIELD_LENGTH = 100
 

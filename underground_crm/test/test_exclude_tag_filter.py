@@ -3,14 +3,15 @@ import logging
 import django.test
 from django.contrib.auth import get_user_model
 
-from underground_crm.models import PeopleFilter, Tag
+from underground_crm.models import PeopleFilter, Tag, filter as filter_module
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
 
 Person = get_user_model()
 
 
-class ExcludeTagFilterTest(django.test.TestCase):
+class ExcludeTagFilterTest(VerifiedCommentMixin, django.test.TestCase):
     """
     Verifies the "does not equal" text operator, which is how a People
     Filter excludes everyone carrying a given tag (e.g. an email opt-in
@@ -70,6 +71,12 @@ class ExcludeTagFilterTest(django.test.TestCase):
             "A person carrying both the excluded tag and another tag must "
             "still be excluded, not slip through via the other tag's join "
             "row.",
+        )
+        self.assert_claim_is_marked(
+            module=filter_module,
+            declaration="from .person import Person",
+            stems=("person", "join row"),
+            after='if op == "not_exact":',
         )
 
     def test_includes_person_without_the_excluded_tag(self):

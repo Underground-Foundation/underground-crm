@@ -13,6 +13,7 @@ import django.test
 from django.conf import settings
 from django.contrib.auth import get_user_model
 
+from underground_crm import maps
 from underground_crm.maps import (
     PRECISE_GEOCODE_MAX_RELIABILITY,
     build_map_data,
@@ -20,6 +21,7 @@ from underground_crm.maps import (
     tile_layer_payload,
 )
 from underground_crm.models import Address, PeopleFilter
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -72,7 +74,7 @@ def make_person(email: str, first_name: str, last_name: str, home_address=None) 
     )
 
 
-class MapDataTest(django.test.TestCase):
+class MapDataTest(VerifiedCommentMixin, django.test.TestCase):
     """The grouping of people into markers, independent of how they are drawn."""
 
     def setUp(self):
@@ -186,8 +188,46 @@ class MapDataTest(django.test.TestCase):
             ),
         )
 
+    def test_markers_carrying_as_many_people_keep_the_same_order(self):
+        make_person(
+            "helena.varga@example.com",
+            "Helena",
+            "Varga",
+            make_address(FITZROY_POSTCODE_CENTROID, SURVEYED_RELIABILITY),
+        )
+        people = list(Person.objects.order_by("email"))
 
-class GeocodePrecisionTest(django.test.TestCase):
+        def get_points(people_in_order: list) -> list[tuple[Decimal, Decimal]]:
+            return [
+                (location.latitude, location.longitude)
+                for location in build_map_data(people_in_order).locations
+            ]
+
+        points = get_points(people)
+        self.assertEqual(
+            points,
+            get_points(list(reversed(people))),
+            msg=(
+                "The Royal Exhibition Building and Fitzroy carry one person each, so only "
+                "the tie-break decides their order, and it must not depend on the order in "
+                "which the people arrived"
+            ),
+        )
+        tied_points = [
+            (place["latitude"], place["longitude"])
+            for place in (ROYAL_EXHIBITION_BUILDING, FITZROY_POSTCODE_CENTROID)
+        ]
+        self.assertEqual(
+            [point for point in points if point in tied_points],
+            sorted(tied_points),
+            msg="Markers carrying as many people as each other are ordered by latitude first",
+        )
+        self.assert_claim_is_marked(
+            module=maps, declaration="locations.sort(", stems=("ties", "same way")
+        )
+
+
+class GeocodePrecisionTest(VerifiedCommentMixin, django.test.TestCase):
     """Which geocodes the map is willing to present as somebody's address."""
 
     def test_a_surveyed_geocode_is_precise(self):
@@ -202,6 +242,11 @@ class GeocodePrecisionTest(django.test.TestCase):
             msg="The named maximum is the last grade that still names the property itself",
         )
         self.assertFalse(has_precise_geocode(PRECISE_GEOCODE_MAX_RELIABILITY + 1))
+        self.assert_claim_is_marked(
+            module=maps,
+            declaration="PRECISE_GEOCODE_MAX_RELIABILITY =",
+            stems=("grades 1", f" {PRECISE_GEOCODE_MAX_RELIABILITY}", "property"),
+        )
 
     def test_a_geocode_without_a_recorded_grade_is_not_precise(self):
         self.assertFalse(

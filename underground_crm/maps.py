@@ -19,7 +19,7 @@ if TYPE_CHECKING:
     from underground_crm.models.person import Person
 
 # G-NAF grades each geocode from 1 (surveyed on the ground) to 6 (no better than
-# the postcode region). Grades 1 to 3 put the point on the property itself, while
+# the postcode region). Grades 1 to 3 put the point on the property itself ✅, while
 # from 4 upwards the coordinate is only the center of a locality or a postcode —
 # which lands unrelated people on exactly the same spot. The map distinguishes
 # the two so that a cluster of coarse geocodes is not mistaken for a street full
@@ -29,7 +29,7 @@ PRECISE_GEOCODE_MAX_RELIABILITY = 3
 # An upper bound on the markers handed to the browser. Leaflet gives every marker
 # its own element, so a filter that matches a national membership list would stop
 # the tab responding rather than draw a usable map.
-DEFAULT_LOCATION_LIMIT = 2000
+DEFAULT_LOCATION_LIMIT = 2_000
 
 # A person whose address the viewer may not read is drawn at their coordinates rounded to
 # this many decimal places. Two decimal places of latitude are about a kilometre, so the
@@ -201,7 +201,7 @@ def build_map_data(
     ]
     # The busiest points say the most about where a filter's people are, so those
     # are the ones kept when there are more markers than the browser should draw.
-    # Latitude and longitude break ties, so the same filter always maps the same way.
+    # Latitude and longitude break ties, so the same filter always maps the same way ✅.
     locations.sort(
         key=lambda location: (-len(location.people), location.latitude, location.longitude)
     )

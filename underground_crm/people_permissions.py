@@ -98,10 +98,12 @@ MINIMAL_PERSON_READING_FIELDS: tuple[str, ...] = (
     "do_not_contact",
 )
 
-# These minimal fields are computed, so an administrator can only ever display them (not edit them).
+# These minimal fields are computed, so an administrator can only ever display them (not edit
+# them) ✅.
 COMPUTED_MINIMAL_FIELDS: tuple[str, ...] = ("id", "partial_email", "age", "neighborhood")
 
-# These are the fields that a scoped writer may never change, even with full writing permission.
+# These are the fields that a scoped writer may never change ✅, even with full writing
+# permission.
 # Changing the email address would let them take over the account through a password reset; the
 # system fields would let them grant themselves or anybody else administrative powers; and the
 # identifiers belong to other systems. The submitted address is a foreign key whose drop-down
@@ -119,7 +121,7 @@ SCOPED_PROTECTED_FIELDS: tuple[str, ...] = (
     "has_html_permission",
 )
 
-# These are the fields that only a superuser may change. Superuser status is among them because
+# These are the fields that only a superuser may change ✅. Superuser status is among them because
 # anybody who could confer it could thereby make administrators.
 SUPERUSER_ONLY_FIELDS: tuple[str, ...] = ("is_admin", "is_superuser")
 

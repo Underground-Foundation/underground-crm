@@ -363,6 +363,12 @@ some canonical, external source − that it can be interpreted purely as an arbi
 ## Python style
 Please use type hints for Python as much as possible, even though it's not strictly required. 
 
+When calling a function, pass every argument from the third onwards by name, so that nobody
+has to remember what each position means. Where even the first two could be confused (two
+strings or two IDs that could be swapped, say), name every argument. A function of our own
+whose arguments are easily confused can enforce this with a bare `*` in its signature, as
+`assert_claim_is_marked` does.
+
 ## CLI argument style
 
 Always use named arguments (e.g. `--slug foo`) rather than positional arguments in
@@ -381,6 +387,11 @@ verb form is only correct when the identifier literally names the action of unsu
 Please use US English spelling for the documentation too, but maintain clearer grammar than
 mainstream US parlance. Comments (and your own speech) should always be clear prose, never
 "keyword soup". A "grammar Nazi" should not be able to criticize you for omitting words.
+That includes the relative pronouns "that" and "which": write "the placeholder that the row
+would be given", not "the placeholder the row would be given". Be concise by choosing fewer
+ideas and plainer words, never by dropping the words that hold a sentence together. "A tag
+that's only visible to staff, not the tagged person" is better than a longer sentence about
+who has no business learning what.
 
 Functions should be verbs or _action statements_ − avoid function names like `models_declaring_an_author()`,
 as that sounds more like a variable. It should instead be `get_models_having_authors`. I avoided 
