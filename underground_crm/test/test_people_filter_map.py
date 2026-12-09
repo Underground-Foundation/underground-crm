@@ -245,7 +245,7 @@ class GeocodePrecisionTest(VerifiedCommentMixin, django.test.TestCase):
         self.assert_claim_is_marked(
             module=maps,
             declaration="PRECISE_GEOCODE_MAX_RELIABILITY =",
-            stems=("grades 1 to 3", "property"),
+            stems=("grades 1", f" {PRECISE_GEOCODE_MAX_RELIABILITY}", "property"),
         )
 
     def test_a_geocode_without_a_recorded_grade_is_not_precise(self):

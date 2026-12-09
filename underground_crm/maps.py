@@ -29,7 +29,7 @@ PRECISE_GEOCODE_MAX_RELIABILITY = 3
 # An upper bound on the markers handed to the browser. Leaflet gives every marker
 # its own element, so a filter that matches a national membership list would stop
 # the tab responding rather than draw a usable map.
-DEFAULT_LOCATION_LIMIT = 2000
+DEFAULT_LOCATION_LIMIT = 2_000
 
 # A person whose address the viewer may not read is drawn at their coordinates rounded to
 # this many decimal places. Two decimal places of latitude are about a kilometre, so the
