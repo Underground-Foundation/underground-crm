@@ -16,8 +16,7 @@ from underground_crm.models.person import Tag
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 NEWSLETTER_TAG_NAME = "Weekly newsletter"
-# A tag a campaign team might keep about a supporter, which the supporter has no business
-# learning about from the website.
+# A tag that's only visible to staff, not the tagged person.
 INTERNAL_TAG_NAME = "Heckled the candidate"
 
 

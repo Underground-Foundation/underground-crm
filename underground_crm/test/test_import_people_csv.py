@@ -622,7 +622,7 @@ class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
             msg="Each placeholder is derived from its row's legacy ID, so that two people "
             "without email addresses never collide on the same one.",
         )
-        # This record holds exactly the placeholder the row would be given, but nothing else
+        # This record holds exactly the placeholder that the row would be given, but nothing else
         # connects it to the row's legacy person: it has no legacy ID and another first name.
         other_first_name = "Tomasz"
         self.assertNotEqual(
