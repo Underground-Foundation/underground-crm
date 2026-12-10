@@ -179,15 +179,24 @@ class MembershipViewSet(mixins.CreateModelMixin, mixins.DestroyModelMixin, Gener
         serializer.save(person=self.request.user, started_at=timezone.now())
 
 
-# ensure_csrf_cookie: the islands that call this endpoint (profile dropdown,
-# donation form, subscription form) follow up with fetch() POSTs that send
-# X-CSRFToken from the csrftoken cookie — but their pages are cacheable and
-# never render a {% csrf_token %}, so this auth-discovery GET is what plants
-# the cookie.
 @ensure_csrf_cookie
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def me(request):
+    """
+    This tells the page's React islands who the visitor is, and it also gives the visitor a
+    CSRF cookie.
+
+    The first job exists because pages are cached and shared between visitors, so a page cannot
+    say anything about the visitor viewing it. The islands ask here instead.
+
+    The second job exists for the same reason. A page that rendered a {% csrf_token %} would
+    carry the token of whoever was served that page first, which would be wrong for everybody
+    else. The islands that POST (the donation form and the subscription form) therefore read
+    the token from the csrftoken cookie, and ensure_csrf_cookie makes sure that this endpoint
+    sets that cookie. Both islands call this endpoint when they load, unless they still hold an
+    answer from an earlier call, which will already have set the cookie.
+    """
     if not request.user.is_authenticated:
         return Response({"authenticated": False})
 
