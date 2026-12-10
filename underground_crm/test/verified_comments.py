@@ -54,7 +54,19 @@ def get_verified_claims(
     while start > 0 and lines[start - 1].startswith("#"):
         start -= 1
     comment = " ".join(line.lstrip("#").strip() for line in lines[start:end])
-    sentences = re.split(r"(?<=\.)\s+", comment)
+    return _get_marked_sentences(comment)
+
+
+def get_verified_docstring_claims(*, documented: object) -> list[str]:
+    """
+    Return the sentences of this function's or class's docstring that are marked with ✅.
+    """
+    docstring = " ".join(line.strip() for line in (inspect.getdoc(documented) or "").splitlines())
+    return _get_marked_sentences(docstring)
+
+
+def _get_marked_sentences(text: str) -> list[str]:
+    sentences = re.split(r"(?<=\.)\s+", text)
     return [sentence for sentence in sentences if VERIFIED_MARK in sentence]
 
 
@@ -75,4 +87,18 @@ class VerifiedCommentMixin(unittest.TestCase):
             any(all(stem.lower() in claim.lower() for stem in stems) for claim in claims),
             f"The comment above {location} in {module.__name__} should have a sentence "
             f"marked with ✅ that mentions all of {stems}. Its marked sentences are {claims}.",
+        )
+
+    def assert_docstring_claim_is_marked(
+        self, *, documented: object, name: str, stems: tuple[str, ...]
+    ) -> None:
+        """
+        The name is given rather than read from the object, because a decorator can replace the
+        object's name with its own, as DRF's @api_view does.
+        """
+        claims = get_verified_docstring_claims(documented=documented)
+        self.assertTrue(
+            any(all(stem.lower() in claim.lower() for stem in stems) for claim in claims),
+            f"The docstring of {name} should have a sentence marked with ✅ that "
+            f"mentions all of {stems}. Its marked sentences are {claims}.",
         )
