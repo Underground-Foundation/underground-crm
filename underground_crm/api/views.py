@@ -184,18 +184,18 @@ class MembershipViewSet(mixins.CreateModelMixin, mixins.DestroyModelMixin, Gener
 @permission_classes([AllowAny])
 def me(request):
     """
-    This tells the page's React islands who the visitor is, and it also gives the visitor a
-    CSRF cookie.
+    This allows a page to learn the identity of a visitor − when the API call is made, the
+    browser automatically attaches the session cookie, which is inaccessible to the page,
+    since it's HTTP-only.
+    
+    Besides responding with the caller's profile information, this endpoint also gives the
+    visitor a CSRF cookie.
 
-    The first job exists because pages are cached and shared between visitors, so a page cannot
-    say anything about the visitor viewing it. The islands ask here instead.
+    Both parts of the response are needed for a shared problem: most of our pages are cached,
+    and we if we cache a page for Alice, we need to revise some aspects when we serve it to
+    Bob.
 
-    The second job exists for the same reason. A page that rendered a {% csrf_token %} would
-    carry the token of whoever was served that page first, which would be wrong for everybody
-    else. The islands that POST (the donation form and the subscription form) therefore read
-    the token from the csrftoken cookie, and ensure_csrf_cookie makes sure that this endpoint
-    sets that cookie. Both islands call this endpoint when they load, unless they still hold an
-    answer from an earlier call, which will already have set the cookie.
+    The CSRF cookie lasts for months ✅; we do not need to get a new one for each page load.
     """
     if not request.user.is_authenticated:
         return Response({"authenticated": False})
