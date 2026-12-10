@@ -187,7 +187,7 @@ def me(request):
     This allows a page to learn the identity of a visitor − when the API call is made, the
     browser automatically attaches the session cookie, which is inaccessible to the page,
     since it's HTTP-only.
-    
+
     Besides responding with the caller's profile information, this endpoint also gives the
     visitor a CSRF cookie.
 
