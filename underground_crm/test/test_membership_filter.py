@@ -324,12 +324,17 @@ class MembershipFilterAdminFormTest(django.test.TestCase):
         widget = response.context["adminform"].form.fields["criteria"].widget
 
         self.assertIsInstance(widget, QueryBuilderWidget)
+        # The widget adds some of its attributes only as it renders (in build_attrs), so
+        # these are the attributes that the rendered textarea is given.
+        rendered_attrs = widget.get_context(name="criteria", value="", attrs=None)["widget"][
+            "attrs"
+        ]
         self.assertIn(
             {"id": str(self.fusion.pk), "label": self.fusion.name},
-            json.loads(widget.attrs["data-membership-types"]),
+            json.loads(rendered_attrs["data-membership-types"]),
         )
         self.assertEqual(
-            json.loads(widget.attrs["data-any-membership-type"])["id"], MEMBERSHIP_ANY_TYPE
+            json.loads(rendered_attrs["data-any-membership-type"])["id"], MEMBERSHIP_ANY_TYPE
         )
 
 
