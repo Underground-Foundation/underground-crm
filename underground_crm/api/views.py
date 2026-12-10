@@ -179,15 +179,23 @@ class MembershipViewSet(mixins.CreateModelMixin, mixins.DestroyModelMixin, Gener
         serializer.save(person=self.request.user, started_at=timezone.now())
 
 
-# ensure_csrf_cookie: the islands that call this endpoint (profile dropdown,
-# donation form, subscription form) follow up with fetch() POSTs that send
-# X-CSRFToken from the csrftoken cookie — but their pages are cacheable and
-# never render a {% csrf_token %}, so this auth-discovery GET is what plants
-# the cookie.
 @ensure_csrf_cookie
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def me(request):
+    """
+    This allows a page to learn the identity of a visitor − when the API call is made, the
+    browser automatically attaches the session cookie, which is inaccessible to the page,
+    since it's HTTP-only.
+
+    Besides responding with the caller's profile information, this endpoint also gives the
+    visitor a CSRF cookie.
+
+    Both parts of the response are needed for a shared problem: most of our pages are cached,
+    and if we cache a page for Alice, we need to revise some aspects when we serve it to Bob.
+
+    The CSRF cookie lasts for months ✅; we do not need to get a new one for each page load.
+    """
     if not request.user.is_authenticated:
         return Response({"authenticated": False})
 
