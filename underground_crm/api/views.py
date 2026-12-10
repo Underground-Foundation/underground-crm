@@ -22,6 +22,7 @@ from rest_framework.viewsets import (
 )
 
 from .. import people_permissions
+from ..me_token import make_me_token
 from ..models import (
     Address,
     Donation,
@@ -195,9 +196,13 @@ def me(request):
     and if we cache a page for Alice, we need to revise some aspects when we serve it to Bob.
 
     The CSRF cookie lasts for months ✅; we do not need to get a new one for each page load.
+
+    The profile information is answered as a JSON Web Token in {"token": …}, which the islands
+    keep in browser storage and verify with the public key whenever they read it back. See
+    underground_crm.me_token.
     """
     if not request.user.is_authenticated:
-        return Response({"authenticated": False})
+        return _respond_with_token({"authenticated": False})
 
     user = cast(settings.AUTH_USER_MODEL, request.user)
     data: dict = {
@@ -246,4 +251,8 @@ def me(request):
                 entry["same_as_billing"] = bool(billing and addr.is_equivalent(billing))
                 data[key] = entry
 
-    return Response(data)
+    return _respond_with_token(data)
+
+
+def _respond_with_token(claims: dict) -> Response:
+    return Response({"token": make_me_token(claims, issued_at=timezone.now())})

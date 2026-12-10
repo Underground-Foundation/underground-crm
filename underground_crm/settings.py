@@ -128,6 +128,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "underground_crm.context_processors.enabled_social_providers",
                 "underground_crm.context_processors.session_settings",
+                "underground_crm.context_processors.me_token_settings",
             ],
         },
     },

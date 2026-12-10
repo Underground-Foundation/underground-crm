@@ -5,6 +5,8 @@ from django.core.cache import cache
 from django.db.models import Q
 from django.http import HttpRequest
 
+from .me_token import get_public_jwk
+
 SOCIAL_APP_LOOKUP_CACHE_SECONDS = 60
 
 
@@ -64,3 +66,11 @@ def session_settings(request: HttpRequest) -> dict:
     """Exposes session-related settings to every template. Anyone else using the cache needs to know a suitable
     duration for their own values to last."""
     return {"session_cookie_age": settings.SESSION_COOKIE_AGE}
+
+
+def me_token_settings(request: HttpRequest) -> dict:
+    """
+    Exposes the public key that verifies the tokens from /api/me/, so that a page can give it to
+    the islands that read them. It is the same for every visitor, so cached pages can carry it.
+    """
+    return {"me_token_public_jwk": get_public_jwk()}

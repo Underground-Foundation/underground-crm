@@ -1,6 +1,6 @@
 """
-Tests for the CSRF cookie that /api/me/ gives a visitor, which the islands that POST read their
-token from, because cached pages cannot carry one.
+Tests for /api/me/: the CSRF cookie that it gives a visitor, which the islands that POST read
+their token from because cached pages cannot carry one, and the token that it answers with.
 """
 
 from datetime import timedelta
@@ -10,6 +10,8 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from underground_crm.api import views
+from underground_crm.me_token import read_me_token
+from underground_crm.models import Person
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 # The longest month, so that a lifetime longer than this is more than a month however the month
@@ -47,3 +49,25 @@ class MeCsrfCookieLifetimeTest(VerifiedCommentMixin, APITestCase):
             settings.CSRF_COOKIE_AGE,
             "The cookie that the browser receives should last as long as CSRF_COOKIE_AGE says.",
         )
+
+
+class MeTokenAnswerTest(APITestCase):
+    def test_an_anonymous_visitor_is_told_that_they_are_not_authenticated(self) -> None:
+        response = self.client.get(reverse("me"))
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertEqual(read_me_token(response.data["token"])["authenticated"], False)
+
+    def test_a_supporter_is_told_who_they_are(self) -> None:
+        supporter = Person.objects.create_user(
+            email="tomasz.nowak@example.com", password="correct-horse-battery", first_name="Tomasz"
+        )
+        self.client.force_authenticate(user=supporter)
+
+        response = self.client.get(reverse("me"))
+
+        self.assertEqual(response.status_code, 200, response.content)
+        claims = read_me_token(response.data["token"])
+        self.assertEqual(claims["authenticated"], True)
+        self.assertEqual(claims["email_address"], supporter.email)
+        self.assertEqual(claims["first_name"], supporter.first_name)

@@ -16,6 +16,8 @@ dependencies = [
     "Django>=5.2,<6.0",
     "djangorestframework>=3.15",
     "djangorestframework-simplejwt>=5.3",
+    # underground_crm.me_token signs with ES256, which needs PyJWT's "crypto" extra.
+    "PyJWT[crypto]>=2.8",
     "django-colorfield",
     "django-money>=3.0",
     # Upper bound because underground_crm/error_reporting.py identifies a failed task by

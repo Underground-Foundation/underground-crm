@@ -11,6 +11,7 @@ from django.urls import reverse
 from rest_framework.test import APITestCase
 
 from underground_crm import settings as base_settings
+from underground_crm.me_token import read_me_token
 from underground_crm.models import Person
 from underground_crm.models.person import Tag
 from underground_crm.test.verified_comments import VerifiedCommentMixin
@@ -34,7 +35,7 @@ class SelfQueryableTagsTest(VerifiedCommentMixin, APITestCase):
     def _ask_about(self, *tags: Tag) -> list[str]:
         response = self.client.get(reverse("me"), {"has-tag": [tag.slug for tag in tags]})
         self.assertEqual(response.status_code, 200, response.content)
-        return response.data["tags"]
+        return read_me_token(response.data["token"])["tags"]
 
     def test_a_whitelisted_tag_the_visitor_carries_is_reported(self) -> None:
         self.assertEqual(self._ask_about(self.newsletter_tag), [self.newsletter_tag.slug])
