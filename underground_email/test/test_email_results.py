@@ -15,8 +15,14 @@ from django.utils import timezone
 from django_q.models import Schedule
 
 from underground_crm.models import Engagement
-from underground_email.api import SMTP2GoEventType, SMTPEvent
-from underground_email.models import EmailCampaign, generate_base64_id
+from underground_email.api import (
+    SMTP2GoEventType,
+    SMTPEvent,
+)
+from underground_email.models import (
+    EmailCampaign,
+    generate_base64_id,
+)
 from underground_email.tasks import (
     EMAIL_RESULTS_DELAY,
     get_email_results,

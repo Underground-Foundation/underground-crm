@@ -16,13 +16,16 @@ from typing import Optional
 
 from django.conf import settings
 from django.core import signing
-from django.db.models import QuerySet
 from django.core.exceptions import ImproperlyConfigured
+from django.db.models import QuerySet
 from wagtail.models import Site
 
 from underground_crm.models import Engagement
 from underground_crm.models.membership import Membership
-from underground_crm.models.person import PersonTag, Tag
+from underground_crm.models.person import (
+    PersonTag,
+    Tag,
+)
 from underground_email import app_settings
 from underground_email.models import SubscriptionPage
 

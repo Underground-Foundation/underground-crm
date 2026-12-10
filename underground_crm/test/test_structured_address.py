@@ -7,7 +7,10 @@ from django.test import RequestFactory
 from wagtail.models import Page
 
 from underground_crm.forms.form_submission import _field_name
-from underground_crm.forms.registration import RegistrationForm, _companion_name
+from underground_crm.forms.registration import (
+    RegistrationForm,
+    _companion_name,
+)
 from underground_crm.models.pages import RegistrationPage
 from underground_crm.widgets import ADDRESS_COMPONENTS
 

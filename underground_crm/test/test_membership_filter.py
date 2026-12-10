@@ -9,16 +9,23 @@ from django.urls import reverse
 from django.utils import timezone
 
 from underground_crm.forms.person_filter import QueryBuilderWidget
-from underground_crm.models import Membership, MembershipType, PeopleFilter
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+    PeopleFilter,
+)
+from underground_crm.models import filter as filter_module
 from underground_crm.models.filter import (
     LOGIC_ALL,
     LOGIC_NONE,
+    MEMBERSHIP_ANY_TYPE,
     MEMBERSHIP_AWAITING_APPROVAL_OPERATOR,
     MEMBERSHIP_FIELD,
     MEMBERSHIP_HELD_OPERATOR,
     MEMBERSHIP_SINCE_KEY,
     MEMBERSHIP_SINCE_OPERATOR,
 )
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 Person = get_user_model()
 
@@ -307,14 +314,27 @@ class MembershipFilterAdminFormTest(django.test.TestCase):
         self.assertContains(self._save(nested_group), self.TYPE_ERROR)
         self.assertFalse(self._was_saved())
 
+    def test_saves_a_condition_of_any_type(self):
+        self._save({**_membership_rule(self.fusion), "value": MEMBERSHIP_ANY_TYPE})
+
+        self.assertTrue(self._was_saved())
+
     def test_form_offers_the_membership_types_to_the_query_builder(self):
         response = self.client.get(self.add_url)
         widget = response.context["adminform"].form.fields["criteria"].widget
 
         self.assertIsInstance(widget, QueryBuilderWidget)
+        # The widget adds some of its attributes only as it renders (in build_attrs), so
+        # these are the attributes that the rendered textarea is given.
+        rendered_attrs = widget.get_context(name="criteria", value="", attrs=None)["widget"][
+            "attrs"
+        ]
         self.assertIn(
             {"id": str(self.fusion.pk), "label": self.fusion.name},
-            json.loads(widget.attrs["data-membership-types"]),
+            json.loads(rendered_attrs["data-membership-types"]),
+        )
+        self.assertEqual(
+            json.loads(rendered_attrs["data-any-membership-type"])["id"], MEMBERSHIP_ANY_TYPE
         )
 
 
@@ -326,7 +346,7 @@ def _awaiting_approval_rule(membership_type: MembershipType) -> dict:
     }
 
 
-class MembershipApprovalFilterTest(django.test.TestCase):
+class MembershipApprovalFilterTest(VerifiedCommentMixin, django.test.TestCase):
     """Only an approved membership counts as active, so "has active membership"
     finds approved members, and "has active membership awaiting approval" finds
     the applicants whom staff have yet to approve."""
@@ -373,6 +393,23 @@ class MembershipApprovalFilterTest(django.test.TestCase):
             _matched_emails(LOGIC_ALL, _awaiting_approval_rule(self.fusion)),
             "Only this person's Pirate membership awaits approval, so it must not make "
             "their approved Fusion membership count as awaiting approval.",
+        )
+
+    def test_any_type_counts_a_membership_of_every_type(self):
+        pirate_applicant = self._member("yusuf.demir@example.com", self.pirate, False)
+        pirate_member = self._member("saoirse.byrne@example.com", self.pirate, True)
+        any_type = {"value": MEMBERSHIP_ANY_TYPE}
+
+        self.assertEqual(
+            _matched_emails(LOGIC_ALL, {**_awaiting_approval_rule(self.fusion), **any_type}),
+            {self.applicant.email, pirate_applicant.email},
+        )
+        self.assertEqual(
+            _matched_emails(LOGIC_ALL, {**_membership_rule(self.fusion), **any_type}),
+            {self.approved_member.email, pirate_member.email},
+        )
+        self.assert_claim_is_marked(
+            module=filter_module, declaration="MEMBERSHIP_FIELD = ", stems=("MEMBERSHIP_ANY_TYPE",)
         )
 
     def test_expired_application_is_no_longer_awaiting_approval(self):

@@ -11,9 +11,15 @@ campaign and records engagements / rejects in the database. It is safe to run
 more than once — all writes are deduplicated against existing records.
 """
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
-from underground_email.models import EMAIL_STATES, EmailCampaign
+from underground_email.models import (
+    EMAIL_STATES,
+    EmailCampaign,
+)
 from underground_email.tasks import (
     PROCESSABLE_EVENT_TYPES,
     get_email_results_and_save_engagements,

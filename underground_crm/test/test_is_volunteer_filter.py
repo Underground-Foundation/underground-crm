@@ -3,7 +3,10 @@ import logging
 import django.test
 from django.contrib.auth import get_user_model
 
-from underground_crm.models import PeopleFilter, Tag
+from underground_crm.models import (
+    PeopleFilter,
+    Tag,
+)
 
 logger = logging.getLogger(__name__)
 

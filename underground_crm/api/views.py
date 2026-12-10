@@ -6,14 +6,31 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import ensure_csrf_cookie
 from rest_framework import mixins
-from rest_framework.decorators import api_view, permission_classes
+from rest_framework.decorators import (
+    api_view,
+    permission_classes,
+)
 from rest_framework.exceptions import PermissionDenied
-from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.permissions import (
+    AllowAny,
+    IsAuthenticated,
+)
 from rest_framework.response import Response
-from rest_framework.viewsets import GenericViewSet, ModelViewSet
+from rest_framework.viewsets import (
+    GenericViewSet,
+    ModelViewSet,
+)
 
-from ..models import Address, Donation, Engagement, Interaction, Membership, PersonNote, Tag
 from .. import people_permissions
+from ..models import (
+    Address,
+    Donation,
+    Engagement,
+    Interaction,
+    Membership,
+    PersonNote,
+    Tag,
+)
 from ..scoped_person_permission import ScopedPersonPermission
 from .permissions import (
     HasModelPermission,

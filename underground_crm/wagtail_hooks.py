@@ -1,9 +1,7 @@
+import wagtail.admin.rich_text.editors.draftail.features as draftail_features
+from django.contrib.auth.models import Group
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
-
-from django.contrib.auth.models import Group
-
-import wagtail.admin.rich_text.editors.draftail.features as draftail_features
 from wagtail import hooks
 from wagtail.admin.menu import MenuItem
 from wagtail.admin.panels import FieldPanel
@@ -12,7 +10,10 @@ from wagtail.contrib.redirects.permissions import permission_policy as redirects
 from wagtail.snippets.models import register_snippet
 from wagtail.snippets.views.snippets import SnippetViewSet
 
-from .models import Engagement, Tag
+from .models import (
+    Engagement,
+    Tag,
+)
 
 
 def _register_inline_style_feature(features, feature_name, type_, tag, label, description):

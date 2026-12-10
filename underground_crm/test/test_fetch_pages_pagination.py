@@ -11,7 +11,10 @@ the current one.
 import unittest
 import urllib.error
 from pathlib import Path
-from typing import Dict, List
+from typing import (
+    Dict,
+    List,
+)
 
 from underground_crm.management.commands.legacy_api_client import (
     FIRST_PAGE_NUMBER,

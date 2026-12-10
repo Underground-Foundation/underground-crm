@@ -11,10 +11,20 @@ real request goes through without depending on a downstream theme's own
 page templates being complete.
 """
 
-from django.test import RequestFactory, TestCase
-from wagtail.models import Page, Site
+from django.test import (
+    RequestFactory,
+    TestCase,
+)
+from wagtail.models import (
+    Page,
+    Site,
+)
 
-from underground_crm.models import BasicPage, FeedPage, UndergroundBasicPage
+from underground_crm.models import (
+    BasicPage,
+    FeedPage,
+    UndergroundBasicPage,
+)
 
 
 def home_page() -> Page:

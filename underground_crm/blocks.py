@@ -1,11 +1,14 @@
 import logging
 
+from colorfield.widgets import ColorWidget
 from django import forms
-from django.core.exceptions import FieldDoesNotExist, ValidationError
+from django.core.exceptions import (
+    FieldDoesNotExist,
+    ValidationError,
+)
 from django.core.validators import URLValidator
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
-from colorfield.widgets import ColorWidget
 from wagtail.blocks import (
     BooleanBlock,
     CharBlock,

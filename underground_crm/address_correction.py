@@ -18,7 +18,10 @@ submitted, apart from capitalizing words that were submitted in lower case.
 import re
 from difflib import SequenceMatcher
 
-from underground_crm.addressr import GnafCode, StructuredAddress
+from underground_crm.addressr import (
+    GnafCode,
+    StructuredAddress,
+)
 from underground_crm.models.address import Address
 
 # How alike two spellings of one word must be, as a SequenceMatcher ratio

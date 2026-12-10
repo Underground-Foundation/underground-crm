@@ -12,11 +12,18 @@ import shutil
 import tempfile
 
 from django.core.files.base import ContentFile
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from wagtail.images.models import Image
 
 from underground_crm.legacy_images import RemoteImageResolver
-from underground_crm.test.test_legacy_images import FakeResponse, FakeSession, png_bytes
+from underground_crm.test.test_legacy_images import (
+    FakeResponse,
+    FakeSession,
+    png_bytes,
+)
 
 SITE = "https://media.example.org"
 LEGACY = "https://legacy.example.org/site"

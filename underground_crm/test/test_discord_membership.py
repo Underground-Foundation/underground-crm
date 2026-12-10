@@ -2,11 +2,18 @@ from datetime import timedelta
 from uuid import uuid4
 
 from allauth.socialaccount.models import SocialAccount
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from django.urls import reverse
 from django.utils import timezone
 
-from underground_crm.models import Membership, MembershipType, Person
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+    Person,
+)
 
 DISCORD_ID = "123456789012345678"
 INTEGRATION_TOKEN = "synthetic-integration-secret-at-least-32-characters"

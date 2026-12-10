@@ -2,7 +2,11 @@ import logging
 from typing import Optional
 
 from django.utils.html import escape
-from wagtail.images.formats import Format, register_image_format, unregister_image_format
+from wagtail.images.formats import (
+    Format,
+    register_image_format,
+    unregister_image_format,
+)
 from wagtail.images.models import AbstractImage
 from wagtail.images.shortcuts import get_rendition_or_not_found
 

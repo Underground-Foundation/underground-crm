@@ -8,28 +8,49 @@ from django.contrib.syndication.views import Feed
 from django.core.exceptions import ValidationError
 from django.core.paginator import Paginator
 from django.db import models
-from django.http import HttpRequest, HttpResponse
-from django.urls import resolve, Resolver404
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+)
+from django.urls import (
+    Resolver404,
+    resolve,
+)
 from django.utils import timezone
-from django.utils.translation import gettext_lazy as _
 from django.utils.cache import patch_cache_control
 from django.utils.functional import cached_property
 from django.utils.html import strip_tags
 from django.utils.text import Truncator
-from wagtail.contrib.routable_page.models import RoutablePageMixin, route
-from wagtail.models import Page, PageViewRestriction
-from wagtail.query import PageQuerySet
-from wagtail.blocks import (
-    CharBlock,
-    RichTextBlock,
-    RawHTMLBlock,
-    BlockQuoteBlock,
-    StructBlock,
-    ChoiceBlock,
-)
+from django.utils.translation import gettext_lazy as _
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey
 from taggit.models import TaggedItemBase
+from wagtail.admin.forms import WagtailAdminPageForm
+from wagtail.admin.panels import (
+    FieldPanel,
+    InlinePanel,
+    ObjectList,
+    TabbedInterface,
+)
+from wagtail.blocks import (
+    BlockQuoteBlock,
+    CharBlock,
+    ChoiceBlock,
+    RawHTMLBlock,
+    RichTextBlock,
+    StructBlock,
+)
+from wagtail.contrib.routable_page.models import (
+    RoutablePageMixin,
+    route,
+)
+from wagtail.images.blocks import ImageChooserBlock
+from wagtail.models import (
+    Page,
+    PageViewRestriction,
+)
+from wagtail.query import PageQuerySet
+
 from underground_crm.blocks import (
     AddressInputBlock,
     ButtonBlock,
@@ -51,16 +72,17 @@ from underground_crm.blocks import (
     default_registration_body,
     registration_person_field_names,
 )
-from wagtail.images.blocks import ImageChooserBlock
-from wagtail.admin.panels import FieldPanel, InlinePanel, ObjectList, TabbedInterface
-from wagtail.admin.forms import WagtailAdminPageForm
+from underground_crm.fields import DeclaredBlocksStreamField
+from underground_crm.image_alignment import (
+    DEFAULT_IMAGE_ALIGNMENT,
+    ImageAlignment,
+)
+from underground_crm.panels import ReadOnlyPanel
+
 from .address import Address
 from .form_submission import FormSubmission
 from .membership import MembershipType
 from .person import Tag
-from underground_crm.fields import DeclaredBlocksStreamField
-from underground_crm.image_alignment import DEFAULT_IMAGE_ALIGNMENT, ImageAlignment
-from underground_crm.panels import ReadOnlyPanel
 
 logger = logging.getLogger(__name__)
 

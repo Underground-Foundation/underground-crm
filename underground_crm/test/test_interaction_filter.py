@@ -6,7 +6,10 @@ import django.test
 from django.contrib.auth import get_user_model
 
 from underground_crm.forms.person_filter import PeopleFilterAdminForm
-from underground_crm.models import Interaction, PeopleFilter
+from underground_crm.models import (
+    Interaction,
+    PeopleFilter,
+)
 from underground_crm.models.filter import (
     INTERACTION_BETWEEN_OPERATOR,
     INTERACTION_FIELD,

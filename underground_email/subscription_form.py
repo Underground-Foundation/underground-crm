@@ -11,7 +11,10 @@ changes until a person submits it.
 """
 
 import logging
-from typing import Any, Optional
+from typing import (
+    Any,
+    Optional,
+)
 
 from django import forms
 from django.contrib import messages
@@ -19,16 +22,23 @@ from django.contrib.auth import get_user_model
 from django.core import signing
 from django.db import transaction
 from django.http import HttpRequest
+from django.utils.translation import gettext
+from django.utils.translation import gettext_lazy as _
 from wagtail.models import Site
-from django.utils.translation import gettext, gettext_lazy as _
 
-from underground_crm.forms.form_submission import FormSubmissionForm, _field_name
+from underground_crm.forms.form_submission import (
+    FormSubmissionForm,
+    _field_name,
+)
 from underground_crm.models import Engagement
 from underground_crm.models.form_submission import FormSubmission
 from underground_crm.models.membership import Membership
 from underground_crm.models.person import Tag
 from underground_crm.signals import subscription_created
-from underground_email.models import EmailCampaign, SubscriptionPageSubmission
+from underground_email.models import (
+    EmailCampaign,
+    SubscriptionPageSubmission,
+)
 from underground_email.unsubscription import (
     add_self_queryable_tag,
     cancel_own_membership,

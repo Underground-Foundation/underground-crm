@@ -9,9 +9,15 @@ timeout is tested in test_campaign_batches.py.
 """
 
 import ast
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
-from django.test import SimpleTestCase, TestCase
+from django.test import (
+    SimpleTestCase,
+    TestCase,
+)
 from django.utils import timezone
 from django_q.conf import Conf
 from django_q.models import Schedule

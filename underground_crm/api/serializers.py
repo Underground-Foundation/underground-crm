@@ -1,8 +1,16 @@
-from djmoney.contrib.django_rest_framework import MoneyField
 from django.utils.translation import gettext as _
+from djmoney.contrib.django_rest_framework import MoneyField
 from rest_framework import serializers
 
-from ..models import Address, Donation, Engagement, Interaction, Membership, PersonNote, Tag
+from ..models import (
+    Address,
+    Donation,
+    Engagement,
+    Interaction,
+    Membership,
+    PersonNote,
+    Tag,
+)
 
 
 class TagSerializer(serializers.ModelSerializer):

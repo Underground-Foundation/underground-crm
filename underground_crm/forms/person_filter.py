@@ -1,5 +1,8 @@
 import json
-from collections.abc import Iterable, Iterator
+from collections.abc import (
+    Iterable,
+    Iterator,
+)
 from typing import Any
 
 from django import forms
@@ -12,14 +15,15 @@ from underground_crm.models.filter import (
     INTERACTION_BETWEEN_OPERATOR,
     INTERACTION_FIELD,
     INTERACTION_UNTIL_KEY,
+    MAX_ID_DIVISOR,
+    MEMBERSHIP_ANY_TYPE,
     MEMBERSHIP_FIELD,
     MEMBERSHIP_SINCE_KEY,
     MEMBERSHIP_SINCE_OPERATOR,
     MEMBERSHIP_START_DATE_KEY,
     MEMBERSHIP_START_DATE_LOOKUPS,
-    PERSON_FILTER_FIELDS,
-    MAX_ID_DIVISOR,
     MIN_ID_DIVISOR,
+    PERSON_FILTER_FIELDS,
     PeopleFilter,
     parse_id_division,
     parse_membership_since,
@@ -59,6 +63,10 @@ class QueryBuilderWidget(forms.Textarea):
             }
         )
         attrs["data-membership-type-placeholder"] = str(_("Choose a membership type"))
+        # Offered before the types themselves, for a condition met by a membership of any type.
+        attrs["data-any-membership-type"] = json.dumps(
+            {"id": MEMBERSHIP_ANY_TYPE, "label": str(_("Any membership type"))}
+        )
         # The word between the two dates of "had an interaction between".
         attrs["data-period-conjunction"] = str(_("and"))
         # The words between the divisor and the remainder of an ID condition.
@@ -118,14 +126,14 @@ class PeopleFilterAdminForm(forms.ModelForm):
 
     def clean_criteria(self) -> dict[str, Any]:
         """
-        Require a membership condition to name an existing type, and a time or date
+        Require a membership condition to name an existing type or any type, and a time or date
         if it needs one, require an interaction condition to give a valid period, and
         require an ID condition to give a divisor and a remainder that it can leave.
         """
         criteria: dict[str, Any] = self.cleaned_data["criteria"]
         for rule in _rules_on(criteria, MEMBERSHIP_FIELD):
             membership_type_id = parse_membership_type_id(rule.get("value"))
-            if (
+            if rule.get("value") != MEMBERSHIP_ANY_TYPE and (
                 membership_type_id is None
                 or not MembershipType.objects.filter(pk=membership_type_id).exists()
             ):

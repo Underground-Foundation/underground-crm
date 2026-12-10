@@ -6,26 +6,42 @@ from django.contrib import admin
 from django.contrib.admin import helpers
 from django.contrib.admin.utils import flatten_fieldsets
 from django.contrib.admin.widgets import RelatedFieldWidgetWrapper
-from django.contrib.auth.admin import GroupAdmin, UserAdmin
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.admin import (
+    GroupAdmin,
+    UserAdmin,
+)
+from django.contrib.auth.models import (
+    Group,
+    Permission,
+)
 from django.core.exceptions import PermissionDenied
-from django.db.models import Exists, Max, OuterRef, QuerySet
+from django.db.models import (
+    Exists,
+    Max,
+    OuterRef,
+    QuerySet,
+)
+from django.template.response import TemplateResponse
+from django.urls import (
+    path,
+    reverse,
+)
+from django.utils.html import format_html
+from django.utils.translation import gettext_lazy as _
 from guardian.admin import GuardedModelAdminMixin
 from guardian.shortcuts import get_objects_for_user
 from simple_history.admin import SimpleHistoryAdmin
-from django.template.response import TemplateResponse
-from django.urls import path, reverse
-from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _
 
 from . import people_permissions
-
 from .forms.person_filter import (
     PeopleFilterAdminForm,
     QueryBuilderWidget,
     build_query_builder_widget,
 )
-from .maps import build_map_data, tile_layer_payload
+from .maps import (
+    build_map_data,
+    tile_layer_payload,
+)
 from .models import (
     Address,
     Donation,
@@ -34,14 +50,18 @@ from .models import (
     Interaction,
     Membership,
     MembershipType,
-    Person,
     PeopleFilter,
     PeopleFilterGroupPermission,
+    Person,
     PersonNote,
     SubmittedField,
     Tag,
 )
-from .models.person import PersonGroup, PersonPermission, PersonTag
+from .models.person import (
+    PersonGroup,
+    PersonPermission,
+    PersonTag,
+)
 
 PERMISSION_TO_VIEW_EVERY_PERSON = "underground_crm.view_person"
 PERMISSION_TO_CHANGE_EVERY_PERSON = "underground_crm.change_person"

@@ -20,7 +20,10 @@ specific ones:
   share, which is where the page's own parent sits.
 """
 
-from django.http import HttpRequest, Http404
+from django.http import (
+    Http404,
+    HttpRequest,
+)
 from wagtail.models import Page
 from wagtail.url_routing import RouteResult
 

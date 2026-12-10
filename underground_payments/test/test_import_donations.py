@@ -16,7 +16,11 @@ from django.core.management import call_command
 from django.test import TestCase
 from djmoney.money import Money
 
-from underground_crm.models import Donation, Engagement, Person
+from underground_crm.models import (
+    Donation,
+    Engagement,
+    Person,
+)
 from underground_payments.legacy_migration import (
     CSV_AMOUNT_CENTS_COLUMN,
     CSV_EMAIL_COLUMN,
@@ -31,12 +35,8 @@ from underground_payments.legacy_migration import (
     CSV_TRACKING_CODE_COLUMN,
     CSV_TRANSACTION_KEY_COLUMN,
 )
-from underground_payments.management.commands.import_donations import (
-    LEGACY_SOURCE_TIMEZONE_ENV_VAR,
-)
-from underground_payments.management.commands.import_donations import (
-    logger as command_logger,
-)
+from underground_payments.management.commands.import_donations import LEGACY_SOURCE_TIMEZONE_ENV_VAR
+from underground_payments.management.commands.import_donations import logger as command_logger
 
 # The logger that import_donations reports its warnings and summary to.
 COMMAND_LOGGER = command_logger.name

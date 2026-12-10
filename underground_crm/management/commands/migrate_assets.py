@@ -16,7 +16,10 @@ import logging
 from pathlib import Path
 
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
 from underground_crm.legacy_assets import (
     AssetUploader,
@@ -25,7 +28,10 @@ from underground_crm.legacy_assets import (
     store_in_media,
 )
 from underground_crm.legacy_documents import RemoteDocumentResolver
-from underground_crm.legacy_images import RemoteImageResolver, legacy_asset_urls_from_env
+from underground_crm.legacy_images import (
+    RemoteImageResolver,
+    legacy_asset_urls_from_env,
+)
 from underground_crm.management.commands.importing import require_env
 
 logger = logging.getLogger(__name__)

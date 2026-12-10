@@ -15,7 +15,10 @@ from django.urls import reverse
 from django.utils import timezone
 
 from underground_crm.models import PeopleFilter
-from underground_email.models import EmailCampaign, EmailSender
+from underground_email.models import (
+    EmailCampaign,
+    EmailSender,
+)
 
 DRAFT = 0
 SCHEDULED = 1

@@ -37,7 +37,14 @@ import mimetypes
 import re
 import urllib.parse
 from pathlib import Path
-from typing import Callable, Dict, Iterator, Optional, Set, Tuple
+from typing import (
+    Callable,
+    Dict,
+    Iterator,
+    Optional,
+    Set,
+    Tuple,
+)
 
 import requests
 from bs4 import BeautifulSoup

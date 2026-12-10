@@ -24,8 +24,14 @@ import mimetypes
 
 from django.contrib.syndication.views import Feed
 from django.http import HttpRequest
-from django.utils import formats, timezone
-from django.utils.feedgenerator import Atom1Feed, Enclosure
+from django.utils import (
+    formats,
+    timezone,
+)
+from django.utils.feedgenerator import (
+    Atom1Feed,
+    Enclosure,
+)
 from django.utils.translation import gettext as _
 
 from underground_crm.models.pages import (

@@ -1,18 +1,31 @@
 import logging
 import re
-from typing import Callable, Generator, Optional, Tuple
+from typing import (
+    Callable,
+    Generator,
+    Optional,
+    Tuple,
+)
 from urllib.parse import urlparse
 
 import dns
+import phonenumbers
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.db.models.functions import Coalesce
 from django.utils.translation import gettext_lazy as _
-from email_validator import EmailNotValidError, EmailUndeliverableError, validate_email
-import phonenumbers
-from django.conf import settings
-from phonenumbers import PhoneNumber, PhoneNumberType, phonenumberutil
+from email_validator import (
+    EmailNotValidError,
+    EmailUndeliverableError,
+    validate_email,
+)
+from phonenumbers import (
+    PhoneNumber,
+    PhoneNumberType,
+    phonenumberutil,
+)
 
 from underground_crm.models import Address
 

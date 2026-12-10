@@ -406,3 +406,14 @@ For variables and functions, keyword soup is similarly frowned upon.
 Please use client libraries where possible − if we're calling SMTP2Go for instance, and they provide a
 library to call their service from our application, then we need a great reason to reinvent such a client,
 rather than using the ready-made one.
+
+Avoid redefining any constants. If you need to create a new file imported to two places (to resolve 
+circular imports), that's fine. We don't want definitions of the same concept drifting apart, and by
+explicitly linking usages of the same concept, we ensure that any refactoring is comprehensive.
+
+This applies to migrations too. Do not "freeze" a copy of a value in a migration on the grounds that a
+migration must keep doing what it once did. Import it from the module that defines it: a filter's name from
+the migration that seeded it, a criteria keyword such as `LOGIC_ALL` or `EMBEDDED_FILTER_FIELD` from
+`underground_crm.models.filter`, and so on. A migration's module name begins with a digit, so import it with
+`importlib.import_module("underground_email.migrations.0013_seed_emailable_people_filters")`. Before writing
+any literal, search the whole repository (every app, migrations included) for where it is already defined.

@@ -7,7 +7,10 @@ that would actually have been handed to Redis.
 
 import os
 from typing import List
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -15,7 +18,10 @@ from django_q.signing import SignedPackage
 from wagtail.models import Site
 
 from underground_crm.models import PeopleFilter
-from underground_email.models import EmailCampaign, EmailSender
+from underground_email.models import (
+    EmailCampaign,
+    EmailSender,
+)
 from underground_email.tasks import (
     CAMPAIGN_BATCH_TIMEOUT_SECONDS,
     send_email_batch,

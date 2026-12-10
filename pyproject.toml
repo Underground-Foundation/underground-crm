@@ -82,6 +82,7 @@ dev = [
     "pylint>=3.0",
     "pylint-django>=2.5",
     "black>=25.0",
+    "isort>=6.0",
     "pre-commit>=4.0",
 ]
 migration = [
@@ -118,6 +119,13 @@ include = ["underground_crm*", "underground_email*", "underground_payments*"]
 [tool.black]
 line-length = 100
 target-version = ["py311"]
+
+[tool.isort]
+profile = "black"
+line_length = 100
+# Any import of two or more names is spread over several lines inside parentheses, one name
+# to a line, rather than only when it would overflow the line.
+force_grid_wrap = 2
 
 [tool.pylint.main]
 load-plugins = ["pylint_django", "pylint_wagtail"]

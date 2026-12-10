@@ -13,7 +13,10 @@ from pathlib import Path
 from bs4 import BeautifulSoup
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from wagtail.documents.models import Document
 
 from underground_crm.legacy_documents import (
@@ -22,7 +25,10 @@ from underground_crm.legacy_documents import (
     rewrite_document_links,
 )
 from underground_crm.management.commands.import_pages import extract_importable_html
-from underground_crm.test.test_legacy_images import FakeResponse, FakeSession
+from underground_crm.test.test_legacy_images import (
+    FakeResponse,
+    FakeSession,
+)
 
 LEGACY = "https://assets.legacy.example/site-slug"
 FORM = f"{LEGACY}/pages/3623/attachments/original/1761520197/Sign-up form.pdf?1761520197"

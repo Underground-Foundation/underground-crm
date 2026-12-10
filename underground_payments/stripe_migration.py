@@ -13,11 +13,19 @@ import datetime
 import enum
 import zoneinfo
 from dataclasses import dataclass
-from typing import Callable, Optional
+from typing import (
+    Callable,
+    Optional,
+)
 
 import stripe
 
-from .legacy_migration import ACTIVE_STATUS, ExportedRecurringPlan, LegacyDonor, RecurringPlan
+from .legacy_migration import (
+    ACTIVE_STATUS,
+    ExportedRecurringPlan,
+    LegacyDonor,
+    RecurringPlan,
+)
 
 # Customer metadata naming the legacy CRM's person ID, matching Person.legacy_id.
 LEGACY_PERSON_ID_METADATA_KEY = "legacy_person_id"

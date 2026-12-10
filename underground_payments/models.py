@@ -1,8 +1,15 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from wagtail.admin.panels import FieldPanel, ObjectList, TabbedInterface
+from wagtail.admin.panels import (
+    FieldPanel,
+    ObjectList,
+    TabbedInterface,
+)
 
-from underground_crm.models.pages import BasicPage, PageWithMetadata
+from underground_crm.models.pages import (
+    BasicPage,
+    PageWithMetadata,
+)
 
 
 class PaymentPage(BasicPage):

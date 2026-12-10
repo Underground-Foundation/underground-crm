@@ -3,10 +3,14 @@
 # (see the comment in 0006_event_index_page) and to clean up EventIndexPage's
 # content type row.
 
+import uuid
+
 import django.db.models.deletion
 import modelcluster.fields
-import uuid
-from django.db import migrations, models
+from django.db import (
+    migrations,
+    models,
+)
 
 
 def delete_event_index_content_type(apps, schema_editor):

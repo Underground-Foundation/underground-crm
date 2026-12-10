@@ -2,7 +2,10 @@ from django.conf import settings
 from django.contrib.sites.models import Site as DjangoSite
 from django.test import TestCase
 from django.urls import reverse
-from robots.models import Rule, Url
+from robots.models import (
+    Rule,
+    Url,
+)
 from wagtail.models import Site as WagtailSite
 
 from underground_crm.models import BasicPage

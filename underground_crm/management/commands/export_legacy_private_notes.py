@@ -19,9 +19,9 @@ from django.core.management.base import BaseCommand
 
 from underground_crm.management.commands.importing import (
     fetch_private_notes_via_cookie,
+    require_env,
     require_legacy_admin_env,
     write_jsonl,
-    require_env,
 )
 
 LEGACY_ADMIN_URL = require_env("LEGACY_ADMIN_URL").rstrip("/")

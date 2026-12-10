@@ -29,14 +29,24 @@ import logging
 import os
 from decimal import Decimal
 from typing import Optional
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from zoneinfo import (
+    ZoneInfo,
+    ZoneInfoNotFoundError,
+)
 
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 from django.db import transaction
 from djmoney.money import Money
 
-from underground_crm.models import Donation, Engagement, Person
+from underground_crm.models import (
+    Donation,
+    Engagement,
+    Person,
+)
 from underground_payments.legacy_migration import (
     SUCCEEDED_STATUS,
     LegacyDonation,

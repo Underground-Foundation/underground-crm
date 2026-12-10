@@ -1,5 +1,8 @@
 from dataclasses import dataclass
-from typing import Any, NamedTuple
+from typing import (
+    Any,
+    NamedTuple,
+)
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -9,8 +12,14 @@ from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from wagtail.blocks.stream_block import StreamValue
 
-from ..blocks import PERSON_FIELD_AUTOCOMPLETE, PERSON_NAME_FIELD_COLUMNS
-from ..contactability import is_forbidden_phone_number, is_mobile_number
+from ..blocks import (
+    PERSON_FIELD_AUTOCOMPLETE,
+    PERSON_NAME_FIELD_COLUMNS,
+)
+from ..contactability import (
+    is_forbidden_phone_number,
+    is_mobile_number,
+)
 from ..models.address import Address
 from ..models.membership import Membership
 from ..widgets import (
@@ -19,7 +28,11 @@ from ..widgets import (
     SameAsHomeAddressCheckbox,
     StructuredAddressWidget,
 )
-from .form_submission import BodyPart, FormSubmissionForm, _field_name
+from .form_submission import (
+    BodyPart,
+    FormSubmissionForm,
+    _field_name,
+)
 
 Person = get_user_model()
 

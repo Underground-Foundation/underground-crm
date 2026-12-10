@@ -13,23 +13,35 @@ import shutil
 import string
 import tempfile
 import threading
-from datetime import datetime, timezone
+from datetime import (
+    datetime,
+    timezone,
+)
 from http import HTTPStatus
-from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from http.server import (
+    BaseHTTPRequestHandler,
+    ThreadingHTTPServer,
+)
 from io import BytesIO
 from pathlib import PurePosixPath
 from unittest import mock
 
 import django.test
-from allauth.socialaccount.models import SocialAccount, SocialLogin
+from allauth.socialaccount.models import (
+    SocialAccount,
+    SocialLogin,
+)
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from django.urls import reverse
 from django.test import RequestFactory
+from django.urls import reverse
 from PIL import Image
 
 from underground_crm.social_adapters import PersonSocialAccountAdapter
-from underground_crm.tasks import PROFILE_PICTURE_TIMESTAMP_FORMAT, import_profile_picture
+from underground_crm.tasks import (
+    PROFILE_PICTURE_TIMESTAMP_FORMAT,
+    import_profile_picture,
+)
 
 Person = get_user_model()
 

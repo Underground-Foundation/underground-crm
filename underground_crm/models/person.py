@@ -2,23 +2,30 @@ import uuid
 from datetime import date
 
 from django.conf import settings
-from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    BaseUserManager,
+    PermissionsMixin,
+)
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils import timezone
+from django.utils.translation import gettext_lazy as _
 from djmoney.models.fields import MoneyField
 from phonenumber_field.modelfields import PhoneNumberField
-from django.utils.translation import gettext_lazy as _
 from simple_history.models import HistoricalRecords
 from taggit.managers import TaggableManager
-from taggit.models import TagBase, TaggedItemBase
+from taggit.models import (
+    TagBase,
+    TaggedItemBase,
+)
 
-from .address import Address
 from ..contactability import (
     validate_domain_name,
     validate_person_email,
 )
 from ..person_titles import clean_name_prefix
+from .address import Address
 
 
 class Tag(TagBase):

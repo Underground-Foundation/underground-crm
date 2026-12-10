@@ -19,13 +19,19 @@ from unittest import mock
 
 import stripe
 from django.conf import settings
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from django.urls import reverse
 from django_q.conf import Conf
 from djmoney.money import Money
 from wagtail.models import Page
 
-from underground_crm.models import Donation, Engagement
+from underground_crm.models import (
+    Donation,
+    Engagement,
+)
 from underground_payments.models import PaymentPage
 
 WEBHOOK_SECRET = "whsec_test_fusion_party_webhook_signing_secret"

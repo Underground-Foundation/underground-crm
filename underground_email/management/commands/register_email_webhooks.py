@@ -2,7 +2,10 @@ import logging
 from argparse import ArgumentParser
 from typing import Optional
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 from wagtail.models import Site
 
 from underground_email.tasks import register_email_failure_webhooks

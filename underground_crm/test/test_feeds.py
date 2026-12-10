@@ -8,12 +8,24 @@ items from external feed subscriptions into the listing.
 import datetime
 import xml.etree.ElementTree as ET
 
-from django.test import LiveServerTestCase, RequestFactory, TestCase
+from django.test import (
+    LiveServerTestCase,
+    RequestFactory,
+    TestCase,
+)
 from django.utils import timezone
 from django.utils.text import slugify
-from wagtail.models import Page, PageViewRestriction, Site
+from wagtail.models import (
+    Page,
+    PageViewRestriction,
+    Site,
+)
 
-from underground_crm.external_feeds import ParsedEntry, get_external_feed, parse_feed_content
+from underground_crm.external_feeds import (
+    ParsedEntry,
+    get_external_feed,
+    parse_feed_content,
+)
 from underground_crm.models import (
     Address,
     BlogPost,

@@ -1,14 +1,23 @@
 import hmac
 import json
 import logging
-from typing import Any, cast
+from typing import (
+    Any,
+    cast,
+)
 
 from django.contrib.auth import get_user_model
-from django.http import HttpRequest, HttpResponse
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+)
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
-from underground_email.api import SMTP2GoEventType, WebhookEmailDict
+from underground_email.api import (
+    SMTP2GoEventType,
+    WebhookEmailDict,
+)
 from underground_email.tasks import (
     get_smtp2go_key,
     handle_spam_or_unsubscription,

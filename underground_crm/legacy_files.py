@@ -23,8 +23,15 @@ import hashlib
 import logging
 import os
 from pathlib import PurePosixPath
-from typing import Optional, cast
-from urllib.parse import unquote, urljoin, urlparse
+from typing import (
+    Optional,
+    cast,
+)
+from urllib.parse import (
+    unquote,
+    urljoin,
+    urlparse,
+)
 
 import requests
 

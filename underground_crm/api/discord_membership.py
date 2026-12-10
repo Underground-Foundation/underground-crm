@@ -10,13 +10,19 @@ from django.conf import settings
 from django.core.signals import setting_changed
 from django.db.models import Q
 from django.dispatch import receiver
-from django.http import HttpRequest, JsonResponse
+from django.http import (
+    HttpRequest,
+    JsonResponse,
+)
 from django.utils import timezone
 from django.utils.crypto import constant_time_compare
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET
 
-from underground_crm.models import Membership, MembershipType
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+)
 
 logger = logging.getLogger(__name__)
 

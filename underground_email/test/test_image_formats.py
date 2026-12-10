@@ -13,9 +13,16 @@ Windows, which sizes images from the `width` attribute alone.
 import shutil
 import tempfile
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import (
+    BeautifulSoup,
+    Tag,
+)
 from django.template.loader import render_to_string
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import (
+    SimpleTestCase,
+    TestCase,
+    override_settings,
+)
 from django.utils.safestring import mark_safe
 from wagtail.images import get_image_model
 from wagtail.images.formats import get_image_format

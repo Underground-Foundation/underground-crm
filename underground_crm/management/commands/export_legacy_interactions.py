@@ -17,8 +17,8 @@ from django.core.management.base import BaseCommand
 from underground_crm.management.commands.importing import (
     fetch_interactions_via_api,
     make_legacy_api_headers,
-    write_jsonl,
     require_env,
+    write_jsonl,
 )
 
 LEGACY_ADMIN_URL = require_env("LEGACY_ADMIN_URL").rstrip("/")

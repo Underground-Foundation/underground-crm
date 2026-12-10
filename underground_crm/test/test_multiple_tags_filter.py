@@ -1,8 +1,14 @@
 import django.test
 from django.contrib.auth import get_user_model
 
-from underground_crm.models import PeopleFilter, Tag
-from underground_crm.models.filter import LOGIC_ALL, LOGIC_ANY
+from underground_crm.models import (
+    PeopleFilter,
+    Tag,
+)
+from underground_crm.models.filter import (
+    LOGIC_ALL,
+    LOGIC_ANY,
+)
 
 Person = get_user_model()
 

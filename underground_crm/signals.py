@@ -3,14 +3,24 @@ import logging
 from allauth.account.models import EmailAddress
 from allauth.account.signals import email_confirmed
 from django.core.exceptions import PermissionDenied
-from django.db.models.signals import post_save, pre_delete, pre_save
-from django.dispatch import Signal, receiver
+from django.db.models.signals import (
+    post_save,
+    pre_delete,
+    pre_save,
+)
+from django.dispatch import (
+    Signal,
+    receiver,
+)
 from django_q.tasks import async_task
 from wagtail.models import Site
 
 from .models.address import Address
 from .models.pages import EventGuest
-from .models.person import PersonTag, Tag
+from .models.person import (
+    PersonTag,
+    Tag,
+)
 
 logger = logging.getLogger(__name__)
 

@@ -1,4 +1,7 @@
-from typing import Any, NamedTuple
+from typing import (
+    Any,
+    NamedTuple,
+)
 
 from django import forms
 from django.urls import reverse_lazy

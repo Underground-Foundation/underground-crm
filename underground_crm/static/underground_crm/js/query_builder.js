@@ -7,7 +7,8 @@
  * Field definitions and their operators are read from the textarea's
  * data-fields and data-operators attributes (JSON strings).
  * Available nested filters are read from data-people-filters, and available
- * membership types from data-membership-types.
+ * membership types from data-membership-types, preceded by the choice of any
+ * type from data-any-membership-type.
  *
  * On form submit the DOM tree is serialised back to JSON and written
  * into the textarea so Django's normal form handling saves it.
@@ -85,6 +86,10 @@
     const membershipTypeSelect = el("select", "qb-value qb-membership-type-value");
     membershipTypeSelect.style.display = "none";
     membershipTypeSelect.appendChild(opt("", ruleOptions.membershipTypePlaceholder, true));
+    const anyType = ruleOptions.anyMembershipType;
+    if (anyType) {
+      membershipTypeSelect.appendChild(opt(anyType.id, anyType.label, anyType.id === rule.value));
+    }
     ruleOptions.membershipTypes.forEach(function (type) {
       membershipTypeSelect.appendChild(opt(type.id, type.label, type.id === rule.value));
     });
@@ -335,22 +340,25 @@
       if (!criteria.logic) criteria.logic = "AND";
       if (!criteria.rules) criteria.rules = [];
 
-      let fields, operators, peopleFilters, membershipTypes;
+      let fields, operators, peopleFilters, membershipTypes, anyMembershipType;
       try {
         fields = JSON.parse(textarea.dataset.fields || "[]");
         operators = JSON.parse(textarea.dataset.operators || "{}");
         peopleFilters = JSON.parse(textarea.dataset.peopleFilters || "[]");
         membershipTypes = JSON.parse(textarea.dataset.membershipTypes || "[]");
+        anyMembershipType = JSON.parse(textarea.dataset.anyMembershipType || "null");
       } catch (_) {
         fields = [];
         operators = {};
         peopleFilters = [];
         membershipTypes = [];
+        anyMembershipType = null;
       }
       // What the rows need beyond the fields and operators: the membership types to
       // choose from, and the text shown in the controls of the special conditions.
       const ruleOptions = {
         membershipTypes: membershipTypes,
+        anyMembershipType: anyMembershipType,
         membershipTypePlaceholder: textarea.dataset.membershipTypePlaceholder || "",
         periodConjunction: textarea.dataset.periodConjunction || "and",
         remainderConjunction: textarea.dataset.remainderConjunction || "leaves a remainder of",

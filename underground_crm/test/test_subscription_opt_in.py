@@ -16,12 +16,21 @@ real email leaves and the confirmation link can be read from the outgoing HTML.
 
 import os
 import re
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 from urllib.parse import urlparse
 
-from allauth.account.models import EmailAddress, EmailConfirmationHMAC
+from allauth.account.models import (
+    EmailAddress,
+    EmailConfirmationHMAC,
+)
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from django.urls import reverse
 from wagtail.models import Site
 

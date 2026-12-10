@@ -8,7 +8,10 @@ so the refusal's reason is otherwise invisible to everybody involved.
 
 import logging
 
-from django.http import HttpRequest, HttpResponse
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+)
 from django.views.csrf import csrf_failure
 
 logger = logging.getLogger(__name__)

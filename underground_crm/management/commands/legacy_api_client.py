@@ -2,7 +2,14 @@ import json
 import urllib.error
 import urllib.parse
 import urllib.request
-from typing import Dict, List, Optional, Set, Tuple, Union
+from typing import (
+    Dict,
+    List,
+    Optional,
+    Set,
+    Tuple,
+    Union,
+)
 
 from bs4 import BeautifulSoup
 

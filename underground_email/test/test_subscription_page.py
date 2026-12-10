@@ -26,14 +26,23 @@ from django.contrib.auth import get_user_model
 from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
-from underground_crm.models import Engagement, PeopleFilter
-from underground_crm.models.form_submission import FormSubmission
-from underground_crm.models.membership import Membership, MembershipType
-from underground_crm.models.person import Tag
 from underground_crm.forms.form_submission import _field_name
+from underground_crm.models import (
+    Engagement,
+    PeopleFilter,
+)
+from underground_crm.models.form_submission import FormSubmission
+from underground_crm.models.membership import (
+    Membership,
+    MembershipType,
+)
 from underground_crm.models.pages import FormPage
+from underground_crm.models.person import Tag
 from underground_crm.test.form_inputs import typed_input
 from underground_email.models import (
     EmailCampaign,
@@ -41,12 +50,12 @@ from underground_email.models import (
     SubscriptionPage,
     SubscriptionPageSubmission,
 )
+from underground_email.subscription_form import TOKEN_FIELD_NAME
 from underground_email.unsubscription import (
     generate_unsubscription_signature,
     make_unsubscription_url,
     subscription_page_url,
 )
-from underground_email.subscription_form import TOKEN_FIELD_NAME
 
 Person = get_user_model()
 

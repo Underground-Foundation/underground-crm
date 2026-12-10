@@ -6,7 +6,10 @@ from django.urls import reverse
 from django.utils import timezone
 from wagtail.models import Site
 
-from underground_crm.models.membership import Membership, MembershipType
+from underground_crm.models.membership import (
+    Membership,
+    MembershipType,
+)
 from underground_crm.models.pages import RegistrationPage
 
 Person = get_user_model()

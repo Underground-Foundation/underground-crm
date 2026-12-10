@@ -1,5 +1,11 @@
 import enum
-from typing import TypedDict, Dict, Union, List, Optional
+from typing import (
+    Dict,
+    List,
+    Optional,
+    TypedDict,
+    Union,
+)
 
 # https://developers.smtp2go.com/docs/introduction-guide
 

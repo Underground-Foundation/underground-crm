@@ -1,4 +1,7 @@
-from django import forms, template
+from django import (
+    forms,
+    template,
+)
 from django.utils.safestring import SafeString
 
 register = template.Library()
