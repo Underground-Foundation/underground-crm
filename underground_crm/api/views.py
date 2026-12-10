@@ -192,10 +192,9 @@ def me(request):
     visitor a CSRF cookie.
 
     Both parts of the response are needed for a shared problem: most of our pages are cached,
-    and we if we cache a page for Alice, we need to revise some aspects when we serve it to
-    Bob.
+    and if we cache a page for Alice, we need to revise some aspects when we serve it to Bob.
 
-    The CSRF cookie lasts for months ✅; we do not need to get a new one for each page load.
+    The CSRF cookie lasts for months ✅; we do not need to get a new one for each page load.
     """
     if not request.user.is_authenticated:
         return Response({"authenticated": False})
