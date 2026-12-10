@@ -19,11 +19,25 @@ parsing can be exercised in tests without a settings module.
 import copy
 import json
 import re
-from typing import Callable, List, NamedTuple, Optional, Tuple
+from typing import (
+    Callable,
+    List,
+    NamedTuple,
+    Optional,
+    Tuple,
+)
 
-from bs4 import BeautifulSoup, Comment, NavigableString, Tag
+from bs4 import (
+    BeautifulSoup,
+    Comment,
+    NavigableString,
+    Tag,
+)
 
-from underground_crm.image_alignment import DEFAULT_IMAGE_ALIGNMENT, ImageAlignment
+from underground_crm.image_alignment import (
+    DEFAULT_IMAGE_ALIGNMENT,
+    ImageAlignment,
+)
 
 # Block names as registered in underground_crm.models.pages.BASIC_PAGE_BLOCKS.
 RICH_TEXT_BLOCK = "rich_text"

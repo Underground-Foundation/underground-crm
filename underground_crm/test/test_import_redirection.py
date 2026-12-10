@@ -18,7 +18,10 @@ from typing import Optional
 from bs4 import BeautifulSoup
 from django.test import TestCase
 from wagtail.contrib.redirects.models import Redirect
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.management.commands.import_pages import build_redirection
 from underground_crm.models import UndergroundBasicPage

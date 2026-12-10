@@ -12,19 +12,33 @@ import io
 
 import django.test
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
+from django.contrib.auth.models import (
+    Group,
+    Permission,
+)
 from django.core.management import call_command
 from django.utils import timezone
 from django.utils.text import slugify
-from wagtail.models import GroupPagePermission, Page, Site, get_default_page_content_type
+from wagtail.models import (
+    GroupPagePermission,
+    Page,
+    Site,
+    get_default_page_content_type,
+)
 
 from underground_crm.management.commands.grant_permissions_to_authors import (
+    build_page_editing_group_name,
     can_edit_in_cms,
     grant_permissions_to_authors,
-    build_page_editing_group_name,
 )
-from underground_crm.models import BlogPost, FeedPage
-from underground_crm.models.membership import Membership, MembershipType
+from underground_crm.models import (
+    BlogPost,
+    FeedPage,
+)
+from underground_crm.models.membership import (
+    Membership,
+    MembershipType,
+)
 
 Person = get_user_model()
 

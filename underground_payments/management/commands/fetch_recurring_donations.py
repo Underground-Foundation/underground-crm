@@ -16,7 +16,10 @@ The cookie file path can be overridden with --cookie-file.
 import urllib.parse
 from pathlib import Path
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
 from underground_crm.management.commands.fetch_pages import (
     ThrottleAwareOpener,

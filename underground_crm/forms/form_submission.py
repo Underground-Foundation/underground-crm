@@ -1,5 +1,8 @@
 from dataclasses import dataclass
-from typing import Any, Optional
+from typing import (
+    Any,
+    Optional,
+)
 
 from django import forms
 from django.contrib.auth import get_user_model
@@ -7,8 +10,14 @@ from django.http import HttpRequest
 from django.utils.translation import gettext_lazy as _
 from wagtail.blocks.stream_block import StreamValue
 
-from ..blocks import CHOICE_SEPARATOR, PERSON_FIELD_AUTOCOMPLETE
-from ..models.form_submission import FormSubmission, SubmittedField
+from ..blocks import (
+    CHOICE_SEPARATOR,
+    PERSON_FIELD_AUTOCOMPLETE,
+)
+from ..models.form_submission import (
+    FormSubmission,
+    SubmittedField,
+)
 
 Person = get_user_model()
 

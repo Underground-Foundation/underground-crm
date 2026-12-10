@@ -1,5 +1,8 @@
 import logging
-from datetime import datetime, timedelta
+from datetime import (
+    datetime,
+    timedelta,
+)
 from zoneinfo import ZoneInfo
 
 import django.test
@@ -9,7 +12,10 @@ from django.test import RequestFactory
 from wagtail.models import Page
 
 from underground_crm.forms.event_guest import EventGuestForm
-from underground_crm.models.pages import EventGuest, EventPage
+from underground_crm.models.pages import (
+    EventGuest,
+    EventPage,
+)
 from underground_crm.test.form_inputs import checkbox_input
 
 logger = logging.getLogger(__name__)

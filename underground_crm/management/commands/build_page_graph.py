@@ -2,19 +2,21 @@ import io
 import json
 from typing import Optional
 
-from django.core.management.base import BaseCommand, CommandError
-
-from underground_crm.management.commands.legacy_api_client import (
-    MAX_PAGE_SIZE,
-    # noqa: F401 (re-exported)
-    fetch_pages_json,
-    get_api_headers,
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
 )
+
 from underground_crm.management.commands.importing import (
-    require_env,
     PageNode,
     get_pages_file_path,
     read_page_graph,
+    require_env,
+)
+from underground_crm.management.commands.legacy_api_client import (  # noqa: F401 (re-exported)
+    MAX_PAGE_SIZE,
+    fetch_pages_json,
+    get_api_headers,
 )
 
 

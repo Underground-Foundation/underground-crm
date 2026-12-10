@@ -15,7 +15,10 @@ from django.urls import reverse
 from django.utils.cache import get_max_age
 from django_q.brokers import get_broker
 from django_q.signing import SignedPackage
-from django_q.status import Stat, Status
+from django_q.status import (
+    Stat,
+    Status,
+)
 from health_check.exceptions import ServiceUnavailable
 
 from underground_crm.health_checks import DjangoQCluster

@@ -9,11 +9,21 @@ is left out altogether, both in the admin's preview and in the email that is sen
 
 from django.contrib.auth import get_user_model
 from django.template.loader import render_to_string
-from django.test import RequestFactory, TestCase
-from wagtail.models import Page, Site
+from django.test import (
+    RequestFactory,
+    TestCase,
+)
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.models import PeopleFilter
-from underground_email.models import EmailCampaign, EmailSender, TemplatedGreeting
+from underground_email.models import (
+    EmailCampaign,
+    EmailSender,
+    TemplatedGreeting,
+)
 from underground_email.tasks import _render_email_html
 
 GREETING_TEMPLATE = "Hi {{ preferred_or_first_name }},"

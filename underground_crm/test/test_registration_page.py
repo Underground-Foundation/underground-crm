@@ -5,10 +5,16 @@ import django.test
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
-from django.test import RequestFactory, override_settings
+from django.test import (
+    RequestFactory,
+    override_settings,
+)
 from django.urls import reverse
 from django.utils import timezone
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.blocks import registration_person_field_names
 from underground_crm.forms.form_submission import _field_name
@@ -19,8 +25,15 @@ from underground_crm.forms.registration import (
 )
 from underground_crm.models.address import Address
 from underground_crm.models.form_submission import FormSubmission
-from underground_crm.models.membership import Membership, MembershipType
-from underground_crm.models.pages import PageWithMetadata, RegistrationPage, RegistrationPageTag
+from underground_crm.models.membership import (
+    Membership,
+    MembershipType,
+)
+from underground_crm.models.pages import (
+    PageWithMetadata,
+    RegistrationPage,
+    RegistrationPageTag,
+)
 from underground_crm.models.person import Tag
 from underground_crm.widgets import ADDRESS_COMPONENTS
 

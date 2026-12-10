@@ -17,7 +17,10 @@ Running this will therefore create new Stripe Customer objects for each person.
 """
 
 from django.conf import settings
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
 from underground_payments.legacy_migration import read_donors
 from underground_payments.stripe_migration import (

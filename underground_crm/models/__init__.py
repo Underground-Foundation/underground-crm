@@ -1,11 +1,22 @@
 from .address import Address
 from .donation import Donation
 from .engagement import Engagement
-from .filter import PeopleFilter, PeopleFilterGroupPermission, PeopleFilterUserPermission
-from .interaction import Interaction
-from .membership import Membership, MembershipType
-from .note import PersonNote
 from .external_feed import FeedSubscription
+from .filter import (
+    PeopleFilter,
+    PeopleFilterGroupPermission,
+    PeopleFilterUserPermission,
+)
+from .form_submission import (
+    FormSubmission,
+    SubmittedField,
+)
+from .interaction import Interaction
+from .membership import (
+    Membership,
+    MembershipType,
+)
+from .note import PersonNote
 from .pages import (
     BasicPage,
     BlogPost,
@@ -15,8 +26,10 @@ from .pages import (
     RegistrationPage,
     UndergroundBasicPage,
 )
-from .person import Person, Tag
-from .form_submission import FormSubmission, SubmittedField
+from .person import (
+    Person,
+    Tag,
+)
 
 __all__ = [
     "Address",

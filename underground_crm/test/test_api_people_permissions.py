@@ -14,11 +14,14 @@ from rest_framework import status
 from rest_framework.test import APIClient
 
 from underground_crm import people_permissions
-from underground_crm.models import Interaction, PersonNote
+from underground_crm.models import (
+    Interaction,
+    PersonNote,
+)
 from underground_crm.scoped_person_permission import ScopedPersonPermission
 from underground_crm.test.test_people_permissions import (
-    Person,
     PeopleFilterGrantTestCase,
+    Person,
     _qualify_codename,
 )
 

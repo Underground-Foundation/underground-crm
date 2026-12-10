@@ -1,6 +1,14 @@
 import logging
+
+from wagtail.blocks import (
+    CharBlock,
+    RichTextBlock,
+    StreamBlock,
+    StructBlock,
+    URLBlock,
+)
+
 from underground_crm.blocks import ColorBlock
-from wagtail.blocks import CharBlock, RichTextBlock, StreamBlock, StructBlock, URLBlock
 
 _RICH_TEXT_FEATURES = [
     "h2",

@@ -9,8 +9,12 @@ import urllib.request
 from pathlib import Path
 from typing import Optional
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
+from underground_crm.management.commands.importing import require_env
 from underground_crm.management.commands.legacy_api_client import (
     FIRST_PAGE_NUMBER,
     fetch_all_page_html,
@@ -18,7 +22,6 @@ from underground_crm.management.commands.legacy_api_client import (
     fetch_page_json,
     get_api_headers,
 )
-from underground_crm.management.commands.importing import require_env
 
 # Statuses by which a site asks us to slow down, rather than telling us about the page.
 THROTTLED_STATUSES = frozenset({429, 503})

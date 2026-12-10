@@ -11,17 +11,20 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
-from underground_crm.image_alignment import DEFAULT_IMAGE_ALIGNMENT, ImageAlignment
+from underground_crm.image_alignment import (
+    DEFAULT_IMAGE_ALIGNMENT,
+    ImageAlignment,
+)
 from underground_crm.legacy_html import (
     BUTTON_BLOCK,
     IMAGE_BLOCK,
     RAW_HTML_BLOCK,
     RICH_TEXT_BLOCK,
-    recompose_legacy_content,
-    do_blocks_have_visible_content,
-    is_hidden,
     count_content_containers,
+    do_blocks_have_visible_content,
     get_body_soup,
+    is_hidden,
+    recompose_legacy_content,
     remove_duplicated_intro,
     strip_presentational_markup,
     summarise,

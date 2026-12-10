@@ -19,7 +19,10 @@ from dataclasses import dataclass
 
 import feedparser
 import requests
-from cachetools import TTLCache, cached
+from cachetools import (
+    TTLCache,
+    cached,
+)
 from django.utils.html import strip_tags
 
 from underground_crm.models.pages import FeedItem

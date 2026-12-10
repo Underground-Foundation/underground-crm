@@ -106,10 +106,16 @@ class PersonAdminMembershipInlineTest(django.test.TestCase):
     """
 
     def setUp(self):
-        from datetime import date, datetime
+        from datetime import (
+            date,
+            datetime,
+        )
         from zoneinfo import ZoneInfo
 
-        from underground_crm.models import Membership, MembershipType
+        from underground_crm.models import (
+            Membership,
+            MembershipType,
+        )
 
         self.client.force_login(
             Person.objects.create_user(
@@ -187,10 +193,16 @@ class PersonAdminHasMembershipFilterTest(django.test.TestCase):
     """
 
     def setUp(self):
-        from datetime import date, datetime
+        from datetime import (
+            date,
+            datetime,
+        )
         from zoneinfo import ZoneInfo
 
-        from underground_crm.models import Membership, MembershipType
+        from underground_crm.models import (
+            Membership,
+            MembershipType,
+        )
 
         self.staff_user = Person.objects.create_user(
             email="admin-viewer@example.com",

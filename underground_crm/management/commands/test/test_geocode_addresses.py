@@ -19,7 +19,10 @@ from django.conf import settings
 from django.core.management import call_command
 
 from underground_crm import addressr as addressr_client
-from underground_crm.management.commands.geocode_addresses import _apply_corrections, _street_number
+from underground_crm.management.commands.geocode_addresses import (
+    _apply_corrections,
+    _street_number,
+)
 from underground_crm.models.address import Address
 
 logger = logging.getLogger(__name__)

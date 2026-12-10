@@ -1,8 +1,15 @@
 from django.urls import path
 
 from .views.address import address_suggestion_view
-from .views.auth import login_view, logout_view, signup_view
-from .views.membership import add_membership_view, cancel_membership_view
+from .views.auth import (
+    login_view,
+    logout_view,
+    signup_view,
+)
+from .views.membership import (
+    add_membership_view,
+    cancel_membership_view,
+)
 from .views.subscribe import subscription_view
 
 app_name = "underground_crm"

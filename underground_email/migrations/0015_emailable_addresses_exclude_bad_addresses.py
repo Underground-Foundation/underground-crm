@@ -1,25 +1,32 @@
+import importlib
+
 from django.db import migrations
 
-EMAILABLE_ADDRESSES_FILTER_NAME = "Emailable addresses"
+from underground_crm.models.filter import (
+    LOGIC_ALL,
+    LOGIC_NONE,
+)
+
+# A module whose name starts with a digit cannot be imported with an import statement.
+consent_migration = importlib.import_module(
+    "underground_email.migrations.0014_emailable_addresses_require_contact_consent"
+)
+
+EMAILABLE_ADDRESSES_FILTER_NAME = consent_migration.EMAILABLE_ADDRESSES_FILTER_NAME
 
 # Person.email_is_bad is NULL for anybody whose address has never been found to be bad,
 # and a rule that the field "is false" would not match NULL. A "NONE" group excludes only
 # the people who are positively marked as having a bad address.
 EXCLUDE_BAD_ADDRESSES_GROUP = {
-    "logic": "NONE",
+    "logic": LOGIC_NONE,
     "rules": [{"field": "email_is_bad", "operator": "true"}],
 }
 
-PREVIOUS_DESCRIPTION = (
-    "People with a real email address who have opted into email, have not unsubscribed, "
-    "are not marked as “do not contact” and whose account is active."
-)
+PREVIOUS_DESCRIPTION = consent_migration.DESCRIPTION
 DESCRIPTION = (
     "People with a real, working email address who have opted into email, have not "
     "unsubscribed, are not marked as “do not contact” and whose account is active."
 )
-
-LOGIC_ALL = "AND"
 
 
 def exclude_bad_addresses(apps, schema_editor) -> None:

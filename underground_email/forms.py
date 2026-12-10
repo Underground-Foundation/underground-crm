@@ -1,8 +1,14 @@
-from typing import Iterable, Optional
+from typing import (
+    Iterable,
+    Optional,
+)
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.db.models import Q, QuerySet
+from django.db.models import (
+    Q,
+    QuerySet,
+)
 from wagtail.admin.forms import WagtailAdminModelForm
 
 

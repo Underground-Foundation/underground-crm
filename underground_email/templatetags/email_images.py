@@ -8,7 +8,10 @@ from typing import Optional
 
 from bs4 import BeautifulSoup
 from django import template
-from django.utils.safestring import SafeString, mark_safe
+from django.utils.safestring import (
+    SafeString,
+    mark_safe,
+)
 
 register = template.Library()
 

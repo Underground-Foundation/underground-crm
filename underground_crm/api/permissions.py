@@ -1,5 +1,9 @@
 from django.db.models import Model
-from rest_framework.permissions import SAFE_METHODS, BasePermission, DjangoModelPermissions
+from rest_framework.permissions import (
+    SAFE_METHODS,
+    BasePermission,
+    DjangoModelPermissions,
+)
 
 from underground_crm import people_permissions
 

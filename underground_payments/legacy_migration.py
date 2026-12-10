@@ -17,9 +17,16 @@ import urllib.parse
 from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
-from typing import Iterator, Optional, Union
+from typing import (
+    Iterator,
+    Optional,
+    Union,
+)
 
-from bs4 import BeautifulSoup, Tag
+from bs4 import (
+    BeautifulSoup,
+    Tag,
+)
 
 # ---- Financial transactions CSV ----
 

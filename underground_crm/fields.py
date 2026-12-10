@@ -1,7 +1,13 @@
 import uuid
-from typing import Any, Optional
+from typing import (
+    Any,
+    Optional,
+)
 
-from django.db.models import BigAutoField, UUIDField
+from django.db.models import (
+    BigAutoField,
+    UUIDField,
+)
 from django.utils.functional import cached_property
 from wagtail.blocks.definition_lookup import BlockDefinitionLookupBuilder
 from wagtail.fields import StreamField

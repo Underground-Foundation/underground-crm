@@ -8,15 +8,31 @@ and check that it never reaches a recipient.
 """
 
 import os
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
-from wagtail.models import Page, Site
+from django.test import (
+    TestCase,
+    override_settings,
+)
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.models import PeopleFilter
-from underground_email.models import EmailCampaign, EmailSender, SubscriptionPage
-from underground_email.tasks import _render_email_html, send_email_batch
+from underground_email.models import (
+    EmailCampaign,
+    EmailSender,
+    SubscriptionPage,
+)
+from underground_email.tasks import (
+    _render_email_html,
+    send_email_batch,
+)
 
 STATE_BRANCH_ROOT_URL = "https://vic.fusionparty.org.au"
 ADMIN_ROOT_URL = "https://admin.fusionparty.org.au"

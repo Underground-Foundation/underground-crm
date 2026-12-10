@@ -26,7 +26,10 @@ def handle_successful_payment(payment_intent_id: str, amount_cents: int, metadat
     create a Donation record, apply donor_tag, update Person aggregates, and
     optionally send a success email.
     """
-    from underground_crm.models import Donation, Engagement
+    from underground_crm.models import (
+        Donation,
+        Engagement,
+    )
     from underground_crm.models.person import PersonTag
 
     from .models import PaymentPage
@@ -251,7 +254,10 @@ def handle_successful_subscription_renewal(
 def _send_success_email(campaign, person) -> None:
     from smtp2go.core import Smtp2goClient
 
-    from underground_email.tasks import _api_key, _render_email_html
+    from underground_email.tasks import (
+        _api_key,
+        _render_email_html,
+    )
 
     if not campaign.sender_id:
         logger.warning(

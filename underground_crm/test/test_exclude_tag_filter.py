@@ -3,7 +3,11 @@ import logging
 import django.test
 from django.contrib.auth import get_user_model
 
-from underground_crm.models import PeopleFilter, Tag, filter as filter_module
+from underground_crm.models import (
+    PeopleFilter,
+    Tag,
+)
+from underground_crm.models import filter as filter_module
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)

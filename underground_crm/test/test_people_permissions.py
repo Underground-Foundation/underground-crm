@@ -10,13 +10,24 @@ the people whose home is in Brunswick. Neighboring Fitzroy is outside the grant.
 
 import django.test
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
-from guardian.shortcuts import assign_perm, remove_perm
+from django.contrib.auth.models import (
+    Group,
+    Permission,
+)
+from guardian.shortcuts import (
+    assign_perm,
+    remove_perm,
+)
 
 from underground_crm import people_permissions
-from underground_crm.models import Address, PeopleFilter
-from underground_crm.models.filter import EMBEDDED_FILTER_FIELD
-from underground_crm.models.filter import PeopleFilterGroupPermission
+from underground_crm.models import (
+    Address,
+    PeopleFilter,
+)
+from underground_crm.models.filter import (
+    EMBEDDED_FILTER_FIELD,
+    PeopleFilterGroupPermission,
+)
 from underground_crm.scoped_person_permission import ScopedPersonPermission
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 

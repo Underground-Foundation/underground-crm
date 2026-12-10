@@ -1,4 +1,7 @@
-from django.db import migrations, models
+from django.db import (
+    migrations,
+    models,
+)
 
 
 def copy_feed_flag_to_basic_page(apps, schema_editor) -> None:

@@ -1,11 +1,20 @@
 import logging
 
-from django.contrib.auth import login, logout
+from django.contrib.auth import (
+    login,
+    logout,
+)
 from django.http import HttpRequest
-from django.shortcuts import redirect, render
+from django.shortcuts import (
+    redirect,
+    render,
+)
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from ..forms.auth import LoginForm, SignupForm
+from ..forms.auth import (
+    LoginForm,
+    SignupForm,
+)
 
 logger = logging.getLogger(__name__)
 

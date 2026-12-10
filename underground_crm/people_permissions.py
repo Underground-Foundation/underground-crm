@@ -45,9 +45,18 @@ import operator
 import uuid
 from typing import Any
 
-from cachetools import TTLCache, cached
+from cachetools import (
+    TTLCache,
+    cached,
+)
 from django.contrib.auth.backends import BaseBackend
-from django.db.models import BooleanField, ExpressionWrapper, Q, QuerySet, Value
+from django.db.models import (
+    BooleanField,
+    ExpressionWrapper,
+    Q,
+    QuerySet,
+    Value,
+)
 from guardian.shortcuts import get_objects_for_user
 
 from underground_crm.models.filter import (

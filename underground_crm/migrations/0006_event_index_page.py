@@ -6,8 +6,12 @@
 # migrations must never depend on theme code.
 
 import django.db.models.deletion
+from django.db import (
+    migrations,
+    models,
+)
+
 import underground_crm.models.pages
-from django.db import migrations, models
 
 
 class Migration(migrations.Migration):

@@ -9,13 +9,20 @@ PageWithMetadata._calculated_cache_time returns 0 for every page type, and the a
 would pass whatever FormServingPage did.
 """
 
-from datetime import datetime, timedelta
+from datetime import (
+    datetime,
+    timedelta,
+)
 from zoneinfo import ZoneInfo
 
 import django.test
 from wagtail.models import Site
 
-from underground_crm.models.pages import EventPage, FormPage, PageWithMetadata
+from underground_crm.models.pages import (
+    EventPage,
+    FormPage,
+    PageWithMetadata,
+)
 from underground_payments.models import PaymentPage
 
 EVENT_TIMEZONE = ZoneInfo("Australia/Melbourne")

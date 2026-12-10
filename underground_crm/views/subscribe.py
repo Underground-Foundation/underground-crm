@@ -8,11 +8,20 @@ from django.core.validators import validate_email
 from django.http import JsonResponse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
-from ..forms.form_submission import find_identity_conflict, get_or_create_person
+from ..forms.form_submission import (
+    find_identity_conflict,
+    get_or_create_person,
+)
 from ..models.form_submission import FormSubmission
-from ..models.person import Tag, NAME_FIELD_LENGTH
+from ..models.person import (
+    NAME_FIELD_LENGTH,
+    Tag,
+)
 from ..signals import subscription_created
 
 Person = get_user_model()

@@ -1,13 +1,19 @@
 import logging
 import os
 import uuid
-from datetime import datetime, timezone
+from datetime import (
+    datetime,
+    timezone,
+)
 from io import BytesIO
 
 import requests
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from PIL import Image, UnidentifiedImageError
+from PIL import (
+    Image,
+    UnidentifiedImageError,
+)
 
 from .models.address import Address
 from .models.engagement import Engagement
@@ -129,7 +135,10 @@ def send_subscription_confirmation(person_id: str, tag_id: str, site_id: int) ->
     other outbound email — Django's SMTP email backend is not configured in
     deployments.
     """
-    from allauth.account.models import EmailAddress, EmailConfirmationHMAC
+    from allauth.account.models import (
+        EmailAddress,
+        EmailConfirmationHMAC,
+    )
     from django.conf import settings
     from django.template.loader import render_to_string
     from django.urls import reverse

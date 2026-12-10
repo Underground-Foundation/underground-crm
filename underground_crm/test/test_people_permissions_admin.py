@@ -17,11 +17,20 @@ from bs4 import BeautifulSoup
 from django.contrib import admin
 from django.contrib.admin.utils import flatten_fieldsets
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Group, Permission
-from django.forms import CheckboxInput, MultiWidget
+from django.contrib.auth.models import (
+    Group,
+    Permission,
+)
+from django.forms import (
+    CheckboxInput,
+    MultiWidget,
+)
 from django.test import RequestFactory
 from django.urls import reverse
-from django.utils import timezone, translation
+from django.utils import (
+    timezone,
+    translation,
+)
 from guardian.shortcuts import assign_perm
 
 from underground_crm import admin as underground_admin

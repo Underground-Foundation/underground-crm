@@ -1,5 +1,8 @@
 import django.test
-from django.contrib.auth import SESSION_KEY, get_user_model
+from django.contrib.auth import (
+    SESSION_KEY,
+    get_user_model,
+)
 from django.test import override_settings
 from django.urls import reverse
 from django.utils.http import urlencode

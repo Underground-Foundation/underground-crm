@@ -20,7 +20,10 @@ from underground_crm.maps import (
     has_precise_geocode,
     tile_layer_payload,
 )
-from underground_crm.models import Address, PeopleFilter
+from underground_crm.models import (
+    Address,
+    PeopleFilter,
+)
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)

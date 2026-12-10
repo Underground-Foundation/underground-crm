@@ -20,12 +20,24 @@ owner declares the attribute as a StreamField, and reports a StreamValue instead
 from __future__ import annotations
 
 from functools import cache
-from typing import Iterator, Optional
+from typing import (
+    Iterator,
+    Optional,
+)
 
-from astroid import MANAGER, builder, inference_tip, nodes
+from astroid import (
+    MANAGER,
+    builder,
+    inference_tip,
+    nodes,
+)
 from astroid.bases import Instance
 from astroid.context import InferenceContext
-from astroid.exceptions import AstroidError, InferenceError, UseInferenceDefault
+from astroid.exceptions import (
+    AstroidError,
+    InferenceError,
+    UseInferenceDefault,
+)
 from pylint.lint import PyLinter
 
 # Wagtail's own StreamField, plus this library's DeclaredBlocksStreamField subclass and

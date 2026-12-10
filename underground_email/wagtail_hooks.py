@@ -1,18 +1,29 @@
 import logging
 from collections.abc import Iterable
 
-from django.contrib.admin.utils import quote, unquote
+from django.contrib.admin.utils import (
+    quote,
+    unquote,
+)
 from django.db.models import Model
 from django.templatetags.static import static
 from django.utils.html import format_html
-from django.utils.translation import gettext_lazy as _, ngettext
+from django.utils.translation import gettext_lazy as _
+from django.utils.translation import ngettext
 from wagtail import hooks
 from wagtail.admin.ui.tables import Column
 from wagtail.snippets.bulk_actions.snippet_bulk_action import SnippetBulkAction
 from wagtail.snippets.models import register_snippet
-from wagtail.snippets.views.snippets import SnippetViewSet, SnippetViewSetGroup
+from wagtail.snippets.views.snippets import (
+    SnippetViewSet,
+    SnippetViewSetGroup,
+)
 
-from .models import EmailCampaign, EmailSender, TemplatedGreeting
+from .models import (
+    EmailCampaign,
+    EmailSender,
+    TemplatedGreeting,
+)
 
 
 @hooks.register("insert_global_admin_js")
@@ -106,7 +117,8 @@ class ScheduleEmailCampaignAction(EmailCampaignBulkAction):
     @classmethod
     def execute_action(cls, objects, **kwargs):
         from django_q.models import Schedule
-        from django_q.tasks import async_task, schedule as q_schedule
+        from django_q.tasks import async_task
+        from django_q.tasks import schedule as q_schedule
 
         count = 0
         for campaign in objects:
@@ -185,7 +197,10 @@ class CancelEmailCampaignAction(EmailCampaignBulkAction):
 
     @classmethod
     def execute_action(cls, objects, **kwargs):
-        from django_q.models import OrmQ, Schedule
+        from django_q.models import (
+            OrmQ,
+            Schedule,
+        )
 
         count = 0
         for campaign in objects:

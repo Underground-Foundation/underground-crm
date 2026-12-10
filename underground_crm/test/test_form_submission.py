@@ -13,20 +13,28 @@ from django.core.management.base import CommandError
 from django.template.loader import render_to_string
 from django.test import RequestFactory
 from django.utils import timezone
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
+from underground_crm.blocks import CHOICE_SEPARATOR
 from underground_crm.forms.form_submission import (
     FormSubmissionForm,
     find_identity_conflict,
     get_or_create_person,
 )
-from underground_crm.models.pages import FormPage
-from underground_crm.models.person import Tag
 from underground_crm.models import form_submission as form_submission_module
 from underground_crm.models.form_submission import FormSubmission
+from underground_crm.models.pages import FormPage
+from underground_crm.models.person import Tag
+from underground_crm.test.form_inputs import (
+    checkbox_input,
+    choice_input,
+    picker_input,
+    typed_input,
+)
 from underground_crm.test.verified_comments import VerifiedCommentMixin
-from underground_crm.blocks import CHOICE_SEPARATOR
-from underground_crm.test.form_inputs import checkbox_input, choice_input, picker_input, typed_input
 
 logger = logging.getLogger(__name__)
 

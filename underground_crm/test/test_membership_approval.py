@@ -4,7 +4,10 @@ from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
 from django.utils import timezone
 
-from underground_crm.models.membership import Membership, MembershipType
+from underground_crm.models.membership import (
+    Membership,
+    MembershipType,
+)
 
 Person = get_user_model()
 

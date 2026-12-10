@@ -1,11 +1,17 @@
 import base64
 import unittest
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
 from django.core.mail import EmailMultiAlternatives
 
 from underground_email import app_settings
-from underground_email.backends import SMTP2GoEmailBackend, message_payload
+from underground_email.backends import (
+    SMTP2GoEmailBackend,
+    message_payload,
+)
 
 SENDER = "Fusion Party <info@fusionparty.org.au>"
 RECIPIENT = "jordan.nguyen@example.com.au"

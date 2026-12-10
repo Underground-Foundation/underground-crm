@@ -13,7 +13,10 @@ from email.message import Message
 from pathlib import Path
 from unittest import mock
 
-from django.core.management import CommandError, call_command
+from django.core.management import (
+    CommandError,
+    call_command,
+)
 
 from underground_crm.management.commands import fetch_pages
 from underground_crm.management.commands.fetch_pages import ThrottleAwareOpener

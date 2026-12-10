@@ -2,7 +2,10 @@ import json
 import logging
 import urllib.error
 import urllib.request
-from unittest import mock, skipUnless
+from unittest import (
+    mock,
+    skipUnless,
+)
 
 import django.test
 from django.conf import settings

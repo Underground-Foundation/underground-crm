@@ -7,10 +7,13 @@ from unittest.mock import patch
 from zoneinfo import ZoneInfo
 
 import django.test
+from bs4 import BeautifulSoup
 from django.conf import settings
 from django.core.management.base import CommandError
-from bs4 import BeautifulSoup
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.contactability import get_validated_email_address
 from underground_crm.legacy_html import IMAGE_BLOCK
@@ -36,7 +39,10 @@ from underground_crm.management.commands.import_pages import (
     restore_cloudflare_protected_email_addresses,
 )
 from underground_crm.models import UndergroundBasicPage
-from underground_crm.models.pages import FormPage, RegistrationPage
+from underground_crm.models.pages import (
+    FormPage,
+    RegistrationPage,
+)
 
 
 class TestParseEventDatetime(unittest.TestCase):

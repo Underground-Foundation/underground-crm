@@ -6,7 +6,10 @@ reachable from the server, and exposes no CORS headers), so the autocomplete
 widget calls this thin proxy instead.
 """
 
-from django.http import HttpRequest, JsonResponse
+from django.http import (
+    HttpRequest,
+    JsonResponse,
+)
 from django.views.decorators.http import require_GET
 
 from underground_crm import addressr

@@ -11,7 +11,10 @@ import tempfile
 
 import requests
 from django.core.files.storage import default_storage
-from django.test import TestCase, override_settings
+from django.test import (
+    TestCase,
+    override_settings,
+)
 from wagtail.documents.models import Document
 from wagtail.images.models import Image
 
@@ -23,7 +26,11 @@ from underground_crm.legacy_assets import (
 )
 from underground_crm.legacy_documents import RemoteDocumentResolver
 from underground_crm.legacy_images import RemoteImageResolver
-from underground_crm.test.test_legacy_images import FakeResponse, FakeSession, png_bytes
+from underground_crm.test.test_legacy_images import (
+    FakeResponse,
+    FakeSession,
+    png_bytes,
+)
 
 LEGACY = "https://assets.legacy.example/site-slug"
 PHOTO = f"{LEGACY}/pages/4106/attachments/original/1720696911/photo.png?1720696911"

@@ -1,7 +1,13 @@
 import logging
 import unittest
-from datetime import datetime, timedelta
-from string import whitespace, punctuation
+from datetime import (
+    datetime,
+    timedelta,
+)
+from string import (
+    punctuation,
+    whitespace,
+)
 from zoneinfo import ZoneInfo
 
 import django.test
@@ -21,6 +27,7 @@ logger = logging.getLogger(__name__)
 class PersonTest(unittest.TestCase):
     def test_admin_requires_staff(self):
         from django.core.exceptions import ValidationError
+
         from underground_crm.models import Person
 
         person = Person(email="admin.notstaff@example.com", is_admin=True, is_staff=False)

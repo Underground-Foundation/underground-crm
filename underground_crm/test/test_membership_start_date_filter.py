@@ -7,7 +7,11 @@ from django.contrib.auth import get_user_model
 from django.urls import reverse
 from django.utils import timezone
 
-from underground_crm.models import Membership, MembershipType, PeopleFilter
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+    PeopleFilter,
+)
 from underground_crm.models.filter import (
     LOGIC_ALL,
     MEMBERSHIP_FIELD,

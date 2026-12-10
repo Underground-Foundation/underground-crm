@@ -19,13 +19,16 @@ with --cookie-file. Neither is required when --from-file is given.
 """
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 
 from underground_crm.management.commands.importing import (
     fetch_private_notes_via_cookie,
     read_jsonl,
-    require_legacy_admin_env,
     require_env,
+    require_legacy_admin_env,
 )
 from underground_crm.models import PersonNote
 

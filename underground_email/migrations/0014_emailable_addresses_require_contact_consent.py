@@ -1,20 +1,25 @@
+import importlib
+
 from django.db import migrations
 
-EMAILABLE_ADDRESSES_FILTER_NAME = "Emailable addresses"
+from underground_crm.models.filter import LOGIC_ALL
+
+# A module whose name starts with a digit cannot be imported with an import statement.
+seed_migration = importlib.import_module(
+    "underground_email.migrations.0013_seed_emailable_people_filters"
+)
+
+EMAILABLE_ADDRESSES_FILTER_NAME = seed_migration.EMAILABLE_ADDRESSES_FILTER_NAME
 
 EMAIL_OPT_IN_RULE = {"field": "email_opt_in", "operator": "true"}
 NOT_DO_NOT_CONTACT_RULE = {"field": "do_not_contact", "operator": "false"}
 CONTACT_CONSENT_RULES = [EMAIL_OPT_IN_RULE, NOT_DO_NOT_CONTACT_RULE]
 
-PREVIOUS_DESCRIPTION = (
-    "People with a real email address who have not unsubscribed and whose account is active."
-)
+PREVIOUS_DESCRIPTION = seed_migration.EMAILABLE_ADDRESSES_DESCRIPTION
 DESCRIPTION = (
     "People with a real email address who have opted into email, have not unsubscribed, "
     "are not marked as “do not contact” and whose account is active."
 )
-
-LOGIC_ALL = "AND"
 
 
 def require_contact_consent(apps, schema_editor) -> None:

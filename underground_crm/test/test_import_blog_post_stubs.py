@@ -11,24 +11,41 @@ import datetime
 import tempfile
 from io import StringIO
 from pathlib import Path
-from typing import List, Optional
+from typing import (
+    List,
+    Optional,
+)
 from zoneinfo import ZoneInfo
 
+from bs4 import BeautifulSoup
 from django.conf import settings
 from django.core.management import call_command
-from django.test import SimpleTestCase, TestCase
-from wagtail.models import Page, Site
+from django.test import (
+    SimpleTestCase,
+    TestCase,
+)
+from wagtail.models import (
+    Page,
+    Site,
+)
 
-from underground_crm.legacy_html import BUTTON_BLOCK, IMAGE_BLOCK, RICH_TEXT_BLOCK
+from underground_crm.legacy_html import (
+    BUTTON_BLOCK,
+    IMAGE_BLOCK,
+    RICH_TEXT_BLOCK,
+)
 from underground_crm.management.commands.import_pages import (
     BLOG_POST_TYPE_NAME,
     build_blog_post_stubs,
     extract_blog_post_listings,
     find_paginated_pages,
 )
-from underground_crm.models import BlogPost, FeedPage, Person, UndergroundBasicPage
-
-from bs4 import BeautifulSoup
+from underground_crm.models import (
+    BlogPost,
+    FeedPage,
+    Person,
+    UndergroundBasicPage,
+)
 
 BLOG_LEGACY_ID = "3382"
 BLOG_SLUG = "news"

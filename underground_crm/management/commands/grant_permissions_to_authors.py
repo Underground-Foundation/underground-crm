@@ -37,13 +37,24 @@ import uuid
 
 from django.apps import apps
 from django.contrib.auth import get_user_model
-from django.contrib.auth.models import AbstractBaseUser, Group, Permission
+from django.contrib.auth.models import (
+    AbstractBaseUser,
+    Group,
+    Permission,
+)
 from django.core.exceptions import FieldDoesNotExist
 from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.db.models import Count, Q
+from django.db.models import (
+    Count,
+    Q,
+)
 from django.utils.translation import gettext as _
-from wagtail.models import GroupPagePermission, Page, get_default_page_content_type
+from wagtail.models import (
+    GroupPagePermission,
+    Page,
+    get_default_page_content_type,
+)
 
 from underground_crm.models.membership import Membership
 

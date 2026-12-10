@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: underground-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 11:35+1100\n"
+"POT-Creation-Date: 2026-12-10 14:25+1100\n"
 "PO-Revision-Date: 2026-06-13 00:00+1000\n"
 "Last-Translator: Underground CRM Contributors\n"
 "Language-Team: English <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin.py:346 models/filter.py:116 models/pages.py:662
+#: admin.py:346 models/filter.py:118 models/pages.py:662
 msgid "Membership"
 msgstr ""
 
@@ -99,7 +99,7 @@ msgstr ""
 msgid "Email"
 msgstr ""
 
-#: admin.py:656 admin.py:667 models/person.py:188
+#: admin.py:656 admin.py:667 models/person.py:192
 msgid "Profile picture"
 msgstr ""
 
@@ -255,7 +255,7 @@ msgid ""
 msgstr ""
 
 #: forms/form_submission.py:160 models/form_submission.py:26
-#: models/person.py:86
+#: models/person.py:90
 #: templates/underground_crm/auth/login_with_oauth_or_form.html:17
 msgid "Email address"
 msgstr ""
@@ -264,7 +264,7 @@ msgstr ""
 msgid "First name"
 msgstr ""
 
-#: forms/form_submission.py:172 models/person.py:117
+#: forms/form_submission.py:172 models/person.py:121
 msgid "Last name"
 msgstr ""
 
@@ -277,52 +277,56 @@ msgstr ""
 msgid "Email address is required."
 msgstr ""
 
-#: forms/person_filter.py:61
+#: forms/person_filter.py:62
 msgid "Choose a membership type"
 msgstr ""
 
-#: forms/person_filter.py:63
+#: forms/person_filter.py:65
+msgid "Any membership type"
+msgstr ""
+
+#: forms/person_filter.py:68
 msgid "and"
 msgstr ""
 
-#: forms/person_filter.py:65
+#: forms/person_filter.py:70
 msgid "leaves a remainder of"
 msgstr ""
 
-#: forms/person_filter.py:132
+#: forms/person_filter.py:137
 msgid "Choose a membership type for each membership condition."
 msgstr ""
 
-#: forms/person_filter.py:138
+#: forms/person_filter.py:143
 msgid "Choose a time for each \"has active membership since\" condition."
 msgstr ""
 
-#: forms/person_filter.py:145
+#: forms/person_filter.py:150
 msgid "Choose a start date for each membership condition that needs one."
 msgstr ""
 
-#: forms/person_filter.py:150
+#: forms/person_filter.py:155
 msgid "Choose a date for each interaction condition."
 msgstr ""
 
-#: forms/person_filter.py:155
+#: forms/person_filter.py:160
 msgid "Choose an end date for each \"had an interaction between\" condition."
 msgstr ""
 
-#: forms/person_filter.py:160
+#: forms/person_filter.py:165
 msgid ""
 "The end date of a \"had an interaction between\" condition cannot come "
 "before its start date."
 msgstr ""
 
-#: forms/person_filter.py:168
+#: forms/person_filter.py:173
 #, python-format
 msgid ""
 "Each UUID condition needs a whole number from %(minimum)d to %(maximum)d to "
 "divide by, and a remainder from 0 to one less than that number."
 msgstr ""
 
-#: forms/registration.py:261 models/filter.py:103 models/person.py:144
+#: forms/registration.py:261 models/filter.py:105 models/person.py:148
 msgid "Phone number"
 msgstr ""
 
@@ -478,88 +482,88 @@ msgstr ""
 msgid "feed subscriptions"
 msgstr ""
 
-#: models/filter.py:104 models/person.py:153
+#: models/filter.py:106 models/person.py:157
 msgid "Mobile number"
 msgstr ""
 
-#: models/filter.py:105 models/person.py:158
+#: models/filter.py:107 models/person.py:162
 msgid "Mobile opt-in"
 msgstr ""
 
-#: models/filter.py:106 models/person.py:163
+#: models/filter.py:108 models/person.py:167
 msgid "Mobile number is bad"
 msgstr ""
 
-#: models/filter.py:117
+#: models/filter.py:119
 msgid "Interaction"
 msgstr ""
 
-#: models/filter.py:118
+#: models/filter.py:120
 msgid "UUID (base 10)"
 msgstr ""
 
-#: models/filter.py:137
+#: models/filter.py:139
 msgid "is empty"
 msgstr ""
 
-#: models/filter.py:138
+#: models/filter.py:140
 msgid "is not empty"
 msgstr ""
 
-#: models/filter.py:168
+#: models/filter.py:170
 msgid "has active membership"
 msgstr ""
 
-#: models/filter.py:169
+#: models/filter.py:171
 msgid "has active membership since"
 msgstr ""
 
-#: models/filter.py:172
+#: models/filter.py:174
 msgid "has active membership that started before"
 msgstr ""
 
-#: models/filter.py:175
+#: models/filter.py:177
 msgid "has active membership that started by"
 msgstr ""
 
-#: models/filter.py:178
+#: models/filter.py:180
 msgid "has active membership awaiting approval"
 msgstr ""
 
-#: models/filter.py:184
+#: models/filter.py:186
 msgid "had an interaction on or after"
 msgstr ""
 
-#: models/filter.py:185
+#: models/filter.py:187
 msgid "had an interaction between"
 msgstr ""
 
-#: models/filter.py:190
+#: models/filter.py:192
 msgid "divided by"
 msgstr ""
 
-#: models/filter.py:370
+#: models/filter.py:372
 msgid "Minimal reading of the people matched"
 msgstr ""
 
-#: models/filter.py:372
+#: models/filter.py:374
 msgid "Full reading of the people matched"
 msgstr ""
 
-#: models/filter.py:375
+#: models/filter.py:377
 msgid "Can write notes about the matched people"
 msgstr ""
 
-#: models/filter.py:377
+#: models/filter.py:379
 msgid "Full writing of the people matched"
 msgstr ""
 
-#: models/filter.py:426
+#: models/filter.py:428
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:11
 msgid "Evaluate"
 msgstr ""
 
-#: models/filter.py:430
+#: models/filter.py:432
 #: templates/admin/underground_crm/peoplefilter/map.html:11
 msgid "Map"
 msgstr ""
@@ -572,7 +576,7 @@ msgstr ""
 msgid "Only required for unauthenticated submissions."
 msgstr ""
 
-#: models/form_submission.py:41 models/membership.py:56 models/person.py:73
+#: models/form_submission.py:41 models/membership.py:56 models/person.py:77
 msgid "Person"
 msgstr ""
 
@@ -588,7 +592,7 @@ msgstr ""
 msgid "Only recorded for unauthenticated submissions."
 msgstr ""
 
-#: models/form_submission.py:54 models/person.py:274
+#: models/form_submission.py:54 models/person.py:278
 msgid "Language preferences"
 msgstr ""
 
@@ -656,7 +660,7 @@ msgstr ""
 msgid "Submitted fields"
 msgstr ""
 
-#: models/membership.py:52 models/person.py:82
+#: models/membership.py:52 models/person.py:86
 msgid "id"
 msgstr ""
 
@@ -945,439 +949,439 @@ msgstr ""
 msgid "Ensures the tag can only be deleted by an admin through the console."
 msgstr ""
 
-#: models/person.py:74
+#: models/person.py:78
 msgid "Organisation"
 msgstr ""
 
-#: models/person.py:92
+#: models/person.py:96
 msgid "Email address is bad"
 msgstr ""
 
-#: models/person.py:93
+#: models/person.py:97
 msgid "Can this address actually receive emails?"
 msgstr ""
 
-#: models/person.py:100
+#: models/person.py:104
 msgid "Legacy ID"
 msgstr ""
 
-#: models/person.py:101
+#: models/person.py:105
 msgid "Person ID from the previous CRM, used for data migration."
 msgstr ""
 
-#: models/person.py:103
+#: models/person.py:107
 msgid "Name prefix"
 msgstr ""
 
-#: models/person.py:108
+#: models/person.py:112
 msgid "As per the electoral roll"
 msgstr ""
 
-#: models/person.py:111
+#: models/person.py:115
 msgid "Middle name"
 msgstr ""
 
-#: models/person.py:118
+#: models/person.py:122
 msgid "Family name"
 msgstr ""
 
-#: models/person.py:120
+#: models/person.py:124
 msgid "Name suffix"
 msgstr ""
 
-#: models/person.py:122
+#: models/person.py:126
 msgid "Legal name"
 msgstr ""
 
-#: models/person.py:128
+#: models/person.py:132
 msgid "Preferred name"
 msgstr ""
 
-#: models/person.py:129
+#: models/person.py:133
 msgid "First name / nickname"
 msgstr ""
 
-#: models/person.py:134
+#: models/person.py:138
 msgid "Entity type"
 msgstr ""
 
-#: models/person.py:135
+#: models/person.py:139
 msgid "Whether this record represents an individual or an organisation."
 msgstr ""
 
-#: models/person.py:145
+#: models/person.py:149
 msgid "This should be used for landline phones"
 msgstr ""
 
-#: models/person.py:154
+#: models/person.py:158
 msgid "This field should be used where possible."
 msgstr ""
 
-#: models/person.py:159
+#: models/person.py:163
 msgid "Opt into occasional SMS updates"
 msgstr ""
 
-#: models/person.py:164
+#: models/person.py:168
 msgid "Mobile number is known to be invalid or unreachable."
 msgstr ""
 
-#: models/person.py:172
+#: models/person.py:176
 msgid "Work phone number"
 msgstr ""
 
-#: models/person.py:175
+#: models/person.py:179
 msgid "Twitter login"
 msgstr ""
 
-#: models/person.py:178
+#: models/person.py:182
 msgid "Facebook username"
 msgstr ""
 
-#: models/person.py:189
+#: models/person.py:193
 msgid "A profile picture imported into our own system."
 msgstr ""
 
-#: models/person.py:196
+#: models/person.py:200
 msgid "Submitted address"
 msgstr ""
 
-#: models/person.py:197
+#: models/person.py:201
 msgid "Raw address string as submitted by the person, before geocoding."
 msgstr ""
 
-#: models/person.py:205
+#: models/person.py:209
 msgid "Home address"
 msgstr ""
 
-#: models/person.py:206
+#: models/person.py:210
 msgid "This shall be used for knowing when to invite them to events nearby."
 msgstr ""
 
-#: models/person.py:214
+#: models/person.py:218
 msgid "Mailing address"
 msgstr ""
 
-#: models/person.py:215
+#: models/person.py:219
 msgid "Literally just where to send things. No relation to where they live."
 msgstr ""
 
-#: models/person.py:223
+#: models/person.py:227
 msgid "Registered address"
 msgstr ""
 
-#: models/person.py:224
+#: models/person.py:228
 msgid "Address as recorded on the electoral roll."
 msgstr ""
 
-#: models/person.py:232
+#: models/person.py:236
 msgid "Billing address"
 msgstr ""
 
-#: models/person.py:238
+#: models/person.py:242
 msgid "Website"
 msgstr ""
 
-#: models/person.py:244
+#: models/person.py:248
 msgid "Biography"
 msgstr ""
 
-#: models/person.py:245
+#: models/person.py:249
 msgid "Tell us a bit about yourself and your inspirations"
 msgstr ""
 
-#: models/person.py:250
+#: models/person.py:254
 msgid "Description"
 msgstr ""
 
-#: models/person.py:251
+#: models/person.py:255
 msgid "Internal description of the member"
 msgstr ""
 
-#: models/person.py:258
+#: models/person.py:262
 msgid "Date of birth"
 msgstr ""
 
-#: models/person.py:259
+#: models/person.py:263
 msgid "This is needed for verifying your enrollment details during an audit"
 msgstr ""
 
-#: models/person.py:265
+#: models/person.py:269
 msgid "Gender"
 msgstr ""
 
-#: models/person.py:267
+#: models/person.py:271
 msgid ""
 "This is needed for addressing people in gendered languages such as French "
 "and Spanish."
 msgstr ""
 
-#: models/person.py:276
+#: models/person.py:280
 msgid ""
 "The languages property from a user's web browser: https://developer.mozilla."
 "org/en-US/docs/Web/API/Navigator/languages"
 msgstr ""
 
-#: models/person.py:287
+#: models/person.py:291
 msgid "groups"
 msgstr ""
 
-#: models/person.py:290
+#: models/person.py:294
 msgid ""
 "The groups this user belongs to. A user will get all permissions granted to "
 "each of their groups."
 msgstr ""
 
-#: models/person.py:299
+#: models/person.py:303
 msgid "user permissions"
 msgstr ""
 
-#: models/person.py:301
+#: models/person.py:305
 msgid "Specific permissions for this user."
 msgstr ""
 
-#: models/person.py:309
+#: models/person.py:313
 msgid "Email opt-in"
 msgstr ""
 
-#: models/person.py:310
+#: models/person.py:314
 msgid "Opt into receiving occasional email updates."
 msgstr ""
 
-#: models/person.py:315
+#: models/person.py:319
 msgid "Unsubscribed at"
 msgstr ""
 
-#: models/person.py:316
+#: models/person.py:320
 msgid "When the person unsubscribed from all emails."
 msgstr ""
 
-#: models/person.py:320
+#: models/person.py:324
 msgid "Is a supporter"
 msgstr ""
 
-#: models/person.py:322
+#: models/person.py:326
 msgid ""
 "Supporters are not necessarily members, but they are interested observers of "
 "our movement"
 msgstr ""
 
-#: models/person.py:330
+#: models/person.py:334
 msgid "Support level"
 msgstr ""
 
-#: models/person.py:331
+#: models/person.py:335
 msgid "Manually assigned support rating from 1 (weak) to 5 (strong)."
 msgstr ""
 
-#: models/person.py:337
+#: models/person.py:341
 msgid "Inferred support level"
 msgstr ""
 
-#: models/person.py:338
+#: models/person.py:342
 msgid "Support level derived algorithmically."
 msgstr ""
 
-#: models/person.py:344
+#: models/person.py:348
 msgid "Priority level"
 msgstr ""
 
-#: models/person.py:345
+#: models/person.py:349
 msgid "Outreach priority from 0 (lowest) to 5 (highest)."
 msgstr ""
 
-#: models/person.py:349
+#: models/person.py:353
 msgid "Is a prospect"
 msgstr ""
 
-#: models/person.py:350
+#: models/person.py:354
 msgid "Being cultivated as a potential supporter but not yet confirmed."
 msgstr ""
 
-#: models/person.py:352
+#: models/person.py:356
 msgid "Is deceased"
 msgstr ""
 
-#: models/person.py:355
+#: models/person.py:359
 msgid "Is a donor"
 msgstr ""
 
-#: models/person.py:356
+#: models/person.py:360
 msgid "Is a fundraiser"
 msgstr ""
 
-#: models/person.py:357
+#: models/person.py:361
 msgid "Donations count"
 msgstr ""
 
-#: models/person.py:363
+#: models/person.py:367
 msgid "Donations amount"
 msgstr ""
 
-#: models/person.py:364
+#: models/person.py:368
 msgid "Total amount donated across all time."
 msgstr ""
 
-#: models/person.py:366
+#: models/person.py:370
 msgid "First donation"
 msgstr ""
 
-#: models/person.py:367
+#: models/person.py:371
 msgid "Last donated at"
 msgstr ""
 
-#: models/person.py:370
+#: models/person.py:374
 msgid "Do not call"
 msgstr ""
 
-#: models/person.py:371
+#: models/person.py:375
 msgid "Do not contact"
 msgstr ""
 
-#: models/person.py:376
+#: models/person.py:380
 msgid "Profile is published"
 msgstr ""
 
-#: models/person.py:377
+#: models/person.py:381
 msgid "Whether this person's public profile is visible on the site."
 msgstr ""
 
-#: models/person.py:381
+#: models/person.py:385
 msgid "Activity is private"
 msgstr ""
 
-#: models/person.py:382
+#: models/person.py:386
 msgid "Whether this person's activity is hidden from public streams."
 msgstr ""
 
-#: models/person.py:392
+#: models/person.py:396
 msgid "Recruiter"
 msgstr ""
 
-#: models/person.py:393
+#: models/person.py:397
 msgid "The person who recruited this person to join."
 msgstr ""
 
-#: models/person.py:401
+#: models/person.py:405
 msgid "Point person"
 msgstr ""
 
-#: models/person.py:402
+#: models/person.py:406
 msgid "Staff member or senior contact responsible for this person."
 msgstr ""
 
-#: models/person.py:410
+#: models/person.py:414
 msgid "Federal district"
 msgstr ""
 
-#: models/person.py:414
+#: models/person.py:418
 msgid "State upper district"
 msgstr ""
 
-#: models/person.py:417
+#: models/person.py:421
 msgid "State lower district"
 msgstr ""
 
-#: models/person.py:423
+#: models/person.py:427
 msgid "Council district"
 msgstr ""
 
-#: models/person.py:424
+#: models/person.py:428
 msgid "Local government area (e.g. City of Moreland)."
 msgstr ""
 
-#: models/person.py:430
+#: models/person.py:434
 msgid "Ward"
 msgstr ""
 
-#: models/person.py:431
+#: models/person.py:435
 msgid "Ward or suburb-level electoral division within the council area."
 msgstr ""
 
-#: models/person.py:439
+#: models/person.py:443
 msgid "Membership number"
 msgstr ""
 
-#: models/person.py:440
+#: models/person.py:444
 msgid "Membership number from a previous membership system."
 msgstr ""
 
-#: models/person.py:446
+#: models/person.py:450
 msgid "Is staff"
 msgstr ""
 
-#: models/person.py:447
+#: models/person.py:451
 msgid "Grants access to the Django admin interface."
 msgstr ""
 
-#: models/person.py:452
+#: models/person.py:456
 msgid "Is admin"
 msgstr ""
 
-#: models/person.py:454
+#: models/person.py:458
 msgid ""
 "Grants elevated permissions within the CRM, allowing minimal reading of all "
 "users, plus the ability to record notes and interactions."
 msgstr ""
 
-#: models/person.py:459
+#: models/person.py:463
 msgid "Is active"
 msgstr ""
 
-#: models/person.py:460
+#: models/person.py:464
 msgid "Inactive users are treated as tombstones."
 msgstr ""
 
-#: models/person.py:464
+#: models/person.py:468
 msgid "Has HTML permission"
 msgstr ""
 
-#: models/person.py:465
+#: models/person.py:469
 msgid "Does this user have permission to create raw HTML for web pages?"
 msgstr ""
 
-#: models/person.py:477
+#: models/person.py:481
 msgid "Created at"
 msgstr ""
 
-#: models/person.py:479
+#: models/person.py:483
 msgid "Updated at"
 msgstr ""
 
-#: models/person.py:488
+#: models/person.py:492
 msgid "person"
 msgstr ""
 
-#: models/person.py:489
+#: models/person.py:493
 msgid "people"
 msgstr ""
 
-#: models/person.py:627
+#: models/person.py:636
 msgid "Was authenticated"
 msgstr ""
 
-#: models/person.py:629
+#: models/person.py:638
 msgid ""
 "Whether this tag was applied as a result of an authenticated action, rather "
 "than an anonymous form submission."
 msgstr ""
 
-#: settings.py:501
+#: settings.py:502
 msgid "Street map (Esri)"
 msgstr ""
 
-#: settings.py:511
+#: settings.py:512
 msgid "Street map (OpenStreetMap)"
 msgstr ""
 
-#: settings.py:518
+#: settings.py:519
 msgid "Satellite imagery (Esri)"
 msgstr ""
 
-#: settings.py:528
+#: settings.py:529
 msgid "Cycling map (CyclOSM)"
 msgstr ""
 
-#: settings.py:539
+#: settings.py:540
 msgid "Historical style (Thunderforest Pioneer)"
 msgstr ""
 
@@ -1662,7 +1666,7 @@ msgstr ""
 msgid "Or log in with"
 msgstr ""
 
-#: templates/underground_crm/auth/login_with_oauth_or_form.html:88
+#: templates/underground_crm/auth/login_with_oauth_or_form.html:96
 msgid "Don't have an account? Sign up"
 msgstr ""
 
@@ -1683,11 +1687,15 @@ msgstr ""
 msgid "Sign up with Facebook"
 msgstr ""
 
-#: templates/underground_crm/auth/signup_with_oauth_or_form.html:95
+#: templates/underground_crm/auth/signup_with_oauth_or_form.html:94
+msgid "Sign up with Google"
+msgstr ""
+
+#: templates/underground_crm/auth/signup_with_oauth_or_form.html:103
 msgid "Sign up with LinkedIn"
 msgstr ""
 
-#: templates/underground_crm/auth/signup_with_oauth_or_form.html:104
+#: templates/underground_crm/auth/signup_with_oauth_or_form.html:112
 msgid "Already have an account? Log in"
 msgstr ""
 

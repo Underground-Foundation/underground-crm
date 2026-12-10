@@ -6,7 +6,11 @@ from rest_framework import status
 from rest_framework.test import APITestCase
 
 from underground_crm.api import serializers
-from underground_crm.models import Membership, MembershipType, Person
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+    Person,
+)
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 MEMBERSHIP_TYPE_NAME = "Pirate Party"

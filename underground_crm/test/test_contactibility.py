@@ -1,12 +1,15 @@
 import unittest
 from unittest import skipUnless
-import django.test
 
+import django.test
 import dns.resolver
 import phonenumbers
 from django.conf import settings
 from django.core.exceptions import ValidationError
-from email_validator import EmailUndeliverableError, EmailSyntaxError
+from email_validator import (
+    EmailSyntaxError,
+    EmailUndeliverableError,
+)
 
 from underground_crm.contactability import (
     InvalidPhoneNumberError,

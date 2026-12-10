@@ -15,7 +15,10 @@ Reads LEGACY_ADMIN_URL, LEGACY_API_TOKEN, and LEGACY_USER_AGENT from
 the environment (see .env.example). Not required when --from-file is given.
 """
 
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 from django.utils.dateparse import parse_datetime
 
 from underground_crm.management.commands.importing import (
@@ -24,7 +27,10 @@ from underground_crm.management.commands.importing import (
     read_jsonl,
     require_env,
 )
-from underground_crm.models import Interaction, Person
+from underground_crm.models import (
+    Interaction,
+    Person,
+)
 
 LEGACY_ADMIN_URL = require_env("LEGACY_ADMIN_URL").rstrip("/")
 LEGACY_API_TOKEN = require_env("LEGACY_API_TOKEN")

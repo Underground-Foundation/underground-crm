@@ -8,11 +8,20 @@ reaches the subscriber.
 """
 
 import os
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase, override_settings
-from wagtail.models import Page, Site
+from django.test import (
+    TestCase,
+    override_settings,
+)
+from wagtail.models import (
+    Page,
+    Site,
+)
 
 from underground_crm.models.person import Tag
 from underground_crm.tasks import send_subscription_confirmation

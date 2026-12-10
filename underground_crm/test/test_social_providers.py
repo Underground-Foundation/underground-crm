@@ -4,7 +4,10 @@ import django.test
 from allauth.socialaccount.models import SocialApp
 from django.contrib.sites.models import Site
 from django.core.cache import cache
-from django.test import RequestFactory, override_settings
+from django.test import (
+    RequestFactory,
+    override_settings,
+)
 
 from underground_crm.context_processors import enabled_social_providers
 

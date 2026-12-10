@@ -4,9 +4,19 @@ from typing import Any
 
 from django.contrib.auth import get_user_model
 from django.db import models
-from django.db.models import CharField, Q, Value
+from django.db.models import (
+    CharField,
+    Q,
+    Value,
+)
 from django.db.models.expressions import Combinable
-from django.db.models.functions import Cast, Lower, Replace, StrIndex, Substr
+from django.db.models.functions import (
+    Cast,
+    Lower,
+    Replace,
+    StrIndex,
+    Substr,
+)
 from django.db.models.lookups import Exact
 from django.urls import reverse
 from django.utils import timezone
@@ -14,14 +24,18 @@ from django.utils.dateparse import parse_datetime
 from django.utils.functional import Promise
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
-from guardian.models import GroupObjectPermissionBase, UserObjectPermissionBase
+from guardian.models import (
+    GroupObjectPermissionBase,
+    UserObjectPermissionBase,
+)
 
 from ..scoped_person_permission import ScopedPersonPermission
 from .interaction import Interaction
 from .membership import Membership
 
 # The pseudo-field of a membership condition, and its operators. Every operator takes
-# a membership type's ID as the rule's "value". MEMBERSHIP_SINCE_OPERATOR also takes
+# a membership type's ID as the rule's "value", or MEMBERSHIP_ANY_TYPE to count a
+# membership of any type ✅. MEMBERSHIP_SINCE_OPERATOR also takes
 # the earliest acceptable start time as the rule's MEMBERSHIP_SINCE_KEY.
 # MEMBERSHIP_STARTED_BEFORE_OPERATOR and MEMBERSHIP_STARTED_BY_OPERATOR take a date
 # (YYYY-MM-DD) as the rule's MEMBERSHIP_START_DATE_KEY, and compare it with the date
@@ -30,6 +44,7 @@ from .membership import Membership
 # nothing more; it matches a current membership that staff have yet to approve,
 # where every other operator matches an approved one.
 MEMBERSHIP_FIELD = "__membership__"
+MEMBERSHIP_ANY_TYPE = "any"
 MEMBERSHIP_HELD_OPERATOR = "has"
 MEMBERSHIP_SINCE_OPERATOR = "since"
 MEMBERSHIP_SINCE_KEY = "since"
@@ -534,14 +549,15 @@ class PeopleFilter(models.Model):
         # as Q(memberships__type=...). All the conditions of one filter() call share
         # a single join, so "has active membership A and has active membership B"
         # would otherwise demand one membership row of both types, and match nobody.
-        membership_type_id = parse_membership_type_id(rule.get("value"))
-        if membership_type_id is None:
-            return Q(pk__in=[])
         if rule["operator"] == MEMBERSHIP_AWAITING_APPROVAL_OPERATOR:
             memberships = Membership.objects.awaiting_approval()
         else:
             memberships = Membership.objects.active()
-        memberships = memberships.filter(type_id=membership_type_id)
+        if rule.get("value") != MEMBERSHIP_ANY_TYPE:
+            membership_type_id = parse_membership_type_id(rule.get("value"))
+            if membership_type_id is None:
+                return Q(pk__in=[])
+            memberships = memberships.filter(type_id=membership_type_id)
         if rule["operator"] == MEMBERSHIP_SINCE_OPERATOR:
             since = parse_membership_since(rule.get(MEMBERSHIP_SINCE_KEY))
             if since is None:

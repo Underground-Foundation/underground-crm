@@ -18,7 +18,10 @@ Usage:
 """
 
 import re
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import (
+    ThreadPoolExecutor,
+    as_completed,
+)
 
 from django.core.management.base import BaseCommand
 

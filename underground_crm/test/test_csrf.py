@@ -5,7 +5,10 @@ in the server's logs instead of surfacing only as the form's "Network error".
 
 import json
 
-from django.test import Client, TestCase
+from django.test import (
+    Client,
+    TestCase,
+)
 from django.urls import reverse
 from wagtail.models import Page
 

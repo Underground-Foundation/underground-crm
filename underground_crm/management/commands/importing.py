@@ -15,7 +15,12 @@ import urllib.parse
 import urllib.request
 from collections import deque
 from pathlib import Path
-from typing import Optional, List, Dict, Iterator
+from typing import (
+    Dict,
+    Iterator,
+    List,
+    Optional,
+)
 
 from django.core.management.base import CommandError
 

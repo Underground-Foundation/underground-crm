@@ -14,11 +14,21 @@ page templates being complete.
 
 import datetime
 
-from django.test import RequestFactory, TestCase
+from django.test import (
+    RequestFactory,
+    TestCase,
+)
 from django.utils.text import slugify
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
-from underground_crm.models import BlogPost, EventPage, FeedPage
+from underground_crm.models import (
+    BlogPost,
+    EventPage,
+    FeedPage,
+)
 
 # An arbitrary but plausible event start time; only used so EventPage.save()
 # has a value to validate against, never asserted on directly.

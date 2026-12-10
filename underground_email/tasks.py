@@ -1,29 +1,41 @@
+import datetime
 import logging
 import os
-import datetime
-from typing import TYPE_CHECKING, Dict, cast, List, Union, Tuple, Optional
+from typing import (
+    TYPE_CHECKING,
+    Dict,
+    List,
+    Optional,
+    Tuple,
+    Union,
+    cast,
+)
 
 import requests
 from cachetools import cached
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.template import Context, Template as DjangoTemplate
+from django.template import Context
+from django.template import Template as DjangoTemplate
 from django.template.loader import render_to_string
 from django.utils import timezone
 from wagtail.models import Site
 
 from underground_email import app_settings
-from underground_email.backends import SEND_TIMEOUT_SECONDS
 from underground_email.api import (
-    SMTP2GoEventType,
     BAD_OUTCOMES,
+    POSITIVE_ENGAGEMENT_OUTCOMES,
+    SMTP2GoEventType,
     SMTPActivityResponse,
     SMTPEvent,
     WebhookEmailDict,
-    POSITIVE_ENGAGEMENT_OUTCOMES,
 )
+from underground_email.backends import SEND_TIMEOUT_SECONDS
 from underground_email.models import EmailCampaign
-from underground_email.unsubscription import make_unsubscription_url, subscription_page_url
+from underground_email.unsubscription import (
+    make_unsubscription_url,
+    subscription_page_url,
+)
 
 if TYPE_CHECKING:
     from django_q.models import Schedule
@@ -209,7 +221,10 @@ def send_email_batch(campaign_utm_id: str, start_id: Optional[str], end_id: Opti
     send_emails queues one of these tasks per batch; see its documentation for how the
     ranges are chosen, and for what to do when a batch is interrupted.
     """
-    from django.db.models import F, Value
+    from django.db.models import (
+        F,
+        Value,
+    )
     from django.db.models.functions import Coalesce
 
     from .models import EmailCampaign

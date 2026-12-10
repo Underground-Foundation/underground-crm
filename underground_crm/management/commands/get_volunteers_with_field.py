@@ -16,7 +16,10 @@ see FormSubmission's docstring for why.
 import csv
 
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 from django.db.models import Q
 
 from underground_crm.models import SubmittedField

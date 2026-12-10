@@ -41,30 +41,52 @@ import html
 import json
 import logging
 import re
-from string import punctuation
-
-import phonenumbers
 from dataclasses import dataclass
-from dateutil import parser
 from pathlib import Path
-from typing import Any, Callable, Dict, Iterator, List, NamedTuple, Optional, Tuple, cast
+from string import punctuation
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    Iterator,
+    List,
+    NamedTuple,
+    Optional,
+    Tuple,
+    cast,
+)
 from urllib.parse import urlparse
 from zoneinfo import ZoneInfo
 
-from bs4 import BeautifulSoup, Tag
+import phonenumbers
+from bs4 import (
+    BeautifulSoup,
+    Tag,
+)
+from dateutil import parser
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
 from requests.utils import super_len
 from wagtail.contrib.redirects.models import Redirect
-from wagtail.models import Page, Site
+from wagtail.models import (
+    Page,
+    Site,
+)
 
+from underground_crm.blocks import registration_person_field_names
 from underground_crm.contactability import (
     get_ambiguous_admin_by_full_name,
     get_validated_email_address,
     parse_address,
 )
-from underground_crm.blocks import registration_person_field_names
+from underground_crm.legacy_documents import (
+    RemoteDocumentResolver,
+    rewrite_document_links,
+)
 from underground_crm.legacy_html import (
     BUTTON_BLOCK,
     RAW_HTML_BLOCK,
@@ -72,25 +94,33 @@ from underground_crm.legacy_html import (
     ImageResolver,
     count_content_containers,
     do_blocks_have_visible_content,
-    recompose_legacy_content,
     get_body_soup,
+    recompose_legacy_content,
     remove_duplicated_intro,
 )
-from underground_crm.legacy_documents import RemoteDocumentResolver, rewrite_document_links
 from underground_crm.legacy_images import RemoteImageResolver
-from underground_crm.models import Address, FeedPage, UndergroundBasicPage
+from underground_crm.management.commands.importing import (
+    iter_pages_breadth_first,
+    read_page_graph,
+)
+from underground_crm.models import (
+    Address,
+    FeedPage,
+)
 from underground_crm.models import Tag as CrmTag
+from underground_crm.models import (
+    UndergroundBasicPage,
+)
 from underground_crm.models.pages import (
-    EventPage,
+    DEFAULT_PAGE_SIZE,
     BlogPost,
+    EventPage,
     FormPage,
     FormPageTag,
     RegistrationPage,
-    DEFAULT_PAGE_SIZE,
 )
-from underground_payments.models import PaymentPage
 from underground_crm.numbers import parse_localized_number
-from underground_crm.management.commands.importing import read_page_graph, iter_pages_breadth_first
+from underground_payments.models import PaymentPage
 
 logger = logging.getLogger(__name__)
 

@@ -9,7 +9,10 @@ from zoneinfo import ZoneInfo
 
 import django.test
 import phonenumbers
-from django.core.management import CommandError, call_command
+from django.core.management import (
+    CommandError,
+    call_command,
+)
 
 from underground_crm.contactability import (
     InvalidPhoneNumberError,
@@ -18,8 +21,8 @@ from underground_crm.contactability import (
 )
 from underground_crm.management.commands import import_people_csv
 from underground_crm.management.commands.import_people_csv import (
-    AmbiguousPersonMatchError,
     _LEGACY_SOURCE_TIMEZONE_ENV_VAR,
+    AmbiguousPersonMatchError,
     _placeholder_email,
     _resolve_first_and_preferred_name,
     find_existing_person,
@@ -27,7 +30,11 @@ from underground_crm.management.commands.import_people_csv import (
     parse_legacy_created_at,
     parse_memberships,
 )
-from underground_crm.models import Membership, MembershipType, Person
+from underground_crm.models import (
+    Membership,
+    MembershipType,
+    Person,
+)
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 

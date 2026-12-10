@@ -1,9 +1,12 @@
+from decimal import (
+    Decimal,
+    InvalidOperation,
+)
 from typing import Optional
 
 from django.conf import settings
 from django.utils import formats
 from django.utils.translation import override
-from decimal import Decimal, InvalidOperation
 
 
 def parse_localized_number(value_str, locale=settings.LANGUAGE_CODE) -> Optional[Decimal]:

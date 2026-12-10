@@ -2,7 +2,10 @@
 # Address.gnaf_id addition alone: makemigrations also picked up unrelated
 # model drift pending on this branch, which belongs in its own migration.
 
-from django.db import migrations, models
+from django.db import (
+    migrations,
+    models,
+)
 
 
 class Migration(migrations.Migration):

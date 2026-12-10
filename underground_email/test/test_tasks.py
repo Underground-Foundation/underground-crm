@@ -2,14 +2,23 @@ import json
 import os
 import unittest
 from typing import Optional
-from unittest.mock import MagicMock, patch
+from unittest.mock import (
+    MagicMock,
+    patch,
+)
 
 import django.test
 from django.contrib.auth import get_user_model
 
 from underground_email.api import SMTP2GoEventType
-from underground_email.models import EmailCampaign, generate_base64_id
-from underground_email.tasks import process_email_engagements, process_email_rejection
+from underground_email.models import (
+    EmailCampaign,
+    generate_base64_id,
+)
+from underground_email.tasks import (
+    process_email_engagements,
+    process_email_rejection,
+)
 
 Person = get_user_model()
 

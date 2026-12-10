@@ -42,42 +42,70 @@ import csv
 import json
 import logging
 import os
-from typing import Optional, Tuple
-
 import re
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
-from decimal import Decimal, InvalidOperation
-from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+from datetime import (
+    date,
+    datetime,
+)
+from decimal import (
+    Decimal,
+    InvalidOperation,
+)
+from typing import (
+    Optional,
+    Tuple,
+)
+from zoneinfo import (
+    ZoneInfo,
+    ZoneInfoNotFoundError,
+)
 
-from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
 import phonenumbers
+from django.core.management.base import (
+    BaseCommand,
+    CommandError,
+)
+from django.db import transaction
 from django.db.models import Q
-from phonenumbers import PhoneNumberFormat, PhoneNumberType, phonenumberutil
+from phonenumbers import (
+    PhoneNumberFormat,
+    PhoneNumberType,
+    phonenumberutil,
+)
 from phonenumbers.phonenumber import PhoneNumber
 
+from underground_crm.contactability import (
+    MOBILE_CAPABLE_PHONE_TYPES,
+    InvalidPhoneNumberError,
+    clean_phone_number,
+    get_validated_domain_name,
+    get_validated_email_address,
+    parse_phone_number_with_verified_type,
+    parse_verified_phone_number,
+    recover_landline_with_missing_area_code,
+)
 from underground_crm.management.commands.importing import (
     build_cookie_opener,
     fetch_private_notes,
     require_env,
 )
-from underground_crm.models import Interaction, Membership, MembershipType, Person, PersonNote, Tag
-from underground_crm.models.address import Address
-from underground_crm.contactability import (
-    MOBILE_CAPABLE_PHONE_TYPES,
-    InvalidPhoneNumberError,
-    get_validated_domain_name,
-    get_validated_email_address,
-    parse_verified_phone_number,
-    parse_phone_number_with_verified_type,
-    clean_phone_number,
-    recover_landline_with_missing_area_code,
+from underground_crm.models import (
+    Interaction,
+    Membership,
+    MembershipType,
+    Person,
+    PersonNote,
+    Tag,
 )
-from underground_crm.person_titles import InvalidNamePrefixError, clean_name_prefix
+from underground_crm.models.address import Address
+from underground_crm.person_titles import (
+    InvalidNamePrefixError,
+    clean_name_prefix,
+)
 
 logger = logging.getLogger(__name__)
 

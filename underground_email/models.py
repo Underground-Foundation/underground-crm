@@ -7,16 +7,32 @@ from django.conf import settings
 from django.contrib.auth.models import Group
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from wagtail.admin.panels import FieldPanel, HelpPanel, MultiFieldPanel, ObjectList, TabbedInterface
-from wagtail.fields import RichTextField, StreamField
-from wagtail.models import PreviewableMixin, Site
+from wagtail.admin.panels import (
+    FieldPanel,
+    HelpPanel,
+    MultiFieldPanel,
+    ObjectList,
+    TabbedInterface,
+)
+from wagtail.fields import (
+    RichTextField,
+    StreamField,
+)
+from wagtail.models import (
+    PreviewableMixin,
+    Site,
+)
 from wagtail.rich_text import expand_db_html
 
 from underground_crm.models import PeopleFilter
 from underground_crm.models.form_submission import FormSubmission
 from underground_crm.models.pages import FormPage
 from underground_crm.models.person import Tag
-from .blocks import EmailBodyBlock, _RICH_TEXT_FEATURES
+
+from .blocks import (
+    _RICH_TEXT_FEATURES,
+    EmailBodyBlock,
+)
 from .forms import EmailSenderForm
 
 
