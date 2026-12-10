@@ -39,6 +39,9 @@ migration/                One-off data migration scripts (not Django management 
   fetch_legacy_site.py    Fetch the legacy website's pages listed by its sitemap
 ```
 
+When making tests, don't just dump everything as an immediate child in a `test` directory −
+please replicate the nested directories of the file being tested.
+
 ## Key models
 
 | Model | Purpose |
