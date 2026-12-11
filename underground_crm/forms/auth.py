@@ -15,7 +15,7 @@ class SignupForm(forms.ModelForm):
     )
     password_confirm = forms.CharField(
         widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}),
-        label="Confirm password",
+        label=_("Confirm password"),
     )
 
     class Meta:

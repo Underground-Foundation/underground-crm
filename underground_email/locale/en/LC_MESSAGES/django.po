@@ -4,7 +4,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: underground-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-20 16:20+1100\n"
+"POT-Creation-Date: 2026-12-11 14:31+1100\n"
 "PO-Revision-Date: 2026-11-20 00:00+1100\n"
 "Last-Translator: Underground CRM Contributors\n"
 "Language-Team: English <LL@li.org>\n"
@@ -14,11 +14,43 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: models.py:48
+#: blocks.py:33
+msgid "Button text"
+msgstr ""
+
+#: blocks.py:34
+msgid "Button URL"
+msgstr ""
+
+#: blocks.py:46
+msgid "Background color"
+msgstr ""
+
+#: blocks.py:51
+msgid "Text color"
+msgstr ""
+
+#: blocks.py:63
+msgid "Button"
+msgstr ""
+
+#: blocks.py:80
+msgid "Color"
+msgstr ""
+
+#: blocks.py:92
+msgid "Horizontal rule"
+msgstr ""
+
+#: blocks.py:97
+msgid "Rich text"
+msgstr ""
+
+#: models.py:64
 msgid "Attributed sender"
 msgstr ""
 
-#: models.py:50
+#: models.py:66
 msgid ""
 "Emails will be sent from this user's email address. This assumes the domain "
 "has been registered with SMTP2Go. Choose someone who is a staff member or "
@@ -26,217 +58,241 @@ msgid ""
 "DJANGO_ALLOWED_HOSTS."
 msgstr ""
 
-#: models.py:58
+#: models.py:74
 msgid "Sending permission group"
 msgstr ""
 
-#: models.py:59
+#: models.py:75
 msgid "Who can send emails attributed to this identity?"
 msgstr ""
 
-#: models.py:64
+#: models.py:80
 msgid "Signature"
 msgstr ""
 
-#: models.py:65
+#: models.py:81
 msgid "This editing view looks slightly different to the final version"
 msgstr ""
 
-#: models.py:89 models.py:153
+#: models.py:94
+msgid "email sender"
+msgstr ""
+
+#: models.py:95
+msgid "email senders"
+msgstr ""
+
+#: models.py:105 models.py:169
 msgid "greeting"
 msgstr ""
 
-#: models.py:92
+#: models.py:108
 msgid ""
 "Use {{ first_name }}, {{ preferred_or_first_name }}, {{ last_name }}, or "
 "{{ full_name }}, along with a greeting. This will be included in every email."
 msgstr ""
 
-#: models.py:106
+#: models.py:114
+msgid "templated greeting"
+msgstr ""
+
+#: models.py:115
+msgid "templated greetings"
+msgstr ""
+
+#: models.py:122
 msgid "Draft"
 msgstr ""
 
-#: models.py:107
+#: models.py:123
 msgid "Scheduled"
 msgstr ""
 
-#: models.py:108
+#: models.py:124
 msgid "Sent"
 msgstr ""
 
-#: models.py:123
+#: models.py:139
 msgid "UTM identifier"
 msgstr ""
 
-#: models.py:124
+#: models.py:140
 msgid "A unique identifier for the Urchin Traffic Module to track conversions"
 msgstr ""
 
-#: models.py:130
+#: models.py:146
 msgid "subject"
 msgstr ""
 
-#: models.py:132
+#: models.py:148
 msgid "The campaign's subject line, as you'd like it to be seen by the public"
 msgstr ""
 
-#: models.py:135
+#: models.py:151
 msgid "preview text"
 msgstr ""
 
-#: models.py:139
+#: models.py:155
 msgid "Short summary shown by email clients after the subject line"
 msgstr ""
 
-#: models.py:141
+#: models.py:157
 msgid "sender"
 msgstr ""
 
-#: models.py:146
+#: models.py:162
 msgid "site"
 msgstr ""
 
-#: models.py:147
+#: models.py:163
 msgid "This will be used when generating URLs in the email body"
 msgstr ""
 
-#: models.py:157
+#: models.py:173
 msgid "template"
 msgstr ""
 
-#: models.py:159
+#: models.py:175
 msgid "The Django template used to render this email"
 msgstr ""
 
-#: models.py:166
+#: models.py:182
 msgid "people filter"
 msgstr ""
 
-#: models.py:167
+#: models.py:183
 msgid "This must be specified before sending"
 msgstr ""
 
-#: models.py:175
+#: models.py:191
 msgid "Unsubscription tag"
 msgstr ""
 
-#: models.py:177
+#: models.py:193
 msgid ""
 "Which tag should be removed if the recipient clicks to unsubscribe? If not "
 "set, such recipients will be converted to tombstones (losing their "
 "membership)."
 msgstr ""
 
-#: models.py:184
+#: models.py:200
 msgid ""
 "To actually send the email campaign, please run the action from the previous "
 "menu"
 msgstr ""
 
-#: models.py:190
+#: models.py:206
 msgid "sending date"
 msgstr ""
 
-#: models.py:191
+#: models.py:207
 msgid "Leave this blank to send immediately"
 msgstr ""
 
-#: models.py:193
+#: models.py:209
 msgid "sent count"
 msgstr ""
 
-#: models.py:195
+#: models.py:211
 msgid "clicked count"
 msgstr ""
 
-#: models.py:196
+#: models.py:212
 msgid "A count of how many users clicked links from this email"
 msgstr ""
 
-#: models.py:201
+#: models.py:217
 msgid "opened count"
 msgstr ""
 
-#: models.py:205
+#: models.py:221
 msgid ""
 "Google and Apple have measures preventing us from measuring this, so it "
 "should not be trusted"
 msgstr ""
 
-#: models.py:209
+#: models.py:225
 msgid "spam count"
 msgstr ""
 
-#: models.py:210
+#: models.py:226
 msgid ""
 "A count of how many recipients marked this as spam or rejected the message"
 msgstr ""
 
-#: models.py:215
+#: models.py:231
 msgid "unsubscription count"
 msgstr ""
 
-#: models.py:218
+#: models.py:234
 msgid "smtp2go template ID"
 msgstr ""
 
-#: models.py:360
+#: models.py:282
+msgid "email campaign"
+msgstr ""
+
+#: models.py:283
+msgid "email campaigns"
+msgstr ""
+
+#: models.py:376
 msgid "Subscription Page"
 msgstr ""
 
-#: models.py:400
+#: models.py:429
 msgid "Departure notes"
 msgstr ""
 
-#: models.py:401
+#: models.py:430
 msgid ""
 "Why the person is cancelling a membership or unsubscribing, in their words."
 msgstr ""
 
-#: models.py:405
+#: models.py:434
 msgid "Unsubscription submission"
 msgstr ""
 
-#: models.py:406
+#: models.py:435
 msgid "Unsubscription submissions"
 msgstr ""
 
-#: subscription_form.py:50
+#: subscription_form.py:60
 #, python-format
 msgid "%(membership_type)s (awaiting approval)"
 msgstr ""
 
-#: subscription_form.py:82
+#: subscription_form.py:92
 #: templates/underground_email/pages/subscription_page.html:41
 msgid "Your memberships"
 msgstr ""
 
-#: subscription_form.py:88
+#: subscription_form.py:98
 #: templates/underground_email/pages/subscription_page.html:48
 msgid "Your subscriptions"
 msgstr ""
 
-#: subscription_form.py:93
+#: subscription_form.py:103
 msgid "Sorry to see you go. Feel free to leave any notes about why this is:"
 msgstr ""
 
-#: subscription_form.py:170
+#: subscription_form.py:180
 msgid ""
 "Please log in or follow the unsubscription link from your email in order to "
 "manage your memberships and subscriptions."
 msgstr ""
 
-#: subscription_form.py:246
+#: subscription_form.py:256
 #, python-format
 msgid "Your %(membership_type)s membership has been cancelled."
 msgstr ""
 
-#: subscription_form.py:252
+#: subscription_form.py:262
 #, python-format
 msgid "You will no longer receive %(tag)s emails."
 msgstr ""
 
-#: subscription_form.py:257
+#: subscription_form.py:267
 #, python-format
 msgid "You will now receive %(tag)s emails."
 msgstr ""
@@ -316,33 +372,45 @@ msgstr ""
 msgid "Go back"
 msgstr ""
 
-#: wagtail_hooks.py:51
+#: wagtail_hooks.py:42
+msgid "Email senders"
+msgstr ""
+
+#: wagtail_hooks.py:50
+msgid "Email greetings"
+msgstr ""
+
+#: wagtail_hooks.py:58
+msgid "Email campaigns"
+msgstr ""
+
+#: wagtail_hooks.py:62
 msgid "State"
 msgstr ""
 
-#: wagtail_hooks.py:66
+#: wagtail_hooks.py:77
 msgid "Email"
 msgstr ""
 
-#: wagtail_hooks.py:100
+#: wagtail_hooks.py:111
 msgid "Send at scheduled time"
 msgstr ""
 
-#: wagtail_hooks.py:102
+#: wagtail_hooks.py:113
 msgid "Schedule selected email campaigns for sending"
 msgstr ""
 
-#: wagtail_hooks.py:181
+#: wagtail_hooks.py:185
 #, python-format
 msgid "%(count)d email campaign has been scheduled for sending."
 msgid_plural "%(count)d email campaigns have been scheduled for sending."
 msgstr[0] ""
 msgstr[1] ""
 
-#: wagtail_hooks.py:188
+#: wagtail_hooks.py:192
 msgid "Cancel sending"
 msgstr ""
 
-#: wagtail_hooks.py:190
+#: wagtail_hooks.py:194
 msgid "Cancel scheduled sending for selected email campaigns"
 msgstr ""

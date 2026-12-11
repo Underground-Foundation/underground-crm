@@ -91,8 +91,8 @@ class EmailSender(models.Model):
     base_form_class = EmailSenderForm
 
     class Meta:
-        verbose_name = "email sender"
-        verbose_name_plural = "email senders"
+        verbose_name = _("email sender")
+        verbose_name_plural = _("email senders")
 
     def __str__(self) -> str:
         return str(self.sender)
@@ -111,8 +111,8 @@ class TemplatedGreeting(models.Model):
     )
 
     class Meta:
-        verbose_name = "templated greeting"
-        verbose_name_plural = "templated greetings"
+        verbose_name = _("templated greeting")
+        verbose_name_plural = _("templated greetings")
 
     def __str__(self) -> str:
         return self.greeting
@@ -279,8 +279,8 @@ class EmailCampaign(PreviewableMixin, models.Model):
     ]
 
     class Meta:
-        verbose_name = "email campaign"
-        verbose_name_plural = "email campaigns"
+        verbose_name = _("email campaign")
+        verbose_name_plural = _("email campaigns")
 
     def __str__(self) -> str:
         return self.subject

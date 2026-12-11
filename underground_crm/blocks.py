@@ -561,8 +561,8 @@ def button_background_class(color: str) -> str:
 
 
 class ButtonBlock(StructBlock):
-    text = CharBlock(label="Button text")
-    url = PageURLBlock(label="Button URL")
+    text = CharBlock(label=_("Button text"))
+    url = PageURLBlock(label=_("Button URL"))
 
     def __init__(self, local_blocks=None, **kwargs):
         from django.conf import settings
@@ -575,7 +575,7 @@ class ButtonBlock(StructBlock):
                 (
                     "background_color",
                     ColorBlock(
-                        label="Background color",
+                        label=_("Background color"),
                         default=bg_default,
                         palette_only=False,
                         palette_setting="UNDERGROUND_BUTTON_BACKGROUND_PALETTE",
@@ -591,7 +591,7 @@ class ButtonBlock(StructBlock):
                         ],
                         default="",
                         required=False,
-                        label="Width",
+                        label=_("Width"),
                     ),
                 ),
             ],
@@ -605,5 +605,5 @@ class ButtonBlock(StructBlock):
 
     class Meta:
         icon = "crosshairs"
-        label = "Button"
+        label = _("Button")
         template = "underground_crm/blocks/button_block.html"

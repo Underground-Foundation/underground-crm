@@ -12,6 +12,7 @@ from django.dispatch import (
     Signal,
     receiver,
 )
+from django.utils.translation import gettext as _
 from django_q.tasks import async_task
 from wagtail.models import Site
 
@@ -146,4 +147,6 @@ def on_tag_pre_delete(sender: type[Tag], instance: Tag, **kwargs) -> None:
     is_protected off first or deleting via raw SQL.
     """
     if instance.is_protected:
-        raise PermissionDenied(f'"{instance.name}" is a protected tag and cannot be deleted.')
+        raise PermissionDenied(
+            _('"%(name)s" is a protected tag and cannot be deleted.') % {"name": instance.name}
+        )

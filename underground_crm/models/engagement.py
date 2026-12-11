@@ -71,8 +71,8 @@ class Engagement(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "engagement"
-        verbose_name_plural = "engagements"
+        verbose_name = _("engagement")
+        verbose_name_plural = _("engagements")
 
     def __str__(self):
         return f"{self.person} — {self.get_action_type_display()}"

@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class PersonNote(models.Model):
@@ -18,7 +19,7 @@ class PersonNote(models.Model):
         blank=True,
         unique=True,
         db_index=True,
-        help_text="Activity ID from legacy system, used to deduplicate imports.",
+        help_text=_("Activity ID from legacy system, used to deduplicate imports."),
     )
     created_by = models.ForeignKey(
         "underground_crm.Person",
@@ -31,8 +32,8 @@ class PersonNote(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
-        verbose_name = "note"
-        verbose_name_plural = "notes"
+        verbose_name = _("note")
+        verbose_name_plural = _("notes")
         ordering = ["-created_at"]
 
     def __str__(self):
