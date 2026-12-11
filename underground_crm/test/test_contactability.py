@@ -1,5 +1,4 @@
 import unittest
-from unittest import skipUnless
 
 import django.test
 import dns.resolver
@@ -25,10 +24,12 @@ from underground_crm.contactability import (
     validate_email_with_deliverability,
     validate_person_email,
 )
+from underground_crm.test.dns_availability import skip_without_dns
 
 
 class EmailValidationTest(unittest.TestCase):
 
+    @skip_without_dns
     def test_emailvalidator_with_valid_address(self):
         validate_email_with_deliverability("contact@fusionparty.org.au")
 
@@ -48,6 +49,7 @@ class EmailValidationTest(unittest.TestCase):
             thrown = True
         self.assertTrue(thrown)
 
+    @skip_without_dns
     def test_emailvalidator_with_unregistered_address(self):
         thrown = False
         try:
@@ -58,9 +60,11 @@ class EmailValidationTest(unittest.TestCase):
             thrown = True
         self.assertTrue(thrown)
 
+    @skip_without_dns
     def test_person_email_validator_accepts_a_deliverable_address(self):
         validate_person_email("contact@fusionparty.org.au")
 
+    @skip_without_dns
     def test_person_email_validator_reports_failures_as_validation_errors(self):
         # Forms only catch ValidationError, so each kind of failure that
         # validate_email_with_deliverability raises must arrive as one.
@@ -77,6 +81,7 @@ class EmailValidationTest(unittest.TestCase):
                     validate_person_email(email_address)
                 self.assertEqual(caught.exception.code, expected_code)
 
+    @skip_without_dns
     def test_get_validated_email_address_returns_address_when_valid(self):
         result = get_validated_email_address("contact@fusionparty.org.au")
         self.assertEqual(result, "contact@fusionparty.org.au")
@@ -92,9 +97,11 @@ class EmailValidationTest(unittest.TestCase):
 
 class DomainValidationTest(unittest.TestCase):
 
+    @skip_without_dns
     def test_domain_with_valid_value(self):
         validate_domain_name("owen.engineer")
 
+    @skip_without_dns
     def test_domain_with_invalid_value(self):
         thrown = False
         try:
@@ -103,6 +110,7 @@ class DomainValidationTest(unittest.TestCase):
             thrown = True
         self.assertTrue(thrown)
 
+    @skip_without_dns
     def test_get_validated_domain_name_returns_none_when_invalid(self):
         result = get_validated_domain_name("ssssssssssssssssssssssssssss.engineer")
         self.assertIsNone(result)
