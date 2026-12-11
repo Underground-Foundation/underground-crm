@@ -8,6 +8,7 @@ from django.urls import reverse
 from django.utils.http import urlencode
 
 from underground_crm.contactability import UNDELIVERABLE_EMAIL_MESSAGE
+from underground_crm.test.dns_availability import skip_without_dns
 
 Person = get_user_model()
 
@@ -84,6 +85,7 @@ class LoginRedirectionTest(django.test.TestCase):
                 self._assert_login_redirects(next_url=next_url, expected_url=HOME_PAGE_URL)
 
 
+@skip_without_dns
 class SignupRedirectionTest(django.test.TestCase):
     def _assert_signup_redirects(self, *, email: str, next_url: str, expected_url: str) -> None:
         response = self.client.post(
@@ -165,10 +167,12 @@ class SignupSupporterCheckboxTest(django.test.TestCase):
             msg_prefix="The visitor should be told what being a supporter means before deciding",
         )
 
+    @skip_without_dns
     def test_leaving_it_ticked_makes_a_supporter(self) -> None:
         # Browsers submit a ticked checkbox as "on".
         self.assertTrue(self._sign_up(is_supporter="on").is_supporter)
 
+    @skip_without_dns
     def test_unticking_it_is_respected(self) -> None:
         self.assertFalse(
             self._sign_up().is_supporter,
