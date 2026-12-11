@@ -335,9 +335,12 @@ to staff who can read them minimally − we then verify this in
 Once a comment has a test for its authoritativeness, I want a `✅` added to it, indicating that the claim
 is verified. Maybe you need to add this in parentheses rather than at the end of the sentence.
 
-We could (but don't currently) verify that each ✅ does actually have an associated test, by using mutation
-testing. By deleting the ✅, the associated test is meant to fail. But if the test suite still passes, this
-implies that this ✅ did not have an associated test.
+Each ✅ is verified to have an associated test by mutation testing: when the ✅ is deleted, the associated
+test is meant to fail, and if the tests still pass, that ✅ has no associated test. The workflow
+`.github/workflows/verified_comments.yml` does this for every line marked with a ✅ that a change adds or
+edits, and fails the change if any mark goes unnoticed. It skips the rest of its job when no marked line
+has changed. To check a branch yourself before pushing it, run
+`python -m underground_crm.test.mark_mutation --base origin/master` with `.env.test` loaded.
 
 The introspective part of the test should look for the ✅ and the stems of a few key words (usually one
 to three). Choose only the words without which the sentence would no longer be about the same thing, such
