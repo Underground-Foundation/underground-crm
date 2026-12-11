@@ -14,6 +14,7 @@ import django.test
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
 
+from underground_crm.management.commands.import_people_csv import CSV_LEGACY_ID_COLUMN
 from underground_crm.person_titles import (
     InvalidNamePrefixError,
     clean_name_prefix,
@@ -133,7 +134,7 @@ class ImportPeopleCsvPrefixTest(django.test.TestCase):
 
     def _write_csv(self, **overrides) -> str:
         row = {
-            "nationbuilder_id": self._LEGACY_ID,
+            CSV_LEGACY_ID_COLUMN: self._LEGACY_ID,
             "first_name": "Ada",
             "last_name": "Lovelace",
             "email": "ada@example.org",
@@ -153,7 +154,7 @@ class ImportPeopleCsvPrefixTest(django.test.TestCase):
         with self.assertLogs(
             "underground_crm.management.commands.import_people_csv", level=logging.WARNING
         ) as captured:
-            call_command("import_people_csv", csv_path)
+            call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertIsNone(
@@ -167,7 +168,7 @@ class ImportPeopleCsvPrefixTest(django.test.TestCase):
     def test_recognised_title_is_normalised_on_import(self):
         csv_path = self._write_csv(prefix="mrs.")
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertEqual(person.prefix, "Mrs")

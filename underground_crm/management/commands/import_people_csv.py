@@ -2,11 +2,11 @@
 Management command to import people from a legacy CRM CSV export into Person records.
 
 Usage:
-    python manage.py import_people_csv people.csv
-    python manage.py import_people_csv people.csv --with-interactions --with-notes
-    python manage.py import_people_csv people.csv --dry-run
+    python manage.py import_people_csv --csv-file people.csv
+    python manage.py import_people_csv --csv-file people.csv --with-interactions --with-notes
+    python manage.py import_people_csv --csv-file people.csv --dry-run
 
-Each row is matched on the legacy numeric ID (eg nationbuilder_id column) and email
+Each row is matched on the legacy numeric ID (the column named by LEGACY_CSV_PERSON_ID_COLUMN) and email
 address. Existing records are updated in place; new records are created. The command
 is idempotent in the case where a legacy user has an email address.
 
@@ -35,7 +35,7 @@ Optional flags:
 
 The legacy CRM connection is configured via environment variables (see .env.example):
   LEGACY_ADMIN_URL, LEGACY_API_URL, LEGACY_API_TOKEN, LEGACY_USER_AGENT,
-  LEGACY_ADMIN_COOKIE_FILE, LEGACY_SOURCE_TIMEZONE
+  LEGACY_ADMIN_COOKIE_FILE, LEGACY_SOURCE_TIMEZONE, LEGACY_CSV_PERSON_ID_COLUMN
 """
 
 import csv
@@ -117,6 +117,10 @@ _LEGACY_ADMIN_URL = require_env("LEGACY_ADMIN_URL").rstrip("/")
 _LEGACY_API_TOKEN = require_env("LEGACY_API_TOKEN")
 _LEGACY_USER_AGENT = require_env("LEGACY_USER_AGENT")
 _LEGACY_ADMIN_COOKIE_FILE = require_env("LEGACY_ADMIN_COOKIE_FILE")
+
+# This is the column of the CSV export that holds each person's numeric ID in the legacy CRM.
+# Its name depends on the product that produced the export, so it can be set in the environment.
+CSV_LEGACY_ID_COLUMN = os.environ.get("LEGACY_CSV_PERSON_ID_COLUMN", "nationbuilder_id")
 
 # The legacy CRM exports timestamps as naive local wall-clock times with no
 # offset (e.g. "04/14/2016  3:41 PM"). They are read as times in this IANA zone
@@ -381,9 +385,9 @@ def parse_memberships(row: dict) -> list[tuple[str, datetime, Optional[date], Op
 
     if not len(names) == len(started_ats) == len(expires_ons) == len(suspended_ats):
         logger.warning(
-            "Legacy membership columns for nationbuilder_id %r have mismatched list "
+            "Legacy membership columns for legacy ID %r have mismatched list "
             "lengths (%d names, %d started_at, %d expires_on, %d suspended_at); skipping.",
-            row.get("nationbuilder_id", "?"),
+            row.get(CSV_LEGACY_ID_COLUMN, "?"),
             len(names),
             len(started_ats),
             len(expires_ons),
@@ -493,7 +497,7 @@ def find_existing_person(
 
 def _row_label(row) -> str:
     """A short "Row <legacy id> (<name>)" tag for error messages about a CSV row."""
-    legacy_id = row.get("nationbuilder_id", "").strip() or "?"
+    legacy_id = row.get(CSV_LEGACY_ID_COLUMN, "").strip() or "?"
     name = (
         row.get("full_name", "").strip()
         or f"{row.get('first_name', '')} {row.get('last_name', '')}".strip()
@@ -821,7 +825,8 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument(
-            "csv_file",
+            "--csv-file",
+            required=True,
             help="Path to the legacy CRM CSV export file.",
         )
         parser.add_argument(
@@ -888,10 +893,10 @@ class Command(BaseCommand):
         created_count = updated_count = skipped_count = 0
 
         for row in rows:
-            legacy_id = _int_or_none(row.get("nationbuilder_id", ""))
+            legacy_id = _int_or_none(row.get(CSV_LEGACY_ID_COLUMN, ""))
             if not legacy_id:
                 self.stderr.write(
-                    f"  [skip] row has no nationbuilder_id: {row.get('full_name', '?')}"
+                    f"  [skip] row has no {CSV_LEGACY_ID_COLUMN}: {row.get('full_name', '?')}"
                 )
                 skipped_count += 1
                 continue
@@ -981,7 +986,7 @@ class Command(BaseCommand):
         if not dry_run:
             volunteer_tag = None
             for row in rows:
-                legacy_id = _int_or_none(row.get("nationbuilder_id", ""))
+                legacy_id = _int_or_none(row.get(CSV_LEGACY_ID_COLUMN, ""))
                 if not legacy_id:
                     continue
                 person = legacy_id_to_person.get(legacy_id)
@@ -1031,7 +1036,7 @@ class Command(BaseCommand):
 
         if with_interactions or with_notes:
             for row in rows:
-                legacy_id = _int_or_none(row.get("nationbuilder_id", ""))
+                legacy_id = _int_or_none(row.get(CSV_LEGACY_ID_COLUMN, ""))
                 if not legacy_id:
                     continue
                 person = legacy_id_to_person.get(legacy_id)

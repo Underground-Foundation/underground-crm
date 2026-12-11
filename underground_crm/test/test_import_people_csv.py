@@ -22,6 +22,7 @@ from underground_crm.contactability import (
 from underground_crm.management.commands import import_people_csv
 from underground_crm.management.commands.import_people_csv import (
     _LEGACY_SOURCE_TIMEZONE_ENV_VAR,
+    CSV_LEGACY_ID_COLUMN,
     AmbiguousPersonMatchError,
     _placeholder_email,
     _resolve_first_and_preferred_name,
@@ -255,7 +256,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
 
     def _write_csv(self, **overrides) -> str:
         row = {
-            "nationbuilder_id": self._LEGACY_ID,
+            CSV_LEGACY_ID_COLUMN: self._LEGACY_ID,
             "first_name": "Grace",
             "last_name": "Meng",
             "email": self._EMAIL,
@@ -276,7 +277,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
     def test_seeds_membership_type_and_membership_from_csv(self):
         csv_path = self._write_csv()
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertTrue(
@@ -304,7 +305,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
     def test_imported_memberships_are_approved(self):
         csv_path = self._write_csv()
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertFalse(
@@ -316,8 +317,8 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
     def test_running_twice_does_not_duplicate_memberships(self):
         csv_path = self._write_csv()
 
-        call_command("import_people_csv", csv_path)
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         expected_membership_count = 2
@@ -335,7 +336,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
     def test_shared_membership_type_is_reused_across_people(self):
         first_csv = self._write_csv()
         second_csv = self._write_csv(
-            nationbuilder_id="90142",
+            **{CSV_LEGACY_ID_COLUMN: "90142"},
             first_name="Halvard",
             last_name="Osei",
             email="halvard.osei@example.org",
@@ -345,8 +346,8 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
             memberships_suspended_at="",
         )
 
-        call_command("import_people_csv", first_csv)
-        call_command("import_people_csv", second_csv)
+        call_command("import_people_csv", csv_file=first_csv)
+        call_command("import_people_csv", csv_file=second_csv)
 
         self.assertEqual(
             MembershipType.objects.filter(name=_SCIENCE_MEMBERSHIP_NAME).count(),
@@ -361,7 +362,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
             # Our test was relying on this number being invalid
             parse_verified_phone_number(phone_number)
         csv_path = self._write_csv(phone_number=phone_number)
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
         retrieved = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertFalse(
             retrieved.phone_number,
@@ -375,7 +376,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
             parse_verified_phone_number(phone_number)
         # ...but the person's state pins it to the Victorian (03) area code.
         csv_path = self._write_csv(phone_number=phone_number, address_state="VIC")
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
         retrieved = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertEqual(
             str(retrieved.phone_number),
@@ -387,7 +388,7 @@ class ImportPeopleCsvMembershipTest(django.test.TestCase):
         # Same number, no state: ambiguous between the 03 and 07 codes, so it
         # is left out rather than guessed.
         csv_path = self._write_csv(phone_number="5499 3656")
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
         retrieved = Person.objects.get(legacy_id=int(self._LEGACY_ID))
         self.assertFalse(
             retrieved.phone_number,
@@ -697,7 +698,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(legacy_id),
+                    CSV_LEGACY_ID_COLUMN: str(legacy_id),
                     "first_name": "Lena",
                     "last_name": surname,
                     "email": address,
@@ -706,7 +707,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         )
         self.addCleanup(os.remove, csv_path)
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         expected_person_count = 1
         self.assertEqual(
@@ -738,7 +739,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(legacy_id),
+                    CSV_LEGACY_ID_COLUMN: str(legacy_id),
                     "first_name": first_name,
                     "last_name": surname,
                 }
@@ -746,8 +747,8 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         )
         self.addCleanup(os.remove, csv_path)
 
-        call_command("import_people_csv", csv_path)
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         expected_person_count = 1
         self.assertEqual(
@@ -779,7 +780,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(conflicting_legacy_id),
+                    CSV_LEGACY_ID_COLUMN: str(conflicting_legacy_id),
                     "first_name": "Tanya",
                     "email": shared_address,
                 }
@@ -787,7 +788,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         )
         self.addCleanup(os.remove, csv_path)
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         self.assertFalse(
             Person.objects.filter(legacy_id=conflicting_legacy_id).exists(),
@@ -815,7 +816,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(legacy_id),
+                    CSV_LEGACY_ID_COLUMN: str(legacy_id),
                     "first_name": "Jordan",
                     "last_name": "Blake",
                     "email": shared_address,
@@ -824,7 +825,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
         )
         self.addCleanup(os.remove, csv_path)
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         signup.refresh_from_db()
         self.assertEqual(
@@ -982,7 +983,7 @@ class ImportPeopleCsvCreatedAtTest(django.test.TestCase):
         csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(self.LEGACY_ID),
+                    CSV_LEGACY_ID_COLUMN: str(self.LEGACY_ID),
                     "first_name": self.FIRST_NAME,
                     "last_name": self.LAST_NAME,
                     "created_at": LEGACY_CREATED_AT_CELL,
@@ -991,7 +992,7 @@ class ImportPeopleCsvCreatedAtTest(django.test.TestCase):
         )
         self.addCleanup(os.remove, csv_path)
 
-        call_command("import_people_csv", csv_path)
+        call_command("import_people_csv", csv_file=csv_path)
 
         person = Person.objects.get(legacy_id=self.LEGACY_ID)
         self.assertEqual(
@@ -1005,7 +1006,7 @@ class ImportPeopleCsvCreatedAtTest(django.test.TestCase):
         first_csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(self.LEGACY_ID),
+                    CSV_LEGACY_ID_COLUMN: str(self.LEGACY_ID),
                     "first_name": self.FIRST_NAME,
                     "last_name": self.LAST_NAME,
                     "created_at": LEGACY_CREATED_AT_CELL,
@@ -1013,7 +1014,7 @@ class ImportPeopleCsvCreatedAtTest(django.test.TestCase):
             ]
         )
         self.addCleanup(os.remove, first_csv_path)
-        call_command("import_people_csv", first_csv_path)
+        call_command("import_people_csv", csv_file=first_csv_path)
         join_date_from_first_run = Person.objects.get(legacy_id=self.LEGACY_ID).created_at
 
         # A later export of the same person that happens not to carry created_at
@@ -1021,14 +1022,14 @@ class ImportPeopleCsvCreatedAtTest(django.test.TestCase):
         second_csv_path = _write_people_csv(
             [
                 {
-                    "nationbuilder_id": str(self.LEGACY_ID),
+                    CSV_LEGACY_ID_COLUMN: str(self.LEGACY_ID),
                     "first_name": self.FIRST_NAME,
                     "last_name": self.LAST_NAME,
                 }
             ]
         )
         self.addCleanup(os.remove, second_csv_path)
-        call_command("import_people_csv", second_csv_path)
+        call_command("import_people_csv", csv_file=second_csv_path)
 
         person = Person.objects.get(legacy_id=self.LEGACY_ID)
         self.assertEqual(
