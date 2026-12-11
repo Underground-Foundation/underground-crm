@@ -177,7 +177,7 @@ python manage.py register_email_webhooks --domain vic.example.org
 ```shell
 pip install -e '.[dev,migration]'
 source .env.test
-python manage.py test -v 3 --keepdb underground_crm.test underground_email.test underground_crm.management.commands.test
+python manage.py test -v 3 --keepdb underground_crm.test underground_email.test underground_crm.management.commands.test underground_payments.test
 ```
 
 The tests use SQLite and do not require the Docker services to be running. `--keepdb` avoids recreating the test 

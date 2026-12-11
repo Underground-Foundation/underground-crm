@@ -75,6 +75,7 @@ jobs:
           underground_crm.test
           underground_email.test
           underground_crm.management.commands.test
+          underground_payments.test
 
   stripe-countries:
     runs-on: ubuntu-latest
