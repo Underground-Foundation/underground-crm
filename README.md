@@ -268,7 +268,7 @@ in the `LEGACY_*` environment variables in your `.env`:
 
 | Variable | Description |
 |---|---|
-| `LEGACY_WEBSITE_URL` | Base URL of the legacy CRM (no trailing slash). |
+| `LEGACY_ADMIN_URL` | Base URL of the legacy CRM (no trailing slash). |
 | `LEGACY_API_URL` | Base URL of the legacy REST API. |
 | `LEGACY_API_TOKEN` | Bearer token for the legacy API. |
 | `LEGACY_USER_AGENT` | Browser user-agent string for cookie-authenticated requests. |
@@ -315,28 +315,18 @@ Get the cookie file using e.g. the Chrome extension
 
 Get the user agent from e.g. <https://whatmyuseragent.com/>
 
-### Fetching scripts
+### Exporting from the legacy CRM
 
-The `migration/` directory contains Python scripts for fetching data from the
-legacy CRM and writing newline-delimited JSON to stdout. They use the functions
-in `underground_crm/management/commands/`, so they are run as modules from the
-underground-crm root directory, in the underground-crm virtualenv:
+The export commands fetch records from the legacy CRM and write them as JSON Lines, for the
+matching import command to read later:
 
 ```bash
-python -m migration.fetch_all_interactions           # all interactions
-python -m migration.fetch_all_interactions 12345     # one person
-python -m migration.fetch_all_private_notes          # all private notes
-python -m migration.fetch_all_private_notes 12345    # one person
+python manage.py export_legacy_interactions --output-file interactions.jsonl                          # all people
+python manage.py export_legacy_interactions --legacy-person-id 12345 --output-file interactions.jsonl  # one person
+python manage.py export_legacy_private_notes --legacy-person-id 12345 --output-file notes.jsonl
 ```
 
-Pipe the output to a file for later import:
-
-```bash
-python -m migration.fetch_all_interactions > interactions.ndjson
-```
-
-These scripts read their configuration from `.env` in the underground-crm root
-directory, by way of `migration/config.py`.
+They read their configuration from the `LEGACY_*` environment variables above.
 
 ### Import CMS pages
 

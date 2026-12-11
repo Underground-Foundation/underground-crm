@@ -31,12 +31,10 @@ underground_crm/          Django app (the pip-installable library)
                           them in the Wagtail image library, for legacy_html.py's
                           `image_resolver`
 
-migration/                One-off data migration scripts (not Django management commands),
-                          run from the root as `python -m migration.<script>`
-  config.py               Loads ../.env and exports LEGACY_* constants — import from here
-  fetch_all_interactions.py   Fetch contact/interaction records from the legacy CRM API
-  fetch_all_private_notes.py  Fetch private notes from the legacy CRM (requires cookie auth)
-  fetch_legacy_site.py    Fetch the legacy website's pages listed by its sitemap
+underground_email/        Bulk email through SMTP2Go: campaigns, senders, subscription pages
+                          and unsubscription
+underground_payments/     Stripe donations and the migration of a legacy CRM's donors and
+                          recurring donations (see docs/migrating_finances.md)
 ```
 
 When making tests, don't just dump everything as an immediate child in a `test` directory −
@@ -112,25 +110,21 @@ Django templates and in Python code (`from django.utils.translation import gette
 - When cleaning up migration history, apply migrations first, then edit the files — Django
   only validates that the current model state matches the current DB state.
 
-## Data migration scripts (`migration/`)
+## Migrating from a previous CRM
 
-These are standalone Python scripts for one-off imports from a previous CRM. They are
-**not** Django management commands and are run directly with `python`.
+The one-off imports from a previous CRM are Django management commands (listed below). Those
+that reach the legacy CRM are configured by `LEGACY_*` environment variables (`LEGACY_ADMIN_URL`,
+`LEGACY_API_TOKEN`, `LEGACY_USER_AGENT`, `LEGACY_ADMIN_COOKIE_FILE` and others; see
+`.env.example`), which `require_env` in `management/commands/importing.py` reads.
 
-**The migration flow is intentionally general.** The scripts abstract all
-legacy-system specifics behind environment variables (`LEGACY_WEBSITE_URL`,
-`LEGACY_API_URL`, `LEGACY_API_TOKEN`, etc.) and should not be written in a way
-that is overfit to any particular competitor product. If you find yourself
-hardcoding vendor-specific API paths, endpoint names, or data structures as
-constants in the business logic, move them behind the `LEGACY_*` env var
-abstraction instead.
+**The migration flow is intentionally general.** Legacy-system specifics stay behind those
+environment variables, and the commands should not be written in a way that is overfit to any
+particular competitor product. If you find yourself hardcoding vendor-specific API paths,
+endpoint names, or data structures as constants in the business logic, move them behind the
+`LEGACY_*` env var abstraction instead.
 
-All scripts import shared config from `config.py`, which reads `../.env`
-automatically. The `.env` file is gitignored; see `.env.example` for the
-required variables.
-
-Output is newline-delimited JSON to stdout; progress and warnings go to stderr.
-This makes it easy to pipe output to a file or directly into an import command.
+Commands that export from the legacy CRM write JSON Lines to the file named by `--output-file`,
+so that the matching import command can read it back with `--from-file`.
 
 ## Django management commands
 
@@ -139,21 +133,33 @@ invoked via `python manage.py <command>` from the theme repo (`fusion-undergroun
 They are intentionally CLI-only — none of them are exposed through the Wagtail or
 Django admin UI.
 
-Current commands:
+Current commands in `underground_crm`:
+- `fetch_pages`, `build_page_graph`, `migrate_assets` and `import_pages` — fetch the legacy
+  website's pages, map how they link to each other, bring their images and documents across,
+  and import them as Wagtail pages.
+- `import_people_csv <path>` — imports people from the legacy CRM's CSV export,
+  optionally with their interactions and private notes.
+- `export_legacy_interactions` and `import_interactions` — fetch interactions from the legacy
+  CRM's API and import them as `Interaction`s.
 - `export_legacy_private_notes --legacy-person-id <id> --output-file <path>` — fetches private
   notes for one person from the legacy CRM and writes them to a JSON Lines (`.jsonl`) file.
-  Requires `LEGACY_WEBSITE_URL`, `LEGACY_USER_AGENT`, and `LEGACY_ADMIN_COOKIE_FILE` env vars
+  Requires `LEGACY_ADMIN_URL`, `LEGACY_USER_AGENT`, and `LEGACY_ADMIN_COOKIE_FILE` env vars
   (or `--cookie-file` override).
 - `import_private_notes --legacy-person-id <id>` — imports private notes for one person into
   `PersonNote`. With `--from-file <path>`, reads notes from a file previously written by
   `export_legacy_private_notes`; otherwise fetches them directly from the legacy CRM using the
   same cookie-based auth as that command. Idempotent via `legacy_activity_id` deduplication.
+- `geocode_addresses` — geocodes unverified addresses through Addressr.
+- `get_volunteers_with_field` — exports the people who answered yes to a given form field.
 - `grant_permissions_to_authors [--dry-run]` — for every page with an `author` (currently
   `BlogPost`) whose author has an active membership, makes sure that the author can edit the
   page in the CMS. An author who cannot is added to a page-editing group granting CMS access
   and Wagtail's "change" permission on that page alone; such a group is reused when it already
   exists. Page permissions themselves are Wagtail's own (`GroupPagePermission`), not
   django-guardian's. The command never revokes anything.
+
+`underground_email` adds `email_campaigns` (listing campaigns and recording their results from
+SMTP2Go) and `register_email_webhooks`.
 
 The donation migration commands live in `underground_payments/management/commands/` and are described
 in `docs/migrating_finances.md`.
@@ -330,7 +336,7 @@ similarly be deleted.
 
 For MINIMAL_PERSON_READING_FIELDS for instance, there is a comment that these fields are what's shown
 to staff who can read them minimally − we then verify this in 
-`underground_crm.test.test_the_minimal_fieldsets_hold_exactly_the_minimal_fields`.
+`underground_crm.test.test_people_permissions_admin.GlobalPermissionsTest.test_the_minimal_fieldsets_hold_exactly_the_minimal_fields`.
 
 Once a comment has a test for its authoritativeness, I want a `✅` added to it, indicating that the claim
 is verified. Maybe you need to add this in parentheses rather than at the end of the sentence.
