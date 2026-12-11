@@ -105,7 +105,9 @@ class FindUndetectedMarksTest(unittest.TestCase):
             source.parent.mkdir(parents=True)
             source.write_text(original, encoding="utf-8")
             marked_lines = [
-                MarkedLine(path=MEMBERSHIP_SOURCE, line_number=len(preamble) + 1, text=MARKED_CLAIM),
+                MarkedLine(
+                    path=MEMBERSHIP_SOURCE, line_number=len(preamble) + 1, text=MARKED_CLAIM
+                ),
                 MarkedLine(path=MEMBERSHIP_SOURCE, line_number=len(preamble) + 2, text=GRACE_CLAIM),
             ]
 
