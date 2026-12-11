@@ -35,14 +35,14 @@ _SALT = "underground_email.unsubscribe"
 
 
 def _signing_key() -> str:
-    return app_settings.UNSUBSCRIBE_SIGNING_KEY or settings.SECRET_KEY
+    return app_settings.UNSUBSCRIPTION_SIGNING_KEY or settings.SECRET_KEY
 
 
 def generate_unsubscription_signature(email_address: str, utm_id: str) -> str:
     """Return a signed token encoding this recipient's email address and campaign ID.
 
     The token is HMAC-signed; forging or altering it requires knowledge of
-    UNSUBSCRIBE_SIGNING_KEY, so a link in a delivered email can be trusted as
+    UNSUBSCRIPTION_SIGNING_KEY, so a link in a delivered email can be trusted as
     proof that the recipient actually received the message.
     """
     return signing.dumps(
