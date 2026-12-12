@@ -31,16 +31,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
-    # These are the same as in ci.yml, whose comments explain them.
     env:
-      DJANGO_SETTINGS_MODULE: underground_crm.settings
-      REDIS_URL: redis://127.0.0.1:6379
-      LEGACY_ADMIN_URL: "https://legacy-not-for-loss-organisation.com/people-party"
-      LEGACY_ASSET_URLS: "https://assets.legacy-not-for-loss-organisation.com/people-party,https://people-party.legacy-not-for-loss-organisation.com/themes"
-      LEGACY_API_TOKEN: "ci-placeholder-token"
-      LEGACY_USER_AGENT: "Mozilla"
-      LEGACY_ADMIN_COOKIE_FILE: /dev/null
-      ROBOTS_CACHE_TIMEOUT: "0"
       BASE_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
 
     steps:
@@ -49,6 +40,9 @@ jobs:
         with:
           # The git diff needs the commit that the pull request or push started from.
           fetch-depth: 0
+
+      - name: Load the test environment
+        uses: ./.github/actions/load-test-environment
 
       - name: Set up Python
         uses: actions/setup-python@v7

@@ -25,27 +25,13 @@ jobs:
           --health-timeout 5s
           --health-retries 5
 
-    env:
-      DJANGO_SETTINGS_MODULE: underground_crm.settings
-      REDIS_URL: redis://127.0.0.1:6379
-      # Note: We omit PostgreSQL environment variables in order to trigger
-      # the SQLite fallback defined in underground_crm/settings.py for CI/CD
-      # test execution.
-      # These LEGACY values satisfy the require_env() call for some management commands
-      # which occur at import time. The test suite therefore needs these set even though
-      # it never makes a real legacy CRM API call.
-      # These environment variables should be kept in sync with .env.test
-      LEGACY_ADMIN_URL: "https://legacy-not-for-loss-organisation.com/people-party"
-      LEGACY_ASSET_URLS: "https://assets.legacy-not-for-loss-organisation.com/people-party,https://people-party.legacy-not-for-loss-organisation.com/themes"
-      LEGACY_API_TOKEN: "ci-placeholder-token"
-      LEGACY_USER_AGENT: "Mozilla"
-      LEGACY_ADMIN_COOKIE_FILE: /dev/null
-      ROBOTS_CACHE_TIMEOUT: "0"
-
     steps:
       - name: Checkout Code
         uses: actions/checkout@v7
         # https://github.com/actions/checkout
+
+      - name: Load the test environment
+        uses: ./.github/actions/load-test-environment
 
       - name: Install System Dependencies
         run: |

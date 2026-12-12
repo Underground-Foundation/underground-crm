@@ -1,0 +1,17 @@
+name: Load the test environment
+description: >-
+  Exports every variable that .env.test sets into the rest of the job, so that CI runs the tests
+  with the same environment as a developer who has run `source .env.test`.
+runs:
+  using: composite
+  steps:
+    - name: Export the variables of .env.test
+      shell: bash
+      run: |
+        # .env.test is a shell script, so the shell parses its quoting. Writing its lines straight
+        # into GITHUB_ENV would keep the quotation marks as part of each value.
+        set -a
+        source .env.test
+        for name in $(grep -oP '^export \K[A-Za-z_][A-Za-z0-9_]*' .env.test); do
+          echo "$name=${!name}" >> "$GITHUB_ENV"
+        done
