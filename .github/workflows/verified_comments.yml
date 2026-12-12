@@ -1,9 +1,10 @@
 name: Verified Comments
 
-# A ✅ checkmark in a comment promises that a test verifies the claim beside it. For each line
-# that a change gives a checkmark, this removes the checkmark and expects some test to fail. See
-# underground_crm/test/checkmark_mutation.py. Only lines with checkmarks that the change touched
-# are mutated, and the job stops after its first step when there are none.
+# A ✅ checkmark in a comment promises that a test verifies the claim beside it. When the git diff
+# of a pull request or push adds or alters a line with a checkmark, this deletes that checkmark and
+# expects some test to fail. See underground_crm/test/checkmark_mutation.py. Lines with
+# checkmarks that the git diff doesn't touch are left alone, and when it touches none, the job
+# stops after its first step.
 
 on:
   push:
@@ -46,7 +47,7 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
         with:
-          # The base of the change must be present for git to compare with it.
+          # The git diff needs the commit that the pull request or push started from.
           fetch-depth: 0
 
       - name: Set up Python

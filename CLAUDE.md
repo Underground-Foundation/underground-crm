@@ -341,9 +341,9 @@ which the code keeps to, although an Australian would say "tick".
 
 Each checkmark is verified to have an associated test by mutation testing: when the checkmark is deleted,
 the associated test is meant to fail, and if the tests still pass, that checkmark has no associated test.
-The workflow `.github/workflows/verified_comments.yml` does this for every line with a checkmark that a
-change adds or edits, and fails the change if any checkmark's removal goes unnoticed. It skips the rest of
-its job when no line with a checkmark has changed. To verify a branch yourself before pushing it, run
+The workflow `.github/workflows/verified_comments.yml` does this whenever the git diff of a pull request
+or push adds or alters a line with a checkmark, and it fails if the tests still pass once that checkmark is
+deleted. When the git diff touches no line with a checkmark, the workflow skips the rest of its job. To verify a branch yourself before pushing it, run
 `python -m underground_crm.test.checkmark_mutation --base origin/master` with `.env.test` loaded.
 
 The introspective part of the test should look for the ✅ and the stems of a few key words (usually one
@@ -386,6 +386,11 @@ management commands and migration scripts. This applies to new code and to any
 arguments added to existing commands.
 
 ## Writing style
+All writing (comments, documentation, commit messages and pull request descriptions) should sound like
+Owen, who wrote this project. A sample of Owen's writing can be found at https://owen.vote. Where a phrase
+would leave Owen asking "what is this supposed to mean?", say the concrete thing instead: "if a commit
+alters a line with a checkmark", or "the git diff", rather than "a line that a change gives a checkmark".
+
 For consistency with global coding conventions (not because I prefer it), all
 code should be in US English for spelling. Please stick to UK English for grammar though − 
 do not shorten words into the wrong conjugation, like "invite" as a noun instead of "invitation", or

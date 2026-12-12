@@ -1,14 +1,13 @@
 """
-This verifies that the comments to which a change gives a ✅ checkmark are really verified by a
-test.
+This verifies that a comment's ✅ checkmark really does have a test behind it, whenever a commit
+adds or alters a line with a checkmark.
 
 A checkmark promises that some test reads the claim beside it and fails if the checkmark is lost
-(see verified_comments.py). For each line that a change adds or edits, and that carries a
-checkmark, this removes the checkmark, runs the tests that read verified comments, and puts the
-checkmark back. If those tests still pass without the checkmark, nothing verifies the claim, and
-this reports it.
+(see verified_comments.py). For each line with a checkmark that the git diff adds or alters, this
+deletes the checkmark, runs the tests that read verified comments, and puts the checkmark back.
+If those tests still pass without the checkmark, nothing verifies the claim, and this reports it.
 
-Only lines that the change touched are mutated, because each mutation runs a share of the test
+Only the lines in the git diff are mutated, because each mutation runs a share of the test
 suite. Lines in test directories are left alone: tests mention the checkmark without making claims.
 
 Run it from the repository root, with the test environment loaded:
@@ -178,7 +177,7 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument(
         "--base",
         required=True,
-        help="The commit or branch to compare with, such as the base of a pull request.",
+        help="The commit or branch that the git diff starts from, such as the base of a pull request.",
     )
     parser.add_argument(
         "--list-only",
