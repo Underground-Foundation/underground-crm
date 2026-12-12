@@ -1,0 +1,76 @@
+name: Verified Comments
+
+# A ✅ checkmark in a comment promises that a test verifies the claim beside it. When the git diff
+# of a pull request or push adds or alters a line with a checkmark, this action deletes that 
+# checkmark and expects some test to fail. See underground_crm/test/checkmark_mutation.py. Lines
+# with checkmarks that the git diff doesn't touch are left alone, and when it touches none, the
+# job stops after its first step.
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+  pull_request:
+    branches:
+      - master
+      - develop
+
+jobs:
+  mutate-checkmarks:
+    runs-on: ubuntu-latest
+
+    services:
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      BASE_COMMIT: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+        with:
+          # The git diff needs the commit that the pull request or push started from.
+          fetch-depth: 0
+
+      - name: Load the test environment
+        uses: ./.github/actions/load-test-environment
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Find the changed lines with ✅ checkmarks
+        id: checkmarks
+        # This needs only the standard library, so it runs before anything is installed.
+        run: |
+          lines_with_checkmarks="$(python -m underground_crm.test.checkmark_mutation --base "$BASE_COMMIT" --list-only)"
+          echo "$lines_with_checkmarks"
+          if [ -n "$lines_with_checkmarks" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install System Dependencies
+        if: steps.checkmarks.outputs.found == 'true'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin libgdal-dev gettext-base
+
+      - name: Install Python Dependencies
+        if: steps.checkmarks.outputs.found == 'true'
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e .[dev,migration]
+
+      - name: Remove each checkmark and expect a test to fail
+        if: steps.checkmarks.outputs.found == 'true'
+        run: python -m underground_crm.test.checkmark_mutation --base "$BASE_COMMIT"

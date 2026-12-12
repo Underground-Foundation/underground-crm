@@ -84,7 +84,7 @@ class NoneLogicFilterTest(VerifiedCommentMixin, django.test.TestCase):
             "A person carrying both the spam tag and another tag must still be "
             "excluded, not slip through via the other tag's join row.",
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=filter_module,
             declaration="from .person import Person",
             stems=("negation", "person"),

@@ -1,4 +1,4 @@
-"""Tests for finding the comments whose claims are marked as verified."""
+"""Tests for finding the comments whose claims carry a checkmark, showing that they are verified."""
 
 import unittest
 
@@ -27,7 +27,7 @@ class GetVerifiedClaimsTest(unittest.TestCase):
 
         self.assertTrue(
             claims_below_none_logic and claims_below_not_exact,
-            "Both comments above these imports carry a marked claim.",
+            "Both comments above these imports carry a claim with a checkmark.",
         )
         self.assertNotEqual(
             claims_below_none_logic,

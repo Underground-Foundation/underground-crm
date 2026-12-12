@@ -30,7 +30,7 @@ class MeCsrfCookieLifetimeTest(VerifiedCommentMixin, APITestCase):
             "With CSRF_USE_SESSIONS, the token is kept in the session rather than a cookie, "
             "so CSRF_COOKIE_AGE would not say how long it lasts.",
         )
-        self.assert_docstring_claim_is_marked(
+        self.assert_docstring_claim_has_checkmark(
             documented=views.me, name="underground_crm.api.views.me", stems=("CSRF", "month")
         )
 

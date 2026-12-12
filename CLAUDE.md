@@ -341,9 +341,16 @@ to staff who can read them minimally − we then verify this in
 Once a comment has a test for its authoritativeness, I want a `✅` added to it, indicating that the claim
 is verified. Maybe you need to add this in parentheses rather than at the end of the sentence.
 
-We could (but don't currently) verify that each ✅ does actually have an associated test, by using mutation
-testing. By deleting the ✅, the associated test is meant to fail. But if the test suite still passes, this
-implies that this ✅ did not have an associated test.
+In code, comments and documentation, the ✅ is called a "checkmark" (as in `VERIFIED_CHECKMARK` and
+`assert_claim_has_checkmark`), never a "check", a "mark" or a "tick". "Checkmark" is the US English word,
+which the code keeps to, although an Australian would say "tick".
+
+Each checkmark is verified to have an associated test by mutation testing: when the checkmark is deleted,
+the associated test is meant to fail, and if the tests still pass, that checkmark has no associated test.
+The workflow `.github/workflows/verified_comments.yml` does this whenever the git diff of a pull request
+or push adds or alters a line with a checkmark, and it fails if the tests still pass once that checkmark is
+deleted. When the git diff touches no line with a checkmark, the workflow skips the rest of its job. To verify a branch yourself before pushing it, run
+`python -m underground_crm.test.checkmark_mutation --base origin/master` with `.env.test` loaded.
 
 The introspective part of the test should look for the ✅ and the stems of a few key words (usually one
 to three). Choose only the words without which the sentence would no longer be about the same thing, such
@@ -376,7 +383,7 @@ When calling a function, pass every argument from the third onwards by name, so 
 has to remember what each position means. Where even the first two could be confused (two
 strings or two IDs that could be swapped, say), name every argument. A function of our own
 whose arguments are easily confused can enforce this with a bare `*` in its signature, as
-`assert_claim_is_marked` does.
+`assert_claim_has_checkmark` does.
 
 ## CLI argument style
 
@@ -385,6 +392,12 @@ management commands and migration scripts. This applies to new code and to any
 arguments added to existing commands.
 
 ## Writing style
+All writing (comments, documentation, commit messages and pull request descriptions) should sound like
+Owen, who wrote this project. Samples of Owen's writing can be found at https://owen.vote and
+https://owen.engineer. Where a phrase
+would leave Owen asking "what is this supposed to mean?", say the concrete thing instead: "if a commit
+alters a line with a checkmark", or "the git diff", rather than "a line that a change gives a checkmark".
+
 For consistency with global coding conventions (not because I prefer it), all
 code should be in US English for spelling. Please stick to UK English for grammar though − 
 do not shorten words into the wrong conjugation, like "invite" as a noun instead of "invitation", or

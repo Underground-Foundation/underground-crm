@@ -45,6 +45,6 @@ class SelfQueryableTagsTest(VerifiedCommentMixin, APITestCase):
             [self.newsletter_tag.slug],
             "The visitor carries both tags, but only the whitelisted one may be revealed.",
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=base_settings, declaration="SELF_QUERYABLE_TAGS =", stems=("never", "exposed")
         )

@@ -230,7 +230,7 @@ class PersonPartialEmailAddressTest(VerifiedCommentMixin, unittest.TestCase):
             f"PARTIAL_EMAIL_ADDRESS_LENGTH ({PARTIAL_EMAIL_ADDRESS_LENGTH}), so only its "
             f"first character should be visible: '{expected}'.",
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=person_module,
             declaration="SHORT_LOCAL_PART_VISIBLE_LENGTH =",
             stems=("first character",),

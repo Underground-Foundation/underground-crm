@@ -1,6 +1,6 @@
 """
-This module finds the comments whose claims are marked with ✅, so that a test can show which
-claim it verifies, and fail if that claim is deleted or loses its mark.
+This module finds the comments whose claims carry a ✅ checkmark, so that a test can show which
+claim it verifies, and fail if that claim is deleted or loses its checkmark.
 """
 
 import inspect
@@ -8,7 +8,7 @@ import re
 import unittest
 from types import ModuleType
 
-VERIFIED_MARK = "✅"
+VERIFIED_CHECKMARK = "✅"
 
 
 def _find_the_only_line(
@@ -37,7 +37,7 @@ def get_verified_claims(
 ) -> list[str]:
     """
     Read the block of comments directly above the line that starts with this declaration, and
-    return its sentences that are marked with ✅.
+    return its sentences that carry a ✅ checkmark.
 
     The declaration must begin only one line of the module, unless it is given with `after`,
     the beginning of a line that is unique in the module, such as "def report(". The
@@ -54,26 +54,26 @@ def get_verified_claims(
     while start > 0 and lines[start - 1].startswith("#"):
         start -= 1
     comment = " ".join(line.lstrip("#").strip() for line in lines[start:end])
-    return _get_marked_sentences(comment)
+    return _get_sentences_having_checkmarks(comment)
 
 
 def get_verified_docstring_claims(*, documented: object) -> list[str]:
     """
-    Return the sentences of this function's or class's docstring that are marked with ✅.
+    Return the sentences of this function's or class's docstring that carry a ✅ checkmark.
     """
     docstring = " ".join(line.strip() for line in (inspect.getdoc(documented) or "").splitlines())
-    return _get_marked_sentences(docstring)
+    return _get_sentences_having_checkmarks(docstring)
 
 
-def _get_marked_sentences(text: str) -> list[str]:
+def _get_sentences_having_checkmarks(text: str) -> list[str]:
     sentences = re.split(r"(?<=\.)\s+", text)
-    return [sentence for sentence in sentences if VERIFIED_MARK in sentence]
+    return [sentence for sentence in sentences if VERIFIED_CHECKMARK in sentence]
 
 
 class VerifiedCommentMixin(unittest.TestCase):
-    """This lets a test case check that the comment it verifies still carries its ✅."""
+    """This lets a test case verify that the comment it verifies still carries its ✅ checkmark."""
 
-    def assert_claim_is_marked(
+    def assert_claim_has_checkmark(
         self,
         *,
         module: ModuleType,
@@ -86,10 +86,10 @@ class VerifiedCommentMixin(unittest.TestCase):
         self.assertTrue(
             any(all(stem.lower() in claim.lower() for stem in stems) for claim in claims),
             f"The comment above {location} in {module.__name__} should have a sentence "
-            f"marked with ✅ that mentions all of {stems}. Its marked sentences are {claims}.",
+            f"with a ✅ checkmark that mentions all of {stems}. Its sentences with checkmarks are {claims}.",
         )
 
-    def assert_docstring_claim_is_marked(
+    def assert_docstring_claim_has_checkmark(
         self, *, documented: object, name: str, stems: tuple[str, ...]
     ) -> None:
         """
@@ -99,6 +99,6 @@ class VerifiedCommentMixin(unittest.TestCase):
         claims = get_verified_docstring_claims(documented=documented)
         self.assertTrue(
             any(all(stem.lower() in claim.lower() for stem in stems) for claim in claims),
-            f"The docstring of {name} should have a sentence marked with ✅ that "
-            f"mentions all of {stems}. Its marked sentences are {claims}.",
+            f"The docstring of {name} should have a sentence with a ✅ checkmark that "
+            f"mentions all of {stems}. Its sentences with checkmarks are {claims}.",
         )

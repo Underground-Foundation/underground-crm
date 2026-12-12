@@ -408,7 +408,7 @@ class MembershipApprovalFilterTest(VerifiedCommentMixin, django.test.TestCase):
             _matched_emails(LOGIC_ALL, {**_membership_rule(self.fusion), **any_type}),
             {self.approved_member.email, pirate_member.email},
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=filter_module, declaration="MEMBERSHIP_FIELD = ", stems=("MEMBERSHIP_ANY_TYPE",)
         )
 
