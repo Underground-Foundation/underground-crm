@@ -277,14 +277,14 @@ in the `LEGACY_*` environment variables in your `.env`:
 ### Import people from a CSV export
 
 ```bash
-python manage.py import_people_csv people.csv
+python manage.py import_people_csv --csv-file people.csv
 ```
 
 To also import interactions and private notes from the live legacy CRM during
 the same run:
 
 ```bash
-python manage.py import_people_csv people.csv --with-interactions --with-notes
+python manage.py import_people_csv --csv-file people.csv --with-interactions --with-notes
 ```
 
 Pass `--dry-run` to preview what would be imported without writing anything.
