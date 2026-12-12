@@ -490,11 +490,7 @@ class Person(AbstractBaseUser, PermissionsMixin):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     objects = PersonManager()
-    # The history's own primary key is a UUID too, like every other primary key of this library.
-    history = HistoricalRecords(
-        inherit=True,
-        history_id_field=models.UUIDField(default=uuid.uuid4, editable=False),
-    )
+    history = HistoricalRecords(inherit=True)
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

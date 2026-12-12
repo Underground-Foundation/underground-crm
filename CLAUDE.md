@@ -70,15 +70,18 @@ restricting too much to superusers, as this leads to the role being granted to t
 
 ## Important field conventions
 
-- **Primary keys:** All models owned by this library use
-  `UUIDField(primary_key=True, default=uuid.uuid4, editable=False)`.
-  Never use auto-increment integers for PKs on new models. UUID PKs support
-  federated data merging: independent CRM instances can share and merge records
-  without integer PK collisions.
+- **Primary keys:** A model needs `UUIDField(primary_key=True, default=uuid.uuid4,
+  editable=False)` only if its records would make sense to merge into the rest of the
+  federation: people, their memberships, donations, notes, and other data that independent
+  CRM instances share. UUID PKs let them merge such records without integer PK collisions.
+  A model that is only relevant to the operation of one instance can keep whatever ID it
+  gets by default. Examples are permission records (Django's `Group`, Wagtail's
+  `GroupPagePermission`), since each instance enforces its own, and `HistoricalPerson`,
+  the record of edits made on that instance.
 - **M2M through tables:** Django auto-generates through tables for `ManyToManyField`
-  without an explicit `through=` argument. Any M2M relationship that belongs to this
-  library must use an explicit through model that declares its own `UUIDField` PK,
-  following the same convention as every other model. `AppConfig.default_auto_field`
+  without an explicit `through=` argument. Any M2M relationship whose rows would be merged
+  into the federation must use an explicit through model that declares its own `UUIDField`
+  PK, following the convention above. `AppConfig.default_auto_field`
   is set to `UUIDAutoField` as a safety net, but it must never be relied upon as a
   substitute for an explicit through model — a missing `through=` would not be caught
   until the mismatch between the migration and the database causes a runtime error.
@@ -87,14 +90,10 @@ restricting too much to superusers, as this leads to the role being granted to t
   changed. If federation across CRM instances requires stable page identifiers, add a
   secondary `UUIDField` (non-PK, `unique=True`) to the relevant page model rather than
   attempting to change the PK.
-- **Permission records:** each federated instance inevitably enforces its own permissions,
-  so permission records (Django's `Group`, Wagtail's `GroupPagePermission`, and the like)
-  are never merged between instances and never need to support migration. They may
-  therefore keep integer primary keys. The UUID convention above is for data that
-  instances share.
 - `Person.legacy_id` — integer ID from the previous CRM, used only during migration for
-  lookups and deduplication. Nullable, unique. (The only sequential integers are these
-  `legacy_*` fields imported from the previous system.)
+  lookups and deduplication. Nullable, unique. (Apart from the IDs of tables that only one
+  instance uses, the only sequential integers are these `legacy_*` fields imported from the
+  previous system.)
 - `PersonNote.legacy_activity_id` — deduplication key for imported note activities. Nullable, unique.
 - Money fields use `django-money` (`MoneyField`), default currency AUD.
 - All timestamps are `DateTimeField` with `USE_TZ = True` (Australia/Melbourne).
