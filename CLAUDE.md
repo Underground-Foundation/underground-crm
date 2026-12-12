@@ -387,7 +387,8 @@ arguments added to existing commands.
 
 ## Writing style
 All writing (comments, documentation, commit messages and pull request descriptions) should sound like
-Owen, who wrote this project. A sample of Owen's writing can be found at https://owen.vote. Where a phrase
+Owen, who wrote this project. Samples of Owen's writing can be found at https://owen.vote and
+https://owen.engineer. Where a phrase
 would leave Owen asking "what is this supposed to mean?", say the concrete thing instead: "if a commit
 alters a line with a checkmark", or "the git diff", rather than "a line that a change gives a checkmark".
 
