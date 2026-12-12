@@ -13,6 +13,10 @@ class TrackedChangeHistoricalRecords(HistoricalRecords):
     This is HistoricalRecords, except that saving a record without changing any field that the
     history keeps writes no version. A save that changes only excluded fields, such as one that
     records a login, therefore leaves the history alone.
+
+    A save that names its fields (update_fields) is judged by those names alone, without reading
+    the database: it writes a version only if it names a field that the history keeps. Any other
+    save is compared with the latest version.
     """
 
     def get_compared_fields(self, model: type[models.Model]) -> list[models.Field]:
@@ -36,7 +40,17 @@ class TrackedChangeHistoricalRecords(HistoricalRecords):
             for field in self.get_compared_fields(type(instance))
         )
 
-    def post_save(self, instance, created, using=None, **kwargs):
-        if not created and not self.has_tracked_change(instance, using):
-            return
-        super().post_save(instance, created, using=using, **kwargs)
+    def names_a_compared_field(self, model: type[models.Model], field_names) -> bool:
+        compared = {field.name for field in self.get_compared_fields(model)} | {
+            field.attname for field in self.get_compared_fields(model)
+        }
+        return any(name in compared for name in field_names)
+
+    def post_save(self, instance, created, using=None, update_fields=None, **kwargs):
+        if not created:
+            if update_fields is not None:
+                if not self.names_a_compared_field(type(instance), update_fields):
+                    return
+            elif not self.has_tracked_change(instance, using):
+                return
+        super().post_save(instance, created, using=using, update_fields=update_fields, **kwargs)

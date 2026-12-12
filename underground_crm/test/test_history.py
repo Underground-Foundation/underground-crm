@@ -2,6 +2,8 @@ import secrets
 
 import django.test
 from django.contrib.auth.models import update_last_login
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from simple_history.utils import get_history_model_for_model
 
 from underground_crm.models import Person
@@ -39,6 +41,23 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
     def test_logging_in_writes_no_version(self) -> None:
         update_last_login(sender=None, user=self.person)
         self.assert_versions_added(0, "A login only sets last_login, which the history leaves out.")
+
+    def test_logging_in_does_not_read_the_history(self) -> None:
+        # A login names the only field that it saves, which is enough to know that the history
+        # has nothing to record.
+        history_table = get_history_model_for_model(Person)._meta.db_table
+        with CaptureQueriesContext(connection) as queries:
+            update_last_login(sender=None, user=self.person)
+        self.assertEqual(
+            [query["sql"] for query in queries if history_table in query["sql"]],
+            [],
+            "A save that names only fields left out of the history needs no query of it.",
+        )
+
+    def test_naming_a_kept_field_writes_one_version(self) -> None:
+        self.person.email_opt_in = not self.person.email_opt_in
+        self.person.save(update_fields=["email_opt_in"])
+        self.assert_versions_added(1, "The save named a field that the history keeps.")
 
     def test_changing_the_password_writes_no_version(self) -> None:
         # A full save, as the admin's and allauth's password forms make, rather than one that
