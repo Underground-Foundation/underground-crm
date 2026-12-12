@@ -395,6 +395,12 @@ ideas and plainer words, never by dropping the words that hold a sentence togeth
 that's only visible to staff, not the tagged person" is better than a longer sentence about
 who has no business learning what.
 
+Minimize ambiguous labels such as "it", "this" and "they", and name the actual thing instead.
+Write "this form saves the password field alone, by naming that field in update_fields", not
+"it saves the password alone, naming it in update_fields": a reader shouldn't have to work out
+which of several things a pronoun stands for. A pronoun is fine only where nothing else in the
+sentence could be meant.
+
 Functions should be verbs or _action statements_ − avoid function names like `models_declaring_an_author()`,
 as that sounds more like a variable. It should instead be `get_models_having_authors`. I avoided 
 `get_models_with_authors` as that could ambiguously mean that we're returning the models with an extra `author`

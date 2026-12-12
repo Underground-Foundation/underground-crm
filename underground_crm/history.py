@@ -15,13 +15,13 @@ class TrackedChangeHistoricalRecords(HistoricalRecords):
     records a login, therefore leaves the history alone.
 
     A save that names its fields (update_fields) is judged by those names alone, without reading
-    the database: it writes a version only if it names a field that the history keeps. Any other
-    save is compared with the latest version.
+    the database: such a save writes a version only if update_fields includes a field that the
+    history keeps. Any other save is compared with the latest version.
     """
 
     def get_compared_fields(self, model: type[models.Model]) -> list[models.Field]:
         # A field that is set automatically on every save (auto_now) changes even when nothing
-        # else does, so it would make every save look like a change.
+        # else does, so comparing that field would make every save look like a change.
         return [
             field
             for field in model._meta.concrete_fields

@@ -7,10 +7,11 @@ class PersonAccountAdapter(DefaultAccountAdapter):
     Bridges allauth's account flow to the Person model.
     https://docs.allauth.org/en/latest/account/adapter.html
 
-    allauth sets a password (when it is changed, reset or set for the first time) with an
-    ordinary save of the whole person. This saves the password alone, naming it in
-    update_fields. The history of people leaves the password out, so it then knows without
-    reading the database that the save has nothing to record.
+    allauth sets a password (when a password is changed, reset or set for the first time) with
+    an ordinary save of the whole person. This adapter saves the password field alone, by naming
+    that field in update_fields. The history of people leaves the password out, so
+    TrackedChangeHistoricalRecords can tell from update_fields alone, without reading the
+    database, that the save has nothing to record.
     """
 
     def set_password(self, user: AbstractBaseUser, password: str) -> None:

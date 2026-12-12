@@ -13,7 +13,7 @@ from underground_crm.models import Person
 
 
 def get_history_queries(action: Callable[[], object]) -> list[str]:
-    """Perform the action, and return the SQL of each query it made of the history of people."""
+    """Perform the action, and return the SQL of each query that the action made of the history of people."""
     history_table = get_history_model_for_model(Person)._meta.db_table
     with CaptureQueriesContext(connection) as queries:
         action()

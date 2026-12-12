@@ -11,9 +11,10 @@ Person = get_user_model()
 
 class PersonPasswordChangeForm(AdminPasswordChangeForm):
     """
-    This is the Django admin's form for setting somebody's password, except that it saves the
-    password alone, naming it in update_fields. The history of people leaves the password out, so
-    it then knows without reading the database that the save has nothing to record.
+    This is the Django admin's form for setting somebody's password, except that this form saves
+    the password field alone, by naming that field in update_fields. The history of people leaves
+    the password out, so TrackedChangeHistoricalRecords can tell from update_fields alone, without
+    reading the database, that the save has nothing to record.
     """
 
     def save(self, commit: bool = True):

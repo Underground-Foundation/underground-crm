@@ -42,12 +42,12 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
         self.assert_versions_added(0, "A login only sets last_login, which the history leaves out.")
 
     def test_logging_in_does_not_read_the_history(self) -> None:
-        # A login names the only field that it saves, which is enough to know that the history
+        # A login names last_login in update_fields, which is enough to know that the history
         # has nothing to record.
         self.assertEqual(
             get_history_queries(lambda: update_last_login(sender=None, user=self.person)),
             [],
-            "A save that names only fields left out of the history needs no query of it.",
+            "A save that names only fields left out of the history needs no query of the history.",
         )
 
     def test_naming_a_kept_field_writes_one_version(self) -> None:
@@ -60,7 +60,9 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
         # names only the password field.
         self.person.set_password(secrets.token_urlsafe())
         self.person.save()
-        self.assert_versions_added(0, "Only the password changed, and the history leaves it out.")
+        self.assert_versions_added(
+            0, "Only the password changed, and the history leaves the password out."
+        )
 
     def test_saving_without_any_change_writes_no_version(self) -> None:
         self.person.save()
