@@ -13,7 +13,6 @@ from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 from djmoney.models.fields import MoneyField
 from phonenumber_field.modelfields import PhoneNumberField
-from simple_history.models import HistoricalRecords
 from taggit.managers import TaggableManager
 from taggit.models import (
     TagBase,
@@ -24,6 +23,7 @@ from ..contactability import (
     validate_domain_name,
     validate_person_email,
 )
+from ..history import TrackedChangeHistoricalRecords
 from ..person_titles import clean_name_prefix
 from .address import Address
 
@@ -69,6 +69,12 @@ PARTIAL_EMAIL_ADDRESS_LENGTH = 5
 # only its first character remains visible ✅.
 SHORT_LOCAL_PART_VISIBLE_LENGTH = 1
 NAME_FIELD_LENGTH = 100
+
+
+# The history keeps neither the password hash nor the time of the last login, so that changing
+# a password or logging in writes no version of the person ✅. Old password hashes are then not
+# kept either.
+PERSON_FIELDS_LEFT_OUT_OF_HISTORY = ("password", "last_login")
 
 
 class Person(AbstractBaseUser, PermissionsMixin):
@@ -490,7 +496,9 @@ class Person(AbstractBaseUser, PermissionsMixin):
     updated_at = models.DateTimeField(auto_now=True, verbose_name=_("Updated at"))
 
     objects = PersonManager()
-    history = HistoricalRecords(inherit=True)
+    history = TrackedChangeHistoricalRecords(
+        inherit=True, excluded_fields=list(PERSON_FIELDS_LEFT_OUT_OF_HISTORY)
+    )
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []
