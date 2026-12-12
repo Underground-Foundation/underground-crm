@@ -33,6 +33,7 @@ from guardian.shortcuts import get_objects_for_user
 from simple_history.admin import SimpleHistoryAdmin
 
 from . import people_permissions
+from .forms.auth import PersonPasswordChangeForm
 from .forms.person_filter import (
     PeopleFilterAdminForm,
     QueryBuilderWidget,
@@ -309,6 +310,7 @@ class MembershipInline(ScopedInlineMixin, admin.TabularInline):
 
 @admin.register(Person)
 class PersonAdmin(SimpleHistoryAdmin, UserAdmin):
+    change_password_form = PersonPasswordChangeForm
     ordering = ["email"]
     list_display = [
         "partial_email",

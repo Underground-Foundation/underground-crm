@@ -2,13 +2,12 @@ import secrets
 
 import django.test
 from django.contrib.auth.models import update_last_login
-from django.db import connection
-from django.test.utils import CaptureQueriesContext
 from simple_history.utils import get_history_model_for_model
 
 from underground_crm.models import Person
 from underground_crm.models import person as person_module
 from underground_crm.models.person import PERSON_FIELDS_LEFT_OUT_OF_HISTORY
+from underground_crm.test.history_queries import get_history_queries
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 
@@ -45,11 +44,8 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
     def test_logging_in_does_not_read_the_history(self) -> None:
         # A login names the only field that it saves, which is enough to know that the history
         # has nothing to record.
-        history_table = get_history_model_for_model(Person)._meta.db_table
-        with CaptureQueriesContext(connection) as queries:
-            update_last_login(sender=None, user=self.person)
         self.assertEqual(
-            [query["sql"] for query in queries if history_table in query["sql"]],
+            get_history_queries(lambda: update_last_login(sender=None, user=self.person)),
             [],
             "A save that names only fields left out of the history needs no query of it.",
         )

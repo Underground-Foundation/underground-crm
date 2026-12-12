@@ -3,9 +3,24 @@ from django.contrib.auth import (
     authenticate,
     get_user_model,
 )
+from django.contrib.auth.forms import AdminPasswordChangeForm
 from django.utils.translation import gettext_lazy as _
 
 Person = get_user_model()
+
+
+class PersonPasswordChangeForm(AdminPasswordChangeForm):
+    """
+    This is the Django admin's form for setting somebody's password, except that it saves the
+    password alone, naming it in update_fields. The history of people leaves the password out, so
+    it then knows without reading the database that the save has nothing to record.
+    """
+
+    def save(self, commit: bool = True):
+        person = super().save(commit=False)
+        if commit:
+            person.save(update_fields=["password"])
+        return person
 
 
 class SignupForm(forms.ModelForm):
