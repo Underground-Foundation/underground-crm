@@ -69,19 +69,20 @@ def _api_key() -> str:
     return key
 
 
+def _get_greeting_context(person) -> Dict[str, str]:
+    """Return the names that a TemplatedGreeting can use for a specific recipient."""
+    return {
+        "preferred_or_first_name": person.preferred_name or person.first_name,
+        "first_name": person.first_name or "",
+        "last_name": person.last_name or "",
+        "full_name": person.full_name,
+    }
+
+
 def _render_greeting(greeting_template: str, person) -> str:
     """Render a TemplatedGreeting template string for a specific recipient."""
     t = DjangoTemplate(greeting_template)
-    return t.render(
-        Context(
-            {
-                "preferred_or_first_name": person.preferred_name or person.first_name,
-                "first_name": person.first_name or "",
-                "last_name": person.last_name or "",
-                "full_name": person.full_name,
-            }
-        )
-    )
+    return t.render(Context(_get_greeting_context(person)))
 
 
 def _render_email_html(

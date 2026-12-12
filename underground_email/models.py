@@ -103,7 +103,7 @@ class TemplatedGreeting(models.Model):
     greeting = models.CharField(
         max_length=255,
         verbose_name=_("greeting"),
-        # Notice in tasks.py that these name options are the only ones provided to render_greeting
+        # Notice in tasks.py that these name options are the only ones provided to _render_greeting ✅
         help_text=_(
             "Use {{ first_name }}, {{ preferred_or_first_name }}, {{ last_name }}, or {{ full_name }}, along with a greeting. "
             "This will be included in every email."
