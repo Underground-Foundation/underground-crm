@@ -103,7 +103,7 @@ class MembershipAPITestCase(VerifiedCommentMixin, APITestCase):
             Membership.objects.get(pk=response.data["id"]).is_approved,
             "Only staff may approve a membership, whatever the request body claims.",
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=serializers,
             declaration='read_only_fields = ["id", "started_at"',
             stems=("is_approved", "never"),

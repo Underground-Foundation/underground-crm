@@ -650,7 +650,7 @@ class FindMatchingPersonTest(VerifiedCommentMixin, django.test.TestCase):
                 email=_placeholder_email(self.LEGACY_ID),
                 first_name=self.FIRST_NAME,
             )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=import_people_csv,
             declaration="PLACEHOLDER_EMAIL_SUFFIX =",
             stems=("never", "identity"),

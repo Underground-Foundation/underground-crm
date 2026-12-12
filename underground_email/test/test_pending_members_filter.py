@@ -100,7 +100,7 @@ class PendingMembersFilterTest(VerifiedCommentMixin, django.test.TestCase):
         self.assertFalse(
             PeopleFilter.objects.filter(name=migration.PENDING_MEMBERS_FILTER_NAME).exists()
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=migration, declaration="if emailable_addresses is None:", stems=("not created",)
         )
 

@@ -1,20 +1,22 @@
 """
-This checks that the comments marked with ✅ by a change are really verified by a test.
+This verifies that the comments to which a change gives a ✅ checkmark are really verified by a
+test.
 
-A ✅ promises that some test reads the claim beside it and fails if the mark is lost (see
-verified_comments.py). For each line that a change adds or edits, and that carries a mark, this
-removes the mark, runs the tests that read verified comments, and puts the mark back. If those
-tests still pass without the mark, nothing verifies the claim, and this reports it.
+A checkmark promises that some test reads the claim beside it and fails if the checkmark is lost
+(see verified_comments.py). For each line that a change adds or edits, and that carries a
+checkmark, this removes the checkmark, runs the tests that read verified comments, and puts the
+checkmark back. If those tests still pass without the checkmark, nothing verifies the claim, and
+this reports it.
 
 Only lines that the change touched are mutated, because each mutation runs a share of the test
-suite. Lines in test directories are left alone: tests mention the mark without making claims.
+suite. Lines in test directories are left alone: tests mention the checkmark without making claims.
 
 Run it from the repository root, with the test environment loaded:
 
-    python -m underground_crm.test.mark_mutation --base origin/develop
-    python -m underground_crm.test.mark_mutation --base origin/develop --list-only
+    python -m underground_crm.test.checkmark_mutation --base origin/develop
+    python -m underground_crm.test.checkmark_mutation --base origin/develop --list-only
 
-`--list-only` prints the marked lines without running any test, so it needs no dependency
+`--list-only` prints the lines with checkmarks without running any test, so it needs no dependency
 beyond the standard library and git. The GitHub workflow uses it to decide whether the rest of
 the job is needed.
 """
@@ -28,7 +30,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
-from underground_crm.test.verified_comments import VERIFIED_MARK
+from underground_crm.test.verified_comments import VERIFIED_CHECKMARK
 
 # The packages whose tests read verified comments, and whose source holds the claims.
 PACKAGE_DIRECTORIES = ("underground_crm", "underground_email", "underground_payments")
@@ -41,7 +43,7 @@ _HUNK_HEADER = re.compile(r"^@@ -\d+(?:,\d+)? \+(?P<start>\d+)(?:,\d+)? @@")
 
 
 @dataclass(frozen=True)
-class MarkedLine:
+class LineWithCheckmark:
     path: str
     line_number: int
     text: str
@@ -54,12 +56,12 @@ def is_in_test_directory(path: str) -> bool:
     return TEST_DIRECTORY_NAME in Path(path).parts[:-1]
 
 
-def get_marked_lines_from_diff(diff: str) -> list[MarkedLine]:
+def get_lines_with_checkmarks_from_diff(diff: str) -> list[LineWithCheckmark]:
     """
     Return the added lines of a unified diff (as `git diff --unified=0` writes it) that carry
-    the mark, in Python files outside test directories, numbered as in the new version.
+    a checkmark, in Python files outside test directories, numbered as in the new version.
     """
-    marked_lines: list[MarkedLine] = []
+    lines_with_checkmarks: list[LineWithCheckmark] = []
     path: str | None = None
     line_number = 0
     for line in diff.splitlines():
@@ -74,10 +76,12 @@ def get_marked_lines_from_diff(diff: str) -> list[MarkedLine]:
         if not line.startswith("+") or path is None:
             continue
         text = line[len("+") :]
-        if path.endswith(".py") and not is_in_test_directory(path) and VERIFIED_MARK in text:
-            marked_lines.append(MarkedLine(path=path, line_number=line_number, text=text))
+        if path.endswith(".py") and not is_in_test_directory(path) and VERIFIED_CHECKMARK in text:
+            lines_with_checkmarks.append(
+                LineWithCheckmark(path=path, line_number=line_number, text=text)
+            )
         line_number += 1
-    return marked_lines
+    return lines_with_checkmarks
 
 
 def get_diff_base(base: str) -> str:
@@ -85,7 +89,7 @@ def get_diff_base(base: str) -> str:
     return "HEAD~1" if base == ABSENT_COMMIT else base
 
 
-def get_changed_marked_lines(*, base: str, repository: Path) -> list[MarkedLine]:
+def get_changed_lines_with_checkmarks(*, base: str, repository: Path) -> list[LineWithCheckmark]:
     diff = subprocess.run(
         ["git", "diff", "--unified=0", "--no-color", f"{get_diff_base(base)}...HEAD"],
         cwd=repository,
@@ -93,12 +97,12 @@ def get_changed_marked_lines(*, base: str, repository: Path) -> list[MarkedLine]
         capture_output=True,
         text=True,
     ).stdout
-    return get_marked_lines_from_diff(diff)
+    return get_lines_with_checkmarks_from_diff(diff)
 
 
-def remove_marks(text: str) -> str:
-    """Remove the marks from a line, with the space that separates each from its words."""
-    return text.replace(f" {VERIFIED_MARK}", "").replace(VERIFIED_MARK, "")
+def remove_checkmarks(text: str) -> str:
+    """Remove the checkmarks from a line, with the space that separates each from its words."""
+    return text.replace(f" {VERIFIED_CHECKMARK}", "").replace(VERIFIED_CHECKMARK, "")
 
 
 def get_modules_verifying_comments(repository: Path) -> list[str]:
@@ -114,28 +118,28 @@ def get_modules_verifying_comments(repository: Path) -> list[str]:
     return modules
 
 
-def find_undetected_marks(
+def find_undetected_checkmarks(
     *,
-    marked_lines: list[MarkedLine],
+    lines_with_checkmarks: list[LineWithCheckmark],
     repository: Path,
     run_tests: Callable[[], bool],
-) -> list[MarkedLine]:
+) -> list[LineWithCheckmark]:
     """
-    Remove each line's marks in turn and return the lines whose loss `run_tests` did not
+    Remove each line's checkmarks in turn and return the lines whose loss `run_tests` did not
     notice, which is to say the lines for which it still returned True. The file is restored
     after each run, even if the run raises.
     """
-    undetected: list[MarkedLine] = []
-    for marked_line in marked_lines:
-        source = repository / marked_line.path
+    undetected: list[LineWithCheckmark] = []
+    for line_with_checkmark in lines_with_checkmarks:
+        source = repository / line_with_checkmark.path
         original = source.read_text(encoding="utf-8")
         lines = original.splitlines(keepends=True)
-        index = marked_line.line_number - 1
-        lines[index] = remove_marks(lines[index])
+        index = line_with_checkmark.line_number - 1
+        lines[index] = remove_checkmarks(lines[index])
         try:
             source.write_text("".join(lines), encoding="utf-8")
             if run_tests():
-                undetected.append(marked_line)
+                undetected.append(line_with_checkmark)
         finally:
             source.write_text(original, encoding="utf-8")
     return undetected
@@ -152,18 +156,20 @@ def run_django_tests(*, modules: list[str], repository: Path) -> bool:
     return completed.returncode == 0
 
 
-def write_summary(*, marked_lines: list[MarkedLine], undetected: list[MarkedLine]) -> str:
+def write_summary(
+    *, lines_with_checkmarks: list[LineWithCheckmark], undetected: list[LineWithCheckmark]
+) -> str:
     if not undetected:
         return (
-            f"Each of the {len(marked_lines)} changed lines marked with {VERIFIED_MARK} is "
-            "verified: removing its mark made a test fail.\n"
+            f"Each of the {len(lines_with_checkmarks)} changed lines with a checkmark is verified: "
+            "removing its checkmark made a test fail.\n"
         )
     listing = "\n".join(f"- `{line}`" for line in undetected)
     return (
-        f"These lines are marked with {VERIFIED_MARK}, but the tests still passed when the mark "
+        f"These lines have a {VERIFIED_CHECKMARK} checkmark, but the tests still passed when the checkmark "
         "was removed, so no test verifies their claims. Add a test that calls "
-        "`assert_claim_is_marked` (or `assert_docstring_claim_is_marked`) for each one, or "
-        f"remove the mark.\n\n{listing}\n"
+        "`assert_claim_has_checkmark` (or `assert_docstring_claim_has_checkmark`) for each one, or "
+        f"remove the checkmark.\n\n{listing}\n"
     )
 
 
@@ -177,27 +183,29 @@ def main(arguments: list[str] | None = None) -> int:
     parser.add_argument(
         "--list-only",
         action="store_true",
-        help="Print the changed lines that carry a mark, without running any test.",
+        help="Print the changed lines that carry a checkmark, without running any test.",
     )
     options = parser.parse_args(arguments)
     repository = Path.cwd()
 
-    marked_lines = get_changed_marked_lines(base=options.base, repository=repository)
-    for marked_line in marked_lines:
-        print(marked_line)
-    if options.list_only or not marked_lines:
+    lines_with_checkmarks = get_changed_lines_with_checkmarks(
+        base=options.base, repository=repository
+    )
+    for line_with_checkmark in lines_with_checkmarks:
+        print(line_with_checkmark)
+    if options.list_only or not lines_with_checkmarks:
         return 0
 
     modules = get_modules_verifying_comments(repository)
     if not run_django_tests(modules=modules, repository=repository):
-        print("The tests fail even with every mark in place; fix them first.", file=sys.stderr)
+        print("The tests fail even with every checkmark in place; fix them first.", file=sys.stderr)
         return 1
-    undetected = find_undetected_marks(
-        marked_lines=marked_lines,
+    undetected = find_undetected_checkmarks(
+        lines_with_checkmarks=lines_with_checkmarks,
         repository=repository,
         run_tests=lambda: run_django_tests(modules=modules, repository=repository),
     )
-    summary = write_summary(marked_lines=marked_lines, undetected=undetected)
+    summary = write_summary(lines_with_checkmarks=lines_with_checkmarks, undetected=undetected)
     print(summary)
     if "GITHUB_STEP_SUMMARY" in os.environ:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as step_summary:

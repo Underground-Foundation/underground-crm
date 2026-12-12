@@ -1,9 +1,9 @@
 name: Verified Comments
 
-# A ✅ in a comment promises that a test verifies the claim beside it. For each line that a
-# change marks, this removes the mark and checks that some test then fails. See
-# underground_crm/test/mark_mutation.py. Only marked lines that the change touched are
-# mutated, and the job stops after its first step when there are none.
+# A ✅ checkmark in a comment promises that a test verifies the claim beside it. For each line
+# that a change gives a checkmark, this removes the checkmark and expects some test to fail. See
+# underground_crm/test/checkmark_mutation.py. Only lines with checkmarks that the change touched
+# are mutated, and the job stops after its first step when there are none.
 
 on:
   push:
@@ -16,7 +16,7 @@ on:
       - develop
 
 jobs:
-  mutate-marks:
+  mutate-checkmarks:
     runs-on: ubuntu-latest
 
     services:
@@ -54,28 +54,28 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Find the changed lines marked with ✅
-        id: marks
+      - name: Find the changed lines with ✅ checkmarks
+        id: checkmarks
         # This needs only the standard library, so it runs before anything is installed.
         run: |
-          marked_lines="$(python -m underground_crm.test.mark_mutation --base "$BASE_COMMIT" --list-only)"
-          echo "$marked_lines"
-          if [ -n "$marked_lines" ]; then
+          lines_with_checkmarks="$(python -m underground_crm.test.checkmark_mutation --base "$BASE_COMMIT" --list-only)"
+          echo "$lines_with_checkmarks"
+          if [ -n "$lines_with_checkmarks" ]; then
             echo "found=true" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install System Dependencies
-        if: steps.marks.outputs.found == 'true'
+        if: steps.checkmarks.outputs.found == 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y gdal-bin libgdal-dev gettext-base
 
       - name: Install Python Dependencies
-        if: steps.marks.outputs.found == 'true'
+        if: steps.checkmarks.outputs.found == 'true'
         run: |
           python -m pip install --upgrade pip
           pip install -e .[dev,migration]
 
-      - name: Remove each mark and expect a test to fail
-        if: steps.marks.outputs.found == 'true'
-        run: python -m underground_crm.test.mark_mutation --base "$BASE_COMMIT"
+      - name: Remove each checkmark and expect a test to fail
+        if: steps.checkmarks.outputs.found == 'true'
+        run: python -m underground_crm.test.checkmark_mutation --base "$BASE_COMMIT"

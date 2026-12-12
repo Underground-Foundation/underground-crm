@@ -230,7 +230,7 @@ class ReadingAndWritingTest(PeopleFilterGrantTestCase):
             access.can_read_fully,
             "Nobody can edit the fields of a person if they are not shown those fields.",
         )
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=people_permissions,
             declaration="return self.granted_full_reading or self.granted_full_writing",
             stems=("full writ", "full read"),
