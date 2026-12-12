@@ -1,10 +1,10 @@
 name: Verified Comments
 
 # A ✅ checkmark in a comment promises that a test verifies the claim beside it. When the git diff
-# of a pull request or push adds or alters a line with a checkmark, this deletes that checkmark and
-# expects some test to fail. See underground_crm/test/checkmark_mutation.py. Lines with
-# checkmarks that the git diff doesn't touch are left alone, and when it touches none, the job
-# stops after its first step.
+# of a pull request or push adds or alters a line with a checkmark, this action deletes that 
+# checkmark and expects some test to fail. See underground_crm/test/checkmark_mutation.py. Lines
+# with checkmarks that the git diff doesn't touch are left alone, and when it touches none, the
+# job stops after its first step.
 
 on:
   push:
