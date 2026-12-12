@@ -6,7 +6,7 @@ three core capabilities:
 - **CRM** — a database of people and a full record of your ongoing relationship
   with each of them
 - **CMS** — Wagtail-powered page editing for your volunteers
-- **Bulk email** — SMPT2Go integration for member communications
+- **Bulk email** — SMTP2Go integration for member communications
 
 Migration tooling is included to help you move from a previous CRM.
 
@@ -22,7 +22,7 @@ a site name, branding templates, and any organisation-specific page models.
 The repository [fusion-underground](https://github.com/owen9825/fusion-underground/) is the
 theme for the Fusion Party.
 
-Once your theme is implemented, notice here the file [start-containers.sh](./start_containers.sh)
+Once your theme is implemented, notice here the file [start_containers.sh](./start_containers.sh)
 which starts the accompanying services for running this application.
 
 ## Infrastructure requirements
