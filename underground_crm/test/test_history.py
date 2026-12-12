@@ -14,7 +14,7 @@ from underground_crm.test.verified_comments import VerifiedCommentMixin
 class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
     def setUp(self) -> None:
         self.person = Person.objects.create(
-            email="ngaio.marsh@example.org", first_name="Ngaio", last_name="Marsh"
+            email="margaret.thompson@example.org", first_name="Margaret", last_name="Thompson"
         )
         self.person.set_password(secrets.token_urlsafe())
         self.person.save()
@@ -69,7 +69,7 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
         self.assert_versions_added(0, "Nothing changed, although updated_at was set again.")
 
     def test_changing_a_kept_field_writes_one_version(self) -> None:
-        self.person.last_name = "Marsh-Rhodes"
+        self.person.last_name = "Thompson-Hughes"
         self.person.save()
         self.assert_versions_added(1, "One save that changes a kept field writes one version.")
         self.assertEqual(self.person.history.first().last_name, self.person.last_name)

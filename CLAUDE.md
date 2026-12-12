@@ -319,6 +319,9 @@ system, not a thought experiment.
 For the tests, please always use plausible data. Not anything like foo="bar". Humans need to read the tests
 and make sense of them. They'll be comparing the examples to real-world scenarios, not algebraic puzzles.
 
+Names of people in examples and tests should be ordinary Western names, such as Bob Smith or Margaret
+Thompson.
+
 ### Testing comments
 Comments need to be trusted as authoritative. If a comment mentions some particular behavior in a function,
 you shall try to implement some sort of introspective test that verifies that the comment is still accurate.

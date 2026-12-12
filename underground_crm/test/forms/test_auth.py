@@ -10,7 +10,7 @@ from underground_crm.test.history_queries import get_history_queries
 class PersonPasswordChangeFormTest(django.test.TestCase):
     def setUp(self) -> None:
         self.person = Person.objects.create(
-            email="kiri.walker@example.org", first_name="Kiri", last_name="Walker"
+            email="sarah.walker@example.org", first_name="Sarah", last_name="Walker"
         )
         self.person.set_password(secrets.token_urlsafe())
         self.person.save()

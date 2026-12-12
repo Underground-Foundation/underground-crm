@@ -10,7 +10,7 @@ from underground_crm.test.history_queries import get_history_queries
 class PersonAccountAdapterTest(django.test.TestCase):
     def setUp(self) -> None:
         self.person = Person.objects.create(
-            email="tama.ngata@example.org", first_name="Tama", last_name="Ngata"
+            email="bob.smith@example.org", first_name="Bob", last_name="Smith"
         )
         self.person.set_password(secrets.token_urlsafe())
         self.person.save()
