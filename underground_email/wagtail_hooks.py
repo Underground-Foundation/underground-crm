@@ -39,7 +39,7 @@ logger = logging.getLogger(__name__)
 class EmailSenderViewSet(SnippetViewSet):
     model = EmailSender
     icon = "user"
-    menu_label = "Email senders"
+    menu_label = _("Email senders")
     list_display = ["sender"]
     search_fields = ["sender__email", "sender__first_name", "sender__last_name"]
 
@@ -47,7 +47,7 @@ class EmailSenderViewSet(SnippetViewSet):
 class TemplatedGreetingViewSet(SnippetViewSet):
     model = TemplatedGreeting
     icon = "openquote"
-    menu_label = "Email greetings"
+    menu_label = _("Email greetings")
     list_display = ["greeting"]
     search_fields = ["greeting"]
 
@@ -55,7 +55,7 @@ class TemplatedGreetingViewSet(SnippetViewSet):
 class EmailCampaignViewSet(SnippetViewSet):
     model = EmailCampaign
     icon = "mail"
-    menu_label = "Email campaigns"
+    menu_label = _("Email campaigns")
     list_display = [
         "subject",
         "sender",

@@ -48,8 +48,8 @@ class Address(models.Model):
     )
 
     class Meta:
-        verbose_name = "address"
-        verbose_name_plural = "addresses"
+        verbose_name = _("address")
+        verbose_name_plural = _("addresses")
 
     def __str__(self):
         # Notice we omit the country

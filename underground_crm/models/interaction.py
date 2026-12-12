@@ -1,6 +1,7 @@
 import uuid
 
 from django.db import models
+from django.utils.translation import gettext_lazy as _
 
 
 class Interaction(models.Model):
@@ -37,7 +38,7 @@ class Interaction(models.Model):
         blank=True,
         unique=True,
         db_index=True,
-        help_text="Contact ID from the legacy system, used to deduplicate imports.",
+        help_text=_("Contact ID from the legacy system, used to deduplicate imports."),
     )
     person = models.ForeignKey(
         "underground_crm.Person",
@@ -56,14 +57,14 @@ class Interaction(models.Model):
     status = models.CharField(
         max_length=100,
         blank=True,
-        help_text="Outcome status, e.g. 'meaningful_interaction', 'no_response'.",
+        help_text=_("Outcome status, e.g. 'meaningful_interaction', 'no_response'."),
     )
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
 
     class Meta:
         ordering = ["-created_at"]
-        verbose_name = "interaction"
-        verbose_name_plural = "interactions"
+        verbose_name = _("interaction")
+        verbose_name_plural = _("interactions")
 
     def __str__(self):
         return f"{self.get_method_display()} with {self.person} on {self.created_at:%Y-%m-%d}"

@@ -656,8 +656,8 @@ class PersonTag(TaggedItemBase):
     )
 
     class Meta:
-        verbose_name = "tag"
-        verbose_name_plural = "tags"
+        verbose_name = _("tag")
+        verbose_name_plural = _("tags")
         db_table = "underground_crm_person_tags"
         unique_together = [("content_object", "tag")]
 

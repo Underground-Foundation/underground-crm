@@ -1,5 +1,6 @@
 import logging
 
+from django.utils.translation import gettext_lazy as _
 from wagtail.blocks import (
     CharBlock,
     RichTextBlock,
@@ -29,8 +30,8 @@ logger = logging.getLogger(__name__)
 
 class ButtonBlock(StructBlock):
     # This is a table for emails which appears similar to a button. It gets around HTML restrictions for emails.
-    text = CharBlock(label="Button text")
-    url = URLBlock(label="Button URL")
+    text = CharBlock(label=_("Button text"))
+    url = URLBlock(label=_("Button URL"))
 
     def __init__(self, local_blocks=None, **kwargs):
         from django.conf import settings
@@ -42,12 +43,12 @@ class ButtonBlock(StructBlock):
             + [
                 (
                     "background_color",
-                    ColorBlock(label="Background color", default=bg_default, palette_only=False),
+                    ColorBlock(label=_("Background color"), default=bg_default, palette_only=False),
                 ),
                 (
                     "color",
                     ColorBlock(
-                        label="Text color",
+                        label=_("Text color"),
                         default="#ffffff",
                         palette_only=False,
                         palette_setting="UNDERGROUND_EMAIL_BUTTON_TEXT_COLORS",
@@ -59,7 +60,7 @@ class ButtonBlock(StructBlock):
 
     class Meta:
         icon = "crosshairs"
-        label = "Button"
+        label = _("Button")
         template = "underground_email/blocks/button_block.html"
 
 
@@ -76,7 +77,7 @@ class HRuleBlock(StructBlock):
                 (
                     "color",
                     ColorBlock(
-                        label="Color",
+                        label=_("Color"),
                         default=default,
                         palette_only=False,
                         palette_setting="UNDERGROUND_EMAIL_HRULE_COLORS",
@@ -88,11 +89,11 @@ class HRuleBlock(StructBlock):
 
     class Meta:
         icon = "minus"
-        label = "Horizontal rule"
+        label = _("Horizontal rule")
         template = "underground_email/blocks/hrule_block.html"
 
 
 class EmailBodyBlock(StreamBlock):
-    rich_text = RichTextBlock(features=_RICH_TEXT_FEATURES, label="Rich text")
+    rich_text = RichTextBlock(features=_RICH_TEXT_FEATURES, label=_("Rich text"))
     button = ButtonBlock()
     hrule = HRuleBlock()

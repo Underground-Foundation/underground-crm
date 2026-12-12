@@ -363,16 +363,16 @@ class PeopleFilter(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     description = models.TextField(
         blank=True,
-        help_text="Optional human-readable description of who this filter selects.",
+        help_text=_("Optional human-readable description of who this filter selects."),
     )
     criteria = models.JSONField(
         default=dict,
-        help_text="Nested AND/OR/NONE rule tree built with the query builder.",
+        help_text=_("Nested AND/OR/NONE rule tree built with the query builder."),
     )
 
     class Meta:
-        verbose_name = "People filter"
-        verbose_name_plural = "People filters"
+        verbose_name = _("People filter")
+        verbose_name_plural = _("People filters")
         ordering = ["name"]
         # Granted on a filter with django-guardian, each ScopedPersonPermission applies to the
         # people whom the filter matches at the moment of asking, e.g.
