@@ -24,7 +24,7 @@ class TrackedChangeHistoryTest(VerifiedCommentMixin, django.test.TestCase):
         self.assertEqual(self.person.history.count() - self.versions_before, expected, message)
 
     def test_the_claim_about_logging_in_and_passwords_is_marked(self) -> None:
-        self.assert_claim_is_marked(
+        self.assert_claim_has_checkmark(
             module=person_module,
             declaration="PERSON_FIELDS_LEFT_OUT_OF_HISTORY = ",
             stems=("password", "log"),
