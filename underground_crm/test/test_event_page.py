@@ -359,3 +359,24 @@ class EventPageRenderingTest(django.test.TestCase):
             "noon",
             msg_prefix="The event starts at noon by the clocks at the venue",
         )
+
+
+class EventPageStartTest(django.test.TestCase):
+    """has_started compares the start time with the current moment, wherever the event is."""
+
+    def _event_starting(self, *, after: timedelta) -> EventPage:
+        events_time_zone = ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES))
+        return EventPage(
+            title="Branch meeting",
+            start_time=timezone.localtime(timezone.now() + after, events_time_zone),
+            time_zone=events_time_zone.key,
+        )
+
+    def test_event_that_started_an_hour_ago_has_started(self):
+        self.assertTrue(self._event_starting(after=-timedelta(hours=1)).has_started)
+
+    def test_event_starting_in_an_hour_has_not_started(self):
+        self.assertFalse(self._event_starting(after=timedelta(hours=1)).has_started)
+
+    def test_event_without_a_start_time_cannot_say(self):
+        self.assertIsNone(EventPage(title="Branch meeting").has_started)

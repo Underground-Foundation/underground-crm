@@ -1262,10 +1262,10 @@ class EventPage(FeedChildPageMixin, FormPage):
         return False
 
     @property
-    def has_started(self):
+    def has_started(self) -> bool | None:
         if not self.start_time:
             return None
-        return self.start_time <= datetime.datetime.utcnow()
+        return self.start_time <= timezone.now()
 
     def __str__(self):
         return self.slug or self.title
