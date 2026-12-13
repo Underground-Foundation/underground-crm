@@ -75,11 +75,14 @@ class IndexPageFeed(Feed):
         if not isinstance(page, EventPage):
             return page.summary
         details: list[str] = []
-        if page.start_time is not None:
-            local_start = timezone.localtime(page.start_time)
+        local_start = page.local_start_time
+        if local_start is not None:
             details.append(
-                _("Starts %(start_time)s.")
-                % {"start_time": formats.date_format(local_start, "DATETIME_FORMAT")}
+                _("Starts %(start_time)s %(time_zone)s.")
+                % {
+                    "start_time": formats.date_format(local_start, "DATETIME_FORMAT"),
+                    "time_zone": formats.date_format(local_start, "T"),
+                }
             )
         if page.venue is not None:
             details.append(_("Venue: %(venue)s.") % {"venue": page.venue})

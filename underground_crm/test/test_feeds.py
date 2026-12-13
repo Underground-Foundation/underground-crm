@@ -304,7 +304,7 @@ class EventFeedTest(TestCase):
         venue = Address.objects.create(
             line1="12 Hope Street", city="Fitzroy", state="VIC", postcode="3065"
         )
-        self._add_event(
+        event = self._add_event(
             title="Volunteer training night",
             starts_in_days=DAYS_UNTIL_SOON_EVENT,
             venue=venue,
@@ -320,6 +320,11 @@ class EventFeedTest(TestCase):
             "must be part of the description.",
         )
         self.assertIn("12 Hope Street", description)
+        self.assertIn(
+            event.local_start_time.strftime("%Z"),
+            description,
+            "The start time must name the event's time zone, which the reader may not share.",
+        )
 
     def test_event_index_page_renders_upcoming_events(self) -> None:
         self._add_event(title="Volunteer training night", starts_in_days=DAYS_UNTIL_SOON_EVENT)

@@ -2,7 +2,9 @@ import dataclasses
 import datetime
 import logging
 import uuid
+import zoneinfo
 
+from django import forms
 from django.conf import settings
 from django.contrib.syndication.views import Feed
 from django.core.exceptions import ValidationError
@@ -77,6 +79,11 @@ from underground_crm.fields import DeclaredBlocksStreamField
 from underground_crm.forms.address import (
     StructuredAddressField,
     SubmittedAddress,
+)
+from underground_crm.forms.event_time import (
+    WallClockDateTimeField,
+    get_time_zone_choices,
+    place_in_time_zone,
 )
 from underground_crm.image_alignment import (
     DEFAULT_IMAGE_ALIGNMENT,
@@ -1067,6 +1074,11 @@ class BlogPost(FeedChildPageMixin, UndergroundBasicPage):
         return posts
 
 
+def get_site_time_zone() -> str:
+    """The time zone of a new event, until an editor chooses another."""
+    return settings.TIME_ZONE
+
+
 class EventPageForm(PageWithMetadataForm):
     """
     Collects an EventPage's venue as a structured address, with the Addressr
@@ -1079,9 +1091,44 @@ class EventPageForm(PageWithMetadataForm):
 
     venue_address = StructuredAddressField(label=_("Venue"))
 
+    WALL_CLOCK_FIELDS = ("start_time", "end_time")
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial.setdefault("venue_address", self.instance.venue)
+        time_zone_field = self.fields["time_zone"]
+        self.fields["time_zone"] = forms.ChoiceField(
+            choices=get_time_zone_choices(),
+            label=time_zone_field.label,
+            help_text=time_zone_field.help_text,
+        )
+        # The start and end times are shown and typed as the clocks at the venue show them,
+        # in the event's own time zone rather than the editor's ✅.
+        event_time_zone = self.instance.get_time_zone()
+        for name in self.WALL_CLOCK_FIELDS:
+            self.fields[name] = WallClockDateTimeField.replace(self.fields[name])
+            moment = getattr(self.instance, name)
+            if moment is not None:
+                self.initial[name] = timezone.make_naive(moment, event_time_zone)
+
+    def clean(self):
+        cleaned_data = super().clean()
+        time_zone_name = cleaned_data.get("time_zone")
+        if time_zone_name is None:
+            # The time zone was not valid, and its field already says so.
+            for name in self.WALL_CLOCK_FIELDS:
+                cleaned_data.pop(name, None)
+            return cleaned_data
+        time_zone = zoneinfo.ZoneInfo(time_zone_name)
+        for name in self.WALL_CLOCK_FIELDS:
+            wall_clock = cleaned_data.get(name)
+            if wall_clock is None:
+                continue
+            try:
+                cleaned_data[name] = place_in_time_zone(wall_clock=wall_clock, time_zone=time_zone)
+            except forms.ValidationError as error:
+                self.add_error(name, error)
+        return cleaned_data
 
     def save(self, commit=True):
         self.instance.venue = self._resolve_venue(self.cleaned_data.get("venue_address"))
@@ -1129,8 +1176,32 @@ class EventPage(FeedChildPageMixin, FormPage):
         on_delete=models.SET_NULL,
         related_name="+",
     )
-    start_time = models.DateTimeField(null=True, blank=True)
-    end_time = models.DateTimeField(null=True, blank=True)
+    start_time = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("Start time"),
+        help_text=_(
+            "The date and time on the clocks at the venue, in the event's time zone (below). "
+            "Neither your browser's time zone nor the one in your account settings changes "
+            "how this is read."
+        ),
+    )
+    end_time = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name=_("End time"),
+        help_text=_("Like the start time, this is read in the event's time zone."),
+    )
+    time_zone = models.CharField(
+        max_length=64,
+        default=get_site_time_zone,
+        verbose_name=_("Time zone"),
+        help_text=_(
+            "Where the event is held. Visitors see the start and end times in this time zone, "
+            "with its abbreviation, wherever they are. Changing it keeps the times that you "
+            "typed, which then name different moments."
+        ),
+    )
     venue = models.ForeignKey(Address, null=True, blank=True, on_delete=models.SET_NULL)
     # todo: keep this in sync
     population = models.PositiveIntegerField(
@@ -1149,6 +1220,7 @@ class EventPage(FeedChildPageMixin, FormPage):
             [
                 FieldPanel("start_time"),
                 FieldPanel("end_time"),
+                FieldPanel("time_zone"),
                 FieldPanel("venue_address"),
             ],
             heading=_("Time and venue"),
@@ -1166,10 +1238,27 @@ class EventPage(FeedChildPageMixin, FormPage):
         ]
     )
 
+    def get_time_zone(self) -> zoneinfo.ZoneInfo:
+        return zoneinfo.ZoneInfo(self.time_zone)
+
+    @property
+    def local_start_time(self) -> datetime.datetime | None:
+        """The start time as the clocks at the venue show it."""
+        if self.start_time is None:
+            return None
+        return timezone.localtime(self.start_time, self.get_time_zone())
+
+    @property
+    def local_end_time(self) -> datetime.datetime | None:
+        """The end time as the clocks at the venue show it."""
+        if self.end_time is None:
+            return None
+        return timezone.localtime(self.end_time, self.get_time_zone())
+
     @property
     def is_multi_day(self):
         if self.start_time and self.end_time:
-            return self.start_time.date() != self.end_time.date()
+            return self.local_start_time.date() != self.local_end_time.date()
         return False
 
     @property

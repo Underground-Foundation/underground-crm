@@ -143,6 +143,12 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 LANGUAGE_CODE = "en-au"
+# The languages that LocaleMiddleware may choose for a visitor from their browser's preferences.
+# Without this setting, Django offers every language that it translates itself, so a browser
+# set to French would show French dates and labels beside this library's English text. With
+# only the site's language here, every visitor's browser gets the site's language (✅). A theme
+# that translates its pages can add their languages.
+LANGUAGES = [(LANGUAGE_CODE, "Australian English")]
 PHONE_REGION = "AU"
 DEFAULT_COUNTRY = PHONE_REGION  # Used for signup forms
 TIME_ZONE = "Australia/Melbourne"

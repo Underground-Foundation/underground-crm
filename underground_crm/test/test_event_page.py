@@ -1,4 +1,5 @@
 import logging
+import random
 from datetime import (
     datetime,
     timedelta,
@@ -6,10 +7,15 @@ from datetime import (
 from zoneinfo import ZoneInfo
 
 import django.test
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory
-from wagtail.models import Page
+from django.utils import timezone
+from wagtail.models import (
+    Page,
+    Site,
+)
 from wagtail.test.utils.form_data import (
     nested_form_data,
     streamfield,
@@ -17,10 +23,16 @@ from wagtail.test.utils.form_data import (
 
 from underground_crm.forms.event_guest import EventGuestForm
 from underground_crm.models.address import Address
+from underground_crm.models import pages
 from underground_crm.models.pages import (
     EventGuest,
     EventPage,
     EventPageForm,
+    FeedPage,
+)
+from underground_crm.test.forms.test_event_time import (
+    AUSTRALIAN_TIME_ZONES,
+    SKIPPED_IN_MELBOURNE,
 )
 from underground_crm.test.form_inputs import checkbox_input
 from underground_crm.test.verified_comments import VerifiedCommentMixin
@@ -197,7 +209,13 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         Page.objects.get(id=1).add_child(instance=self.event_page)
         self.form_class = EventPage.edit_handler.bind_to_model(EventPage).get_form_class()
 
-    def _form(self, **venue_components: str):
+    def _form(
+        self,
+        *,
+        start_time: str = "2026-12-31 12:00",
+        time_zone: str = settings.TIME_ZONE,
+        **venue_components: str,
+    ):
         # A MultiWidget names its inputs <name>_<index>; see ADDRESS_COMPONENTS
         # for the order, which ends with the hidden G-NAF ID.
         components = {f"venue_address_{index}": "" for index in range(7)}
@@ -208,8 +226,9 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
             {
                 "title": "Lunch",
                 "slug": "lunch",
-                "start_time": "2026-12-31 12:00",
+                "start_time": start_time,
                 "end_time": "",
+                "time_zone": time_zone,
                 "intro": streamfield([]),
                 "body": streamfield([]),
             }
@@ -227,7 +246,7 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
             documented=EventPageForm, name="EventPageForm", stems=("choice", "Address record")
         )
         form = self.form_class(instance=self.event_page, for_user=self.editor)
-        for name in ("start_time", "end_time", "venue_address"):
+        for name in ("start_time", "end_time", "time_zone", "venue_address"):
             self.assertIn(name, form.fields, msg=f"{name} must be editable in the admin")
         self.assertNotIn(
             "venue",
@@ -258,3 +277,85 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         form = self._form()
         self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
         self.assertIsNone(form.save().venue)
+
+    def _choose_time_zones_of_editor_and_event(self) -> tuple[ZoneInfo, ZoneInfo]:
+        editors_time_zone, events_time_zone = random.sample(AUSTRALIAN_TIME_ZONES, k=2)
+        return ZoneInfo(editors_time_zone), ZoneInfo(events_time_zone)
+
+    def test_typed_times_are_read_in_the_events_time_zone(self):
+        self.assert_claim_has_checkmark(
+            module=pages,
+            declaration="event_time_zone = self.instance.get_time_zone()",
+            stems=("event's own time zone", "editor"),
+        )
+        editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
+        typed = datetime(2026, 12, 31, 12, 0)
+
+        # The Wagtail admin makes the editor's own time zone the current one.
+        with timezone.override(editors_time_zone):
+            form = self._form(
+                start_time=typed.strftime("%Y-%m-%d %H:%M"), time_zone=events_time_zone.key
+            )
+            self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
+            page = form.save()
+
+        page.refresh_from_db()
+        self.assertEqual(page.time_zone, events_time_zone.key)
+        self.assertEqual(
+            page.start_time,
+            typed.replace(tzinfo=events_time_zone),
+            msg=f"An editor in {editors_time_zone.key} typed the time at a venue in "
+            f"{events_time_zone.key}",
+        )
+
+    def test_stored_times_are_shown_as_the_clocks_at_the_venue_show_them(self):
+        editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
+        at_the_venue = datetime(2026, 12, 31, 12, 0)
+        self.event_page.time_zone = events_time_zone.key
+        self.event_page.start_time = at_the_venue.replace(tzinfo=events_time_zone)
+
+        with timezone.override(editors_time_zone):
+            form = self.form_class(instance=self.event_page, for_user=self.editor)
+            shown = form["start_time"].value()
+
+        self.assertEqual(shown, at_the_venue)
+
+    def test_time_that_the_events_clocks_skip_is_rejected(self):
+        form = self._form(
+            start_time=SKIPPED_IN_MELBOURNE.strftime("%Y-%m-%d %H:%M"),
+            time_zone="Australia/Melbourne",
+        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("start_time", form.errors)
+
+    def test_unknown_time_zone_is_rejected(self):
+        form = self._form(time_zone="Australia/Fitzroy")
+        self.assertFalse(form.is_valid())
+        self.assertIn("time_zone", form.errors)
+
+
+class EventPageRenderingTest(django.test.TestCase):
+    def setUp(self):
+        self.events = FeedPage(title="Events", slug="events")
+        Site.objects.get(is_default_site=True).root_page.add_child(instance=self.events)
+
+    def test_times_are_shown_in_the_events_time_zone_with_its_abbreviation(self):
+        events_time_zone = ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES))
+        start = datetime(2026, 12, 31, 12, 0, tzinfo=events_time_zone)
+        event_page = EventPage(
+            title="New Year's Eve lunch",
+            slug="new-years-eve-lunch",
+            start_time=start,
+            end_time=start + timedelta(hours=3),
+            time_zone=events_time_zone.key,
+        )
+        self.events.add_child(instance=event_page)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, start.strftime("%Z"))
+        self.assertContains(
+            response,
+            "noon",
+            msg_prefix="The event starts at noon by the clocks at the venue",
+        )

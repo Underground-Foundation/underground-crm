@@ -20,6 +20,7 @@ from underground_crm.legacy_html import IMAGE_BLOCK
 from underground_crm.management.commands.import_pages import (
     PAGE_BUILDING_MAP,
     Command,
+    build_event_page,
     build_form_page,
     build_registration_page,
     decode_cloudflare_protected_email,
@@ -202,6 +203,28 @@ class TestRestoreCloudflareProtectedEmailAddresses(unittest.TestCase):
         with self.assertNoLogs(self.logger_name, level="INFO"):
             restore_cloudflare_protected_email_addresses(soup, "page.html")
         self.assertEqual(str(soup), markup)
+
+
+class EventPageBuildingTest(django.test.TestCase):
+    event_html_file = Path(__file__).parent / "event_sample.html"
+
+    def test_event_keeps_the_time_zone_that_its_legacy_page_names(self):
+        event_soup, importable_html = extract_importable_html(
+            self.event_html_file, importable_dir=None
+        )
+        page = build_event_page(
+            document_soup=event_soup,
+            importable_html=importable_html,
+            attributes={"slug": "fundraising-dinner", "name": "Fundraising dinner"},
+            slug="fundraising-dinner",
+            site=Site.objects.first(),
+        )
+        legacy_start, _ = extract_event_time(event_soup)
+        self.assertEqual(
+            page.time_zone,
+            legacy_start.tzinfo.key,
+            msg="The editor must see the times as the legacy page gave them",
+        )
 
 
 class TestEventDetailExtraction(unittest.TestCase):

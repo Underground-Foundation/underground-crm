@@ -1,5 +1,5 @@
 {% extends "underground_crm/form_page.html" %}
-{% load i18n %}
+{% load i18n tz %}
 
 {% comment %}
   The event's details follow the page body, as they did before the body moved
@@ -8,8 +8,14 @@
 {% endcomment %}
 {% block after_body %}
   <div class="event-details my-4">
-    {% if page.start_time %}<p>{% trans "Starts" %}: {{ page.start_time }}</p>{% endif %}
-    {% if page.end_time %}<p>{% trans "Ends" %}: {{ page.end_time }}</p>{% endif %}
+    {% comment %}
+      The times are shown in the event's own time zone, with its abbreviation, rather than
+      in the visitor's or the site's.
+    {% endcomment %}
+    {% timezone page.time_zone %}
+      {% if page.start_time %}<p>{% trans "Starts" %}: {{ page.start_time|date:"DATETIME_FORMAT" }} {{ page.start_time|date:"T" }}</p>{% endif %}
+      {% if page.end_time %}<p>{% trans "Ends" %}: {{ page.end_time|date:"DATETIME_FORMAT" }} {{ page.end_time|date:"T" }}</p>{% endif %}
+    {% endtimezone %}
     {% if page.venue %}<p>{% trans "Venue" %}: {{ page.venue }}</p>{% endif %}
   </div>
 {% endblock %}
