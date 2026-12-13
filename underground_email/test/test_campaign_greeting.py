@@ -7,10 +7,13 @@ summary after the subject line (the preview text). These tests check that a miss
 is left out altogether, both in the admin's preview and in the email that is sent.
 """
 
+import re
+
 from django.contrib.auth import get_user_model
 from django.template.loader import render_to_string
 from django.test import (
     RequestFactory,
+    SimpleTestCase,
     TestCase,
 )
 from wagtail.models import (
@@ -19,12 +22,17 @@ from wagtail.models import (
 )
 
 from underground_crm.models import PeopleFilter
+from underground_crm.test.verified_comments import VerifiedCommentMixin
+from underground_email import models as email_models
 from underground_email.models import (
     EmailCampaign,
     EmailSender,
     TemplatedGreeting,
 )
-from underground_email.tasks import _render_email_html
+from underground_email.tasks import (
+    _get_greeting_context,
+    _render_email_html,
+)
 
 GREETING_TEMPLATE = "Hi {{ preferred_or_first_name }},"
 RECIPIENT_FIRST_NAME = "Robin"
@@ -109,4 +117,31 @@ class CampaignOptionalTextTests(TestCase):
             without_greeting.count("<p>"),
             with_greeting.count("<p>") - 1,
             "Removing the greeting should remove its paragraph, rather than leave it empty.",
+        )
+
+
+TEMPLATE_VARIABLE_PATTERN = re.compile(r"\{\{\s*(\w+)\s*\}\}")
+
+
+class GreetingNameOptionsTests(VerifiedCommentMixin, SimpleTestCase):
+    def test_the_help_text_offers_exactly_the_names_given_to_the_greeting(self) -> None:
+        self.assert_claim_has_checkmark(
+            module=email_models,
+            declaration="help_text=_(",
+            after="class TemplatedGreeting(",
+            stems=("tasks.py", "_render_greeting"),
+        )
+        help_text = str(TemplatedGreeting._meta.get_field("greeting").help_text)
+        names_offered = set(TEMPLATE_VARIABLE_PATTERN.findall(help_text))
+        recipient = get_user_model()(
+            email="margaret.thompson@example.org", first_name="Margaret", last_name="Thompson"
+        )
+        names_provided = set(_get_greeting_context(recipient))
+
+        self.assertEqual(
+            names_offered,
+            names_provided,
+            "Staff write greetings using the names in the help text, so a name offered there "
+            "but not provided would render as nothing, and a name provided but not offered "
+            "would never be used.",
         )
