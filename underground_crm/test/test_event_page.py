@@ -10,13 +10,20 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory
 from wagtail.models import Page
+from wagtail.test.utils.form_data import (
+    nested_form_data,
+    streamfield,
+)
 
 from underground_crm.forms.event_guest import EventGuestForm
+from underground_crm.models.address import Address
 from underground_crm.models.pages import (
     EventGuest,
     EventPage,
+    EventPageForm,
 )
 from underground_crm.test.form_inputs import checkbox_input
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
 
@@ -167,3 +174,87 @@ class RecordRsvpEngagementTest(django.test.TestCase):
 
         engagement = Engagement.objects.get(person=placeholder, action_type=Engagement.RSVP)
         self.assertEqual(engagement.page_title, self.event_page.title)
+
+
+class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
+    """
+    The admin form of an EventPage offers its start time, end time and venue,
+    and collects the venue as a structured address (see EventPageForm) rather
+    than as a choice among every Address record.
+    """
+
+    def setUp(self):
+        self.editor = Person.objects.create_superuser(email="editor@example.com", password="pw")
+        self.venue = Address.objects.create(
+            line1="1 Example Street", city="Melbourne", state="VIC", postcode="3000"
+        )
+        self.event_page = EventPage(
+            title="Lunch",
+            slug="lunch",
+            start_time=datetime(2026, 12, 31, 12, 0, tzinfo=ZoneInfo("Australia/Melbourne")),
+            venue=self.venue,
+        )
+        Page.objects.get(id=1).add_child(instance=self.event_page)
+        self.form_class = EventPage.edit_handler.bind_to_model(EventPage).get_form_class()
+
+    def _form(self, **venue_components: str):
+        # A MultiWidget names its inputs <name>_<index>; see ADDRESS_COMPONENTS
+        # for the order, which ends with the hidden G-NAF ID.
+        components = {f"venue_address_{index}": "" for index in range(7)}
+        components.update(
+            {f"venue_address_{index}": value for index, value in venue_components.items()}
+        )
+        data = nested_form_data(
+            {
+                "title": "Lunch",
+                "slug": "lunch",
+                "start_time": "2026-12-31 12:00",
+                "end_time": "",
+                "intro": streamfield([]),
+                "body": streamfield([]),
+            }
+        )
+        data.update(components)
+        return self.form_class(
+            data,
+            instance=self.event_page,
+            for_user=self.editor,
+            parent_page=self.event_page.get_parent(),
+        )
+
+    def test_time_and_venue_are_offered(self):
+        self.assert_docstring_claim_has_checkmark(
+            documented=EventPageForm, name="EventPageForm", stems=("choice", "Address record")
+        )
+        form = self.form_class(instance=self.event_page, for_user=self.editor)
+        for name in ("start_time", "end_time", "venue_address"):
+            self.assertIn(name, form.fields, msg=f"{name} must be editable in the admin")
+        self.assertNotIn(
+            "venue",
+            form.fields,
+            msg="The venue must not be chosen from a list of every Address record",
+        )
+
+    def test_unchanged_venue_keeps_its_record(self):
+        form = self._form(**{"0": "1 Example Street", "3": "Melbourne", "4": "VIC", "5": "3000"})
+        self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
+        page = form.save()
+        self.assertEqual(page.venue_id, self.venue.pk)
+        self.assertEqual(Address.objects.count(), 1)
+
+    def test_changed_venue_saves_a_new_record_and_leaves_the_old_one(self):
+        self.assert_docstring_claim_has_checkmark(
+            documented=EventPageForm, name="EventPageForm", stems=("never alters",)
+        )
+        form = self._form(**{"0": "2 Other Road", "3": "Carlton", "4": "VIC", "5": "3053"})
+        self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
+        page = form.save()
+        self.assertNotEqual(page.venue_id, self.venue.pk)
+        self.assertEqual(page.venue.line1, "2 Other Road")
+        self.venue.refresh_from_db()
+        self.assertEqual(self.venue.line1, "1 Example Street")
+
+    def test_blank_venue_clears_it(self):
+        form = self._form()
+        self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
+        self.assertIsNone(form.save().venue)

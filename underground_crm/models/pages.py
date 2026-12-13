@@ -29,6 +29,7 @@ from wagtail.admin.forms import WagtailAdminPageForm
 from wagtail.admin.panels import (
     FieldPanel,
     InlinePanel,
+    MultiFieldPanel,
     ObjectList,
     TabbedInterface,
 )
@@ -73,6 +74,10 @@ from underground_crm.blocks import (
     registration_person_field_names,
 )
 from underground_crm.fields import DeclaredBlocksStreamField
+from underground_crm.forms.address import (
+    StructuredAddressField,
+    SubmittedAddress,
+)
 from underground_crm.image_alignment import (
     DEFAULT_IMAGE_ALIGNMENT,
     ImageAlignment,
@@ -1062,6 +1067,45 @@ class BlogPost(FeedChildPageMixin, UndergroundBasicPage):
         return posts
 
 
+class EventPageForm(PageWithMetadataForm):
+    """
+    Collects an EventPage's venue as a structured address, with the Addressr
+    autocomplete, rather than as a choice among every Address record ✅, most
+    of which belong to people. Saving the form links the page to its current
+    venue when the address is unchanged, and otherwise to a newly saved
+    Address, so editing a venue never alters a record that something else
+    links to ✅.
+    """
+
+    venue_address = StructuredAddressField(label=_("Venue"))
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.initial.setdefault("venue_address", self.instance.venue)
+
+    def save(self, commit=True):
+        self.instance.venue = self._resolve_venue(self.cleaned_data.get("venue_address"))
+        return super().save(commit=commit)
+
+    def _resolve_venue(self, submitted: SubmittedAddress | None) -> Address | None:
+        if submitted is None:
+            return None
+        candidate = Address.from_components(
+            line1=submitted.line1,
+            line2=submitted.line2,
+            line3=submitted.line3,
+            city=submitted.city,
+            state=submitted.state,
+            postcode=submitted.postcode,
+            gnaf_id=submitted.gnaf_id or None,
+        )
+        existing = self.instance.venue
+        if existing is not None and existing.is_equivalent(candidate):
+            return existing
+        candidate.save()
+        return candidate
+
+
 class EventPage(FeedChildPageMixin, FormPage):
     """
     An event page. Extends FormPage (rather than BasicPage) so staff can add
@@ -1098,7 +1142,17 @@ class EventPage(FeedChildPageMixin, FormPage):
     )
     capacity = models.PositiveIntegerField(null=True, blank=True)
 
+    base_form_class = EventPageForm
+
     content_panels = Page.content_panels + [
+        MultiFieldPanel(
+            [
+                FieldPanel("start_time"),
+                FieldPanel("end_time"),
+                FieldPanel("venue_address"),
+            ],
+            heading=_("Time and venue"),
+        ),
         FieldPanel("intro"),
         FieldPanel("body"),
         FieldPanel("tags_to_apply"),
