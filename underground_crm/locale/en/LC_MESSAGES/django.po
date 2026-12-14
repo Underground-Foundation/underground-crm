@@ -3,7 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: underground-crm\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-14 15:59+1100\n"
+"POT-Creation-Date: 2026-12-14 16:14+1100\n"
 "PO-Revision-Date: 2026-06-13 00:00+1000\n"
 "Last-Translator: Underground CRM Contributors\n"
 "Language-Team: English <LL@li.org>\n"
@@ -41,7 +41,7 @@ msgstr ""
 msgid "Name"
 msgstr ""
 
-#: admin.py:368 models/filter.py:131 models/pages.py:696
+#: admin.py:368 models/filter.py:131 models/pages.py:698
 msgid "Membership"
 msgstr ""
 
@@ -49,7 +49,7 @@ msgstr ""
 msgid "Contact"
 msgstr ""
 
-#: admin.py:384 forms/registration.py:319 models/pages.py:477
+#: admin.py:384 forms/registration.py:319 models/pages.py:479
 msgid "Address"
 msgstr ""
 
@@ -94,7 +94,7 @@ msgstr ""
 msgid "Last interaction"
 msgstr ""
 
-#: admin.py:674 models/pages.py:476
+#: admin.py:674 models/pages.py:478
 #: templates/admin/underground_crm/peoplefilter/evaluate.html:34
 msgid "Email"
 msgstr ""
@@ -273,7 +273,7 @@ msgstr ""
 msgid "This account has been deactivated."
 msgstr ""
 
-#: forms/event_guest.py:21 models/pages.py:1318
+#: forms/event_guest.py:21 models/pages.py:1339
 msgid "How many guests will be accompanying you?"
 msgstr ""
 
@@ -802,95 +802,95 @@ msgstr ""
 msgid "notes"
 msgstr ""
 
-#: models/pages.py:106
+#: models/pages.py:108
 msgid "Full width"
 msgstr ""
 
-#: models/pages.py:107
+#: models/pages.py:109
 msgid "Left aligned"
 msgstr ""
 
-#: models/pages.py:108
+#: models/pages.py:110
 msgid "Right aligned"
 msgstr ""
 
-#: models/pages.py:109
+#: models/pages.py:111
 msgid "Half width"
 msgstr ""
 
-#: models/pages.py:155
+#: models/pages.py:157
 msgid "Search image"
 msgstr ""
 
-#: models/pages.py:166
+#: models/pages.py:168
 msgid "Open Graph type override"
 msgstr ""
 
-#: models/pages.py:168
+#: models/pages.py:170
 msgid ""
 "Override the 'og:type' meta value (see https://ogp.me/#types for valid "
 "values). Leave blank to use this page type's default."
 msgstr ""
 
-#: models/pages.py:203
+#: models/pages.py:205
 msgid "Include in sitemap"
 msgstr ""
 
-#: models/pages.py:204
+#: models/pages.py:206
 msgid ""
 "Whether this page is listed in the sitemap.xml offered to search engines."
 msgstr ""
 
-#: models/pages.py:215
+#: models/pages.py:217
 msgid "Cache TTL override (seconds)"
 msgstr ""
 
-#: models/pages.py:217
+#: models/pages.py:219
 msgid ""
 "Override the automatically calculated cache duration in seconds. Setting "
 "this to 0 will disable caching entirely. Leave blank to use the calculated "
 "value."
 msgstr ""
 
-#: models/pages.py:308
+#: models/pages.py:310
 msgid "Publication time"
 msgstr ""
 
-#: models/pages.py:309
+#: models/pages.py:311
 msgid "Expiration time"
 msgstr ""
 
-#: models/pages.py:311
+#: models/pages.py:313
 msgid "Calculated cache time (seconds)"
 msgstr ""
 
-#: models/pages.py:337
+#: models/pages.py:339
 msgid "Rich Text"
 msgstr ""
 
-#: models/pages.py:343
+#: models/pages.py:345
 msgid "Raw HTML"
 msgstr ""
 
-#: models/pages.py:345
+#: models/pages.py:347
 msgid ""
 "Paste raw HTML directly. Useful for migrating existing content or embedding "
 "custom markup."
 msgstr ""
 
-#: models/pages.py:365
+#: models/pages.py:367
 msgid "Image"
 msgstr ""
 
-#: models/pages.py:369
+#: models/pages.py:371
 msgid "Blockquote"
 msgstr ""
 
-#: models/pages.py:396
+#: models/pages.py:398
 msgid "Show slug as breadcrumb"
 msgstr ""
 
-#: models/pages.py:398
+#: models/pages.py:400
 msgid ""
 "If disabled (the default), the pages beneath this one are addressed directly "
 "beneath this page's own parent, so their URLs omit this page's slug — the "
@@ -898,198 +898,199 @@ msgid ""
 "beneath this page's own URL as usual."
 msgstr ""
 
-#: models/pages.py:416 models/pages.py:621 models/pages.py:715
-#: models/pages.py:792 models/pages.py:936 models/pages.py:1060
-#: models/pages.py:1235
+#: models/pages.py:418 models/pages.py:623 models/pages.py:717
+#: models/pages.py:794 models/pages.py:938 models/pages.py:1062
+#: models/pages.py:1250
 msgid "Content"
 msgstr ""
 
-#: models/pages.py:417 models/pages.py:622 models/pages.py:716
-#: models/pages.py:793 models/pages.py:937 models/pages.py:1061
-#: models/pages.py:1236
+#: models/pages.py:419 models/pages.py:624 models/pages.py:718
+#: models/pages.py:795 models/pages.py:939 models/pages.py:1063
+#: models/pages.py:1251
 msgid "Metadata"
 msgstr ""
 
-#: models/pages.py:418 models/pages.py:623 models/pages.py:717
-#: models/pages.py:794 models/pages.py:938 models/pages.py:1062
-#: models/pages.py:1237
+#: models/pages.py:420 models/pages.py:625 models/pages.py:719
+#: models/pages.py:796 models/pages.py:940 models/pages.py:1064
+#: models/pages.py:1252
 msgid "Visibility"
 msgstr ""
 
-#: models/pages.py:423 models/pages.py:799
+#: models/pages.py:425 models/pages.py:801
 msgid "Basic Page"
 msgstr ""
 
-#: models/pages.py:470
+#: models/pages.py:472
 msgid "Checkbox"
 msgstr ""
 
-#: models/pages.py:471
+#: models/pages.py:473
 msgid "Checkboxes"
 msgstr ""
 
-#: models/pages.py:472
+#: models/pages.py:474
 msgid "Radio buttons"
 msgstr ""
 
-#: models/pages.py:473
+#: models/pages.py:475
 msgid "Drop-down list"
 msgstr ""
 
-#: models/pages.py:474
+#: models/pages.py:476
 msgid "Text"
 msgstr ""
 
-#: models/pages.py:475
+#: models/pages.py:477
 msgid "Multi-line text"
 msgstr ""
 
-#: models/pages.py:478
+#: models/pages.py:480
 msgid "Integer"
 msgstr ""
 
-#: models/pages.py:479
+#: models/pages.py:481
 msgid "Decimal"
 msgstr ""
 
-#: models/pages.py:480
+#: models/pages.py:482
 msgid "Float"
 msgstr ""
 
-#: models/pages.py:481
+#: models/pages.py:483
 msgid "URL"
 msgstr ""
 
-#: models/pages.py:482
+#: models/pages.py:484
 msgid "Date"
 msgstr ""
 
-#: models/pages.py:483
+#: models/pages.py:485
 msgid "Time"
 msgstr ""
 
-#: models/pages.py:484
+#: models/pages.py:486
 msgid "Date and time"
 msgstr ""
 
-#: models/pages.py:610
+#: models/pages.py:612
 msgid "Tags to apply on submission"
 msgstr ""
 
-#: models/pages.py:611
+#: models/pages.py:613
 msgid ""
 "Applied to the submitting Person's record. Authenticated submissions only."
 msgstr ""
 
-#: models/pages.py:628
+#: models/pages.py:630
 msgid "Form Page"
 msgstr ""
 
-#: models/pages.py:691
+#: models/pages.py:693
 msgid "Tags to apply on registration"
 msgstr ""
 
-#: models/pages.py:692
+#: models/pages.py:694
 msgid "Applied to the registering Person's record."
 msgstr ""
 
-#: models/pages.py:702
+#: models/pages.py:704
 msgid ""
 "Granted to the registering Person on submission, unless they already hold "
 "one of this type (active or not)."
 msgstr ""
 
-#: models/pages.py:722
+#: models/pages.py:724
 msgid "Registration Page"
 msgstr ""
 
-#: models/pages.py:781
+#: models/pages.py:783
 msgid "Show the table-of-contents sidebar for this page."
 msgstr ""
 
-#: models/pages.py:782
+#: models/pages.py:784
 msgid "Show table of contents"
 msgstr ""
 
-#: models/pages.py:904
+#: models/pages.py:906
 msgid "Newest first (blog)"
 msgstr ""
 
-#: models/pages.py:905
+#: models/pages.py:907
 msgid "Soonest first, upcoming only (events)"
 msgstr ""
 
-#: models/pages.py:912
+#: models/pages.py:914
 msgid "Number of items to display per page."
 msgstr ""
 
-#: models/pages.py:919
+#: models/pages.py:921
 msgid ""
 "Newest first lists items by publication date, like a blog. Soonest first "
 "lists only items dated in the future, like an events calendar."
 msgstr ""
 
-#: models/pages.py:929
+#: models/pages.py:931
 msgid "External feed subscriptions"
 msgstr ""
 
-#: models/pages.py:930
+#: models/pages.py:932
 msgid "Subscription"
 msgstr ""
 
-#: models/pages.py:943
+#: models/pages.py:945
 msgid "Feed Page"
 msgstr ""
 
-#: models/pages.py:1044 models/pages.py:1055
+#: models/pages.py:1046 models/pages.py:1057
 msgid "Author"
 msgstr ""
 
-#: models/pages.py:1092 templates/underground_crm/event_page.html:42
+#: models/pages.py:1103
 msgid "Venue"
 msgstr ""
 
-#: models/pages.py:1182
+#: models/pages.py:1197
 msgid "Start time"
 msgstr ""
 
-#: models/pages.py:1184
+#: models/pages.py:1199
 msgid ""
 "The date and time on the clocks at the venue, in the event's time zone "
-"(below). Neither your browser's time zone nor the one in your account "
-"settings changes how this is read."
+"(below). The time zone in your account settings doesn't change how this is "
+"read."
 msgstr ""
 
-#: models/pages.py:1192
+#: models/pages.py:1206
 msgid "End time"
 msgstr ""
 
-#: models/pages.py:1193
+#: models/pages.py:1207
 msgid "Like the start time, this is read in the event's time zone."
 msgstr ""
 
-#: models/pages.py:1198
+#: models/pages.py:1212
 msgid "Time zone"
 msgstr ""
 
-#: models/pages.py:1200
+#: models/pages.py:1214
 msgid ""
-"Where the event is held. Visitors see the start and end times in this time "
-"zone, with its abbreviation, wherever they are. Changing it keeps the times "
-"that you typed, which then name different moments."
+"Where the event is held, which starts as the time zone in your account "
+"settings. Visitors see the start and end times in this time zone, with its "
+"abbreviation, wherever they are. Changing it keeps the times that you typed, "
+"which then name different moments."
 msgstr ""
 
-#: models/pages.py:1211
+#: models/pages.py:1226
 msgid ""
 "This is updated automatically. It is only defined as a field so we can "
 "migrate legacy events seamlessly."
 msgstr ""
 
-#: models/pages.py:1226
+#: models/pages.py:1241
 msgid "Time and venue"
 msgstr ""
 
-#: models/pages.py:1317
+#: models/pages.py:1338
 msgid "Extra guests"
 msgstr ""
 
@@ -1863,15 +1864,15 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: templates/underground_crm/event_page.html:43
+#: templates/underground_crm/event_page.html:47
 msgid "Capacity"
 msgstr ""
 
-#: templates/underground_crm/event_page.html:45
+#: templates/underground_crm/event_page.html:49
 msgid "RSVP"
 msgstr ""
 
-#: templates/underground_crm/event_page.html:46
+#: templates/underground_crm/event_page.html:50
 msgid "Will you be joining us?"
 msgstr ""
 

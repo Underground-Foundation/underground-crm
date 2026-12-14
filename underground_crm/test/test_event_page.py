@@ -23,6 +23,7 @@ from wagtail.test.utils.form_data import (
     nested_form_data,
     streamfield,
 )
+from wagtail.users.models import UserProfile
 
 from underground_crm.formats.en_AU import formats as en_au_formats
 from underground_crm.forms.event_guest import EventGuestForm
@@ -333,6 +334,57 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         )
         self.assertFalse(form.is_valid())
         self.assertIn("start_time", form.errors)
+
+    def _add_form_for_editor_in(self, editors_time_zone: str):
+        """The form that Wagtail shows for adding an event, to an editor who chose
+        editors_time_zone in their account settings ("" for none)."""
+        profile = UserProfile.get_for_user(self.editor)
+        profile.current_time_zone = editors_time_zone
+        profile.save()
+        new_event = EventPage(title="Branch meeting")
+        return self.form_class(
+            instance=new_event, for_user=self.editor, parent_page=self.event_page.get_parent()
+        )
+
+    def test_new_event_is_offered_the_editors_own_time_zone(self):
+        self.assert_claim_has_checkmark(
+            module=pages,
+            declaration='self.initial["time_zone"] = get_editors_time_zone(self.for_user)',
+            stems=("editor", "TIME_ZONE"),
+        )
+        editors_time_zone = random.choice(
+            [name for name in AUSTRALIAN_TIME_ZONES if name != settings.TIME_ZONE]
+        )
+        form = self._add_form_for_editor_in(editors_time_zone)
+        self.assertEqual(
+            form["time_zone"].value(),
+            editors_time_zone,
+            msg="An editor's account settings, not the site's TIME_ZONE, give a new event's "
+            "time zone",
+        )
+
+    def test_new_event_falls_back_to_the_sites_time_zone_for_an_editor_without_one(self):
+        form = self._add_form_for_editor_in("")
+        self.assertEqual(
+            form["time_zone"].value(),
+            settings.TIME_ZONE,
+            msg="Wagtail reads an editor who has chosen no time zone as being in TIME_ZONE",
+        )
+
+    def test_existing_event_keeps_its_own_time_zone(self):
+        editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
+        self.event_page.time_zone = events_time_zone.key
+        profile = UserProfile.get_for_user(self.editor)
+        profile.current_time_zone = editors_time_zone.key
+        profile.save()
+
+        form = self.form_class(instance=self.event_page, for_user=self.editor)
+
+        self.assertEqual(
+            form["time_zone"].value(),
+            events_time_zone.key,
+            msg="Opening an event must not move it into the time zone of whoever edits it",
+        )
 
     def test_unknown_time_zone_is_rejected(self):
         form = self._form(time_zone="Australia/Fitzroy")

@@ -96,6 +96,19 @@ restricting too much to superusers, as this leads to the role being granted to t
 - Money fields use `django-money` (`MoneyField`), default currency AUD.
 - All timestamps are `DateTimeField` with `USE_TZ = True` (Australia/Melbourne).
 
+## Ask, don't guess
+
+Never guess something that the user can tell us. If a form needs a value that the user knows
+(an event's time zone, say), the form must ask for that value, offering a sensible default
+that the user can see and change: for an event's time zone, the time zone in the staff
+member's account settings. Don't infer such a value behind the user's back, whether from the
+browser, the request or anything else.
+
+A date and time without a time zone is a "naïve" time. Prose (comments, docstrings, test
+messages, help text and documentation) spells it "naïve", with the diaeresis. Code keeps to
+ASCII and spells it "naive", as in `NaiveDateTimeField` and Django's `timezone.make_naive`.
+Never call such a time a "wall time" or a "wall-clock time".
+
 ## Internationalization
 All strings being presented to users should be sent for translation. This is supported in
 Django templates and in Python code (`from django.utils.translation import gettext_lazy as _`).

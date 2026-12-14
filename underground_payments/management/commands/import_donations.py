@@ -21,7 +21,7 @@ The people's donation totals (donations_count, donations_amount, etc.) are left 
 import_people_csv set them from the legacy CRM's own totals, which count transactions
 this command cannot attribute to anyone.
 
-The export's naive timestamps are read in LEGACY_SOURCE_TIMEZONE, or TIME_ZONE if that
+The export's naïve timestamps are read in LEGACY_SOURCE_TIMEZONE, or TIME_ZONE if that
 is unset.
 """
 

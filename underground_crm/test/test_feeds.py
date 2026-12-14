@@ -343,7 +343,7 @@ class EventFeedTest(TestCase):
 
 class UpcomingEventSelectorTest(TestCase):
     """EventPage.upcoming() with an explicit reference time, so no assertion
-    here depends on the wall clock."""
+    here depends on the current time."""
 
     REFERENCE_TIME = datetime.datetime(2026, 7, 1, 18, 0, tzinfo=datetime.timezone.utc)
 
@@ -565,7 +565,7 @@ class ExternalFeedSubscriptionTest(LiveServerTestCase):
 
 class SoonestFirstExternalItemTest(TestCase):
     """Merging external items into an events (soonest-first) FeedPage, using
-    feed_items(at=...) so no assertion depends on the wall clock. The parsed
+    feed_items(at=...) so no assertion depends on the current time. The parsed
     entries are planted directly in the fetched-feed cache — exactly where a
     real fetch would have put them — so no network access is involved."""
 

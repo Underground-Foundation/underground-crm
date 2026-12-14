@@ -21,7 +21,7 @@ class NoneLogicFilterTest(VerifiedCommentMixin, django.test.TestCase):
     none of the group's conditions: for instance, a mailing list that leaves
     out everyone who marked our emails as spam or asked not to be contacted.
 
-    A naive negation of the group's combined Q would only negate the one
+    A naïve negation of the group's combined Q would only negate the one
     joined tag row that matched, so a person carrying the spam tag alongside
     another tag would still slip through via the other tag's join row. These
     tests exercise that case directly rather than trusting the implementation.

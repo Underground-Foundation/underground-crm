@@ -21,7 +21,7 @@ class ExcludeTagFilterTest(VerifiedCommentMixin, django.test.TestCase):
     Filter excludes everyone carrying a given tag (e.g. an email opt-in
     list minus everyone tagged "Do not contact").
 
-    A naive ``~Q(tags__name=value)`` would only negate the one joined tag
+    A naïve ``~Q(tags__name=value)`` would only negate the one joined tag
     row that matched, so a person carrying the excluded tag alongside
     another tag would still slip through via their other tag's join row.
     These tests exercise that distinction directly rather than trusting it

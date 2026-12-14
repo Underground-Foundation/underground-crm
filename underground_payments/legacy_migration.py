@@ -118,7 +118,7 @@ CSV_TRANSACTION_KEY_COLUMN = "transaction_key"
 
 # The status of a transaction whose money was received (and not refunded).
 SUCCEEDED_STATUS = "succeeded"
-# The export's timestamps are naive local times, e.g. "06/30/2025  3:05 PM", whose runs
+# The export's timestamps are naïve local times, e.g. "06/30/2025  3:05 PM", whose runs
 # of spaces are collapsed before parsing.
 _CSV_DATETIME_FORMAT = "%m/%d/%Y %I:%M %p"
 
@@ -145,7 +145,7 @@ class LegacyDonation:
 
 
 def parse_csv_datetime(text: str, time_zone: datetime.tzinfo) -> Optional[datetime.datetime]:
-    """An aware datetime from one of the export's naive local times, or None if blank."""
+    """An aware datetime from one of the export's naïve local times, or None if blank."""
     text = " ".join(text.split())
     if not text:
         return None
@@ -159,7 +159,7 @@ def read_donations(
     Every transaction in a financial transactions CSV, whatever its status, together with
     the number of rows skipped because they have no transaction ID or amount.
 
-    The export's naive timestamps are read as local times in time_zone.
+    The export's naïve timestamps are read as local times in time_zone.
     """
     donations = []
     skipped_row_count = 0
@@ -294,7 +294,7 @@ RECURRING_CSV_NEXT_PAYMENT_COLUMN = "next_payment_date"
 _FREQUENCY_PATTERN = re.compile(
     r"^every (?P<count>\d+) (?P<interval>day|week|month|year)s?$", re.IGNORECASE
 )
-# The CSV's timestamps are naive UTC times, with or without microseconds, e.g.
+# The CSV's timestamps are naïve UTC times, with or without microseconds, e.g.
 # "2026-10-15 07:51:21" or "2025-12-15 07:50:11.222649".
 _RECURRING_CSV_DATETIME_FORMATS = ("%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S")
 

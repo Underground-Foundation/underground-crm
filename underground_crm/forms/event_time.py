@@ -20,7 +20,7 @@ def get_time_zone_choices() -> list[tuple[str, str]]:
     return [(name, name) for name in sorted(zoneinfo.available_timezones())]
 
 
-class WallClockDateTimeField(forms.DateTimeField):
+class NaiveDateTimeField(forms.DateTimeField):
     """
     A DateTimeField whose value has no time zone: the date and time exactly as they were typed
     (✅), whatever time zone is current.
@@ -37,7 +37,7 @@ class WallClockDateTimeField(forms.DateTimeField):
         return timezone.make_naive(parsed, datetime.UTC)
 
     @classmethod
-    def replace(cls, generated: forms.DateTimeField) -> "WallClockDateTimeField":
+    def replace(cls, generated: forms.DateTimeField) -> "NaiveDateTimeField":
         """Make a field with the label, help text, widget and requirement of a generated one."""
         return cls(
             required=generated.required,
@@ -48,15 +48,15 @@ class WallClockDateTimeField(forms.DateTimeField):
 
 
 def place_in_time_zone(
-    *, wall_clock: datetime.datetime, time_zone: zoneinfo.ZoneInfo
+    *, naive_time: datetime.datetime, time_zone: zoneinfo.ZoneInfo
 ) -> datetime.datetime:
     """
     Attach a time zone to a date and time that are read from its clocks. Raises a
     ValidationError for a time that those clocks skip, or show twice, when daylight saving
     starts or ends (✅), since nobody could tell which moment was meant.
     """
-    earlier = wall_clock.replace(tzinfo=time_zone, fold=0)
-    later = wall_clock.replace(tzinfo=time_zone, fold=1)
+    earlier = naive_time.replace(tzinfo=time_zone, fold=0)
+    later = naive_time.replace(tzinfo=time_zone, fold=1)
     if earlier.utcoffset() != later.utcoffset():
         raise forms.ValidationError(
             _(
@@ -64,6 +64,6 @@ def place_in_time_zone(
                 "skipped or shown twice. Please choose another time."
             ),
             code="ambiguous_or_imaginary",
-            params={"time_zone": time_zone.key, "time": wall_clock.strftime("%H:%M")},
+            params={"time_zone": time_zone.key, "time": naive_time.strftime("%H:%M")},
         )
     return earlier
