@@ -1242,6 +1242,12 @@ class EventPage(FeedChildPageMixin, FormPage):
         return zoneinfo.ZoneInfo(self.time_zone)
 
     @property
+    def time_zone_name(self) -> str:
+        """The name of the time zone as visitors read it, with spaces where its key has
+        underscores, so that "Australia/Lord_Howe" is "Australia/Lord Howe"."""
+        return self.time_zone.replace("_", " ")
+
+    @property
     def local_start_time(self) -> datetime.datetime | None:
         """The start time as the clocks at the venue show it."""
         if self.start_time is None:

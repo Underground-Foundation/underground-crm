@@ -153,6 +153,9 @@ PHONE_REGION = "AU"
 DEFAULT_COUNTRY = PHONE_REGION  # Used for signup forms
 TIME_ZONE = "Australia/Melbourne"
 USE_I18N = True
+# Formats that replace some of Django's own for the site's language; see
+# underground_crm/formats/en_AU/formats.py.
+FORMAT_MODULE_PATH = ["underground_crm.formats"]
 USE_TZ = True
 
 STATIC_URL = "/static/"

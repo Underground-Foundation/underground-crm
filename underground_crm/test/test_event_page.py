@@ -11,7 +11,10 @@ from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.test import RequestFactory
-from django.utils import timezone
+from django.utils import (
+    formats,
+    timezone,
+)
 from wagtail.models import (
     Page,
     Site,
@@ -21,20 +24,23 @@ from wagtail.test.utils.form_data import (
     streamfield,
 )
 
+from underground_crm.formats.en_AU import formats as en_au_formats
 from underground_crm.forms.event_guest import EventGuestForm
-from underground_crm.models.address import Address
 from underground_crm.models import pages
+from underground_crm.models.address import Address
 from underground_crm.models.pages import (
     EventGuest,
     EventPage,
     EventPageForm,
     FeedPage,
 )
+from underground_crm.test.form_inputs import checkbox_input
 from underground_crm.test.forms.test_event_time import (
     AUSTRALIAN_TIME_ZONES,
+    MELBOURNE,
+    REPEATED_IN_MELBOURNE,
     SKIPPED_IN_MELBOURNE,
 )
-from underground_crm.test.form_inputs import checkbox_input
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
@@ -334,7 +340,7 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         self.assertIn("time_zone", form.errors)
 
 
-class EventPageRenderingTest(django.test.TestCase):
+class EventPageRenderingTest(VerifiedCommentMixin, django.test.TestCase):
     def setUp(self):
         self.events = FeedPage(title="Events", slug="events")
         Site.objects.get(is_default_site=True).root_page.add_child(instance=self.events)
@@ -353,12 +359,138 @@ class EventPageRenderingTest(django.test.TestCase):
 
         response = self.client.get(event_page.url)
 
-        self.assertContains(response, start.strftime("%Z"))
         self.assertContains(
             response,
-            "noon",
+            start.strftime("%Z"),
+        )
+        self.assertContains(
+            response,
+            f'<small class="event-time-zone text-muted">({events_time_zone.key})</small>',
+            html=True,
+            msg_prefix="The time zone is named in full, which says whether daylight saving "
+            "applies there",
+        )
+        self.assertContains(
+            response,
+            "12:00pm",
             msg_prefix="The event starts at noon by the clocks at the venue",
         )
+
+    def test_underscores_of_a_time_zone_are_written_as_spaces(self):
+        lord_howe = ZoneInfo("Australia/Lord_Howe")
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=lord_howe)
+        event_page = self._add_event(start=start, end=start + timedelta(hours=random.randint(1, 8)))
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, lord_howe.key.replace("_", " "))
+        self.assertNotContains(response, lord_howe.key)
+
+    def test_noon_is_written_as_a_time(self):
+        self.assert_claim_has_checkmark(
+            module=en_au_formats, declaration="TWELVE_HOUR_TIME =", stems=("noon", "12:00pm")
+        )
+        start = datetime(2026, 11, 14, 12, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        event_page = self._add_event(start=start, end=start + timedelta(hours=random.randint(1, 8)))
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, "12:00pm")
+        self.assertNotContains(response, "noon")
+        self.assertNotContains(response, "p.m.")
+
+    def _add_event(
+        self, *, start: datetime, end: datetime, capacity: int | None = None
+    ) -> EventPage:
+        event_page = EventPage(
+            title="State conference",
+            slug="state-conference",
+            start_time=start,
+            end_time=end,
+            time_zone=start.tzinfo.key,
+            capacity=capacity,
+        )
+        self.events.add_child(instance=event_page)
+        return event_page
+
+    def test_time_zone_of_an_event_is_named_once(self):
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        end = start + timedelta(days=random.randint(0, 3), hours=8)
+        event_page = self._add_event(start=start, end=end)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(
+            response,
+            start.strftime("%Z"),
+            count=1,
+            msg_prefix="The start and end share an abbreviation, which follows the end alone",
+        )
+
+    def test_time_zone_is_named_at_both_ends_when_the_clocks_change_during_the_event(self):
+        # The event runs from the day before Melbourne's clocks go back to the day after.
+        start = (REPEATED_IN_MELBOURNE - timedelta(days=1)).replace(tzinfo=MELBOURNE)
+        end = (REPEATED_IN_MELBOURNE + timedelta(days=1)).replace(tzinfo=MELBOURNE)
+        self.assertNotEqual(start.strftime("%Z"), end.strftime("%Z"))
+        event_page = self._add_event(start=start, end=end)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, start.strftime("%Z"))
+        self.assertContains(response, end.strftime("%Z"))
+
+    def test_end_of_an_event_on_one_day_is_shown_without_its_date(self):
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        end = start + timedelta(hours=random.randint(1, 8))
+        event_page = self._add_event(start=start, end=end)
+        self.assertFalse(event_page.is_multi_day)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, formats.date_format(end, "TIME_FORMAT"))
+        self.assertNotContains(
+            response,
+            formats.date_format(end, "DATETIME_FORMAT"),
+            msg_prefix="The end's date would only repeat the start's",
+        )
+
+    def test_end_of_an_event_over_several_days_is_shown_with_its_date(self):
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        end = start + timedelta(days=random.randint(1, 3), hours=8)
+        event_page = self._add_event(start=start, end=end)
+        self.assertTrue(event_page.is_multi_day)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(response, formats.date_format(end, "DATETIME_FORMAT"))
+
+    def test_capacity_is_shown(self):
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        capacity = random.randint(20, 500)
+        event_page = self._add_event(start=start, end=start + timedelta(hours=8), capacity=capacity)
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(
+            response, f'<p class="event-capacity">Capacity: {capacity}</p>', html=True
+        )
+
+    def test_login_notice_follows_the_invitation_to_rsvp(self):
+        start = datetime(2026, 11, 14, 9, 0, tzinfo=ZoneInfo(random.choice(AUSTRALIAN_TIME_ZONES)))
+        event_page = self._add_event(start=start, end=start + timedelta(hours=8))
+        invitation = "Will you be joining us?"
+        login_notice = "You are not logged in."
+
+        response = self.client.get(event_page.url)
+
+        self.assertContains(
+            response,
+            login_notice,
+            count=1,
+            msg_prefix="The notice is moved from the top of the form, not repeated",
+        )
+        html = response.content.decode()
+        self.assertLess(html.index(invitation), html.index(login_notice))
 
 
 class EventPageStartTest(django.test.TestCase):

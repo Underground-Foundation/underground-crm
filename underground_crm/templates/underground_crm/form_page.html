@@ -32,13 +32,10 @@
         Anonymous visitors are asked for their name and email address (see
         FormSubmissionForm), which a logged-in visitor never sees, so this
         tells them why. RegistrationPage empties this block because it shows
-        its own, fuller notice with login and signup buttons.
+        its own, fuller notice with login and signup buttons, and EventPage
+        because it shows this notice after its details, just ahead of those fields.
       {% endcomment %}
-      {% block login_notice %}
-        {% if not user.is_authenticated %}
-          <p class="alert alert-secondary" role="note">{% trans "You are not logged in." %}</p>
-        {% endif %}
-      {% endblock %}
+      {% block login_notice %}{% include "underground_crm/includes/login_notice.html" %}{% endblock %}
       {# Fields that a page's form draws ahead of the body, such as SubscriptionPage's checkboxes. #}
       {% block before_form_fields %}{% endblock %}
       {% block form_fields %}
