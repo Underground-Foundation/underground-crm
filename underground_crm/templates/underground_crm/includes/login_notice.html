@@ -1,0 +1,4 @@
+{% load i18n %}
+{% if not user.is_authenticated %}
+  <p class="alert alert-secondary" role="note">{% trans "You are not logged in." %}</p>
+{% endif %}

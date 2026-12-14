@@ -19,7 +19,7 @@ with get_or_create, so re-running the import never creates duplicates.
 Each Person's created_at is set from the legacy "created_at" column (an
 American-format local time such as "04/14/2016  3:41 PM") so member-tenure and
 cohort reporting reflect when the person actually joined rather than when this
-import ran. Those naive timestamps are read in Australia/Melbourne by default;
+import ran. Those naïve timestamps are read in Australia/Melbourne by default;
 set LEGACY_SOURCE_TIMEZONE to import an export produced in another region.
 
 Optional flags:
@@ -118,7 +118,7 @@ _LEGACY_API_TOKEN = require_env("LEGACY_API_TOKEN")
 _LEGACY_USER_AGENT = require_env("LEGACY_USER_AGENT")
 _LEGACY_ADMIN_COOKIE_FILE = require_env("LEGACY_ADMIN_COOKIE_FILE")
 
-# The legacy CRM exports timestamps as naive local wall-clock times with no
+# The legacy CRM exports timestamps as naïve local times with no
 # offset (e.g. "04/14/2016  3:41 PM"). They are read as times in this IANA zone
 # before being stored as aware datetimes. It defaults to the party's own
 # timezone; set LEGACY_SOURCE_TIMEZONE when importing an export that was produced
@@ -128,7 +128,7 @@ _DEFAULT_LEGACY_SOURCE_TIMEZONE = "Australia/Melbourne"
 
 
 def get_legacy_source_timezone() -> ZoneInfo:
-    """Return the timezone the legacy export's naive timestamps are expressed in."""
+    """Return the timezone the legacy export's naïve timestamps are expressed in."""
     name = (
         os.environ.get(_LEGACY_SOURCE_TIMEZONE_ENV_VAR, "").strip()
         or _DEFAULT_LEGACY_SOURCE_TIMEZONE
@@ -173,7 +173,7 @@ def _parse_datetime(value, *, local_timezone: Optional[ZoneInfo] = None):
     """Parse a date/time string from the legacy CSV into an aware datetime, or None.
 
     A value that carries no timezone offset — the usual case for this export — is
-    read as a wall-clock time in ``local_timezone``, which defaults to the legacy
+    read as a naïve time in ``local_timezone``, which defaults to the legacy
     source timezone (see :func:`get_legacy_source_timezone`).
     """
     if not value:
@@ -680,7 +680,7 @@ def parse_legacy_created_at(row: dict) -> Optional[datetime]:
     """Return the moment this person was first recorded in the legacy CRM, or None.
 
     The legacy export carries it in the ``created_at`` column as an
-    American-format local wall-clock time, e.g. "04/14/2016  3:41 PM". It is
+    American-format naïve local time, e.g. "04/14/2016  3:41 PM". It is
     read in the legacy source timezone (see :func:`get_legacy_source_timezone`).
     """
     return _parse_datetime(row.get(_LEGACY_CREATED_AT_COLUMN, ""))

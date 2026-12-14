@@ -304,7 +304,7 @@ class EventFeedTest(TestCase):
         venue = Address.objects.create(
             line1="12 Hope Street", city="Fitzroy", state="VIC", postcode="3065"
         )
-        self._add_event(
+        event = self._add_event(
             title="Volunteer training night",
             starts_in_days=DAYS_UNTIL_SOON_EVENT,
             venue=venue,
@@ -320,6 +320,11 @@ class EventFeedTest(TestCase):
             "must be part of the description.",
         )
         self.assertIn("12 Hope Street", description)
+        self.assertIn(
+            event.local_start_time.strftime("%Z"),
+            description,
+            "The start time must name the event's time zone, which the reader may not share.",
+        )
 
     def test_event_index_page_renders_upcoming_events(self) -> None:
         self._add_event(title="Volunteer training night", starts_in_days=DAYS_UNTIL_SOON_EVENT)
@@ -338,7 +343,7 @@ class EventFeedTest(TestCase):
 
 class UpcomingEventSelectorTest(TestCase):
     """EventPage.upcoming() with an explicit reference time, so no assertion
-    here depends on the wall clock."""
+    here depends on the current timezone."""
 
     REFERENCE_TIME = datetime.datetime(2026, 7, 1, 18, 0, tzinfo=datetime.timezone.utc)
 
@@ -560,7 +565,7 @@ class ExternalFeedSubscriptionTest(LiveServerTestCase):
 
 class SoonestFirstExternalItemTest(TestCase):
     """Merging external items into an events (soonest-first) FeedPage, using
-    feed_items(at=...) so no assertion depends on the wall clock. The parsed
+    feed_items(at=...) so no assertion depends on the current timezone. The parsed
     entries are planted directly in the fetched-feed cache — exactly where a
     real fetch would have put them — so no network access is involved."""
 

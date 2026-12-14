@@ -848,7 +848,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
 
 
 # The legacy CRM writes the date a person was first recorded as an American-format
-# (month/day/year) local wall-clock time with no offset, and the loader has to
+# (month/day/year) naïve time, and the loader has to
 # reconstruct the absolute instant. This is the exact shape seen in a real export,
 # down to the two spaces the legacy system puts between the date and the time.
 LEGACY_CREATED_AT_CELL = "04/14/2016  3:41 PM"
@@ -865,7 +865,7 @@ OVERSEAS_TIMEZONE_NAME = "America/New_York"
 
 
 class GetLegacySourceTimezoneTest(unittest.TestCase):
-    """The zone that the legacy export's naive timestamps are interpreted in is a
+    """The zone that the legacy export's naïve timestamps are interpreted in is a
     deployment choice: it defaults to the party's own zone but must be overridable
     for an import of another organisation's data."""
 
@@ -924,7 +924,7 @@ class ParseLegacyCreatedAtTest(unittest.TestCase):
             "raising, so the import is not aborted for it.",
         )
 
-    def test_interprets_the_same_wall_clock_time_in_the_configured_timezone(self):
+    def test_interprets_the_same_naive_time_in_the_configured_timezone(self):
         with mock.patch.dict(os.environ, {_LEGACY_SOURCE_TIMEZONE_ENV_VAR: OVERSEAS_TIMEZONE_NAME}):
             parsed = parse_legacy_created_at({"created_at": LEGACY_CREATED_AT_CELL})
 
@@ -939,8 +939,7 @@ class ParseLegacyCreatedAtTest(unittest.TestCase):
         self.assertEqual(
             parsed,
             expected,
-            msg="With the source timezone overridden, the naive wall-clock time is read "
-            "in that zone.",
+            msg="With the source timezone overridden, the naïve time is read " "in that zone.",
         )
         melbourne_reading = datetime(
             JOIN_YEAR,
@@ -954,7 +953,7 @@ class ParseLegacyCreatedAtTest(unittest.TestCase):
             parsed,
             melbourne_reading,
             msg="New York and Melbourne are never at the same offset, so the two "
-            "readings of one wall-clock string must be different absolute instants.",
+            "readings of one naïve time string must be different absolute instants.",
         )
 
 

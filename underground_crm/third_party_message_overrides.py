@@ -38,6 +38,9 @@ THIRD_PARTY_MESSAGES: tuple[str, ...] = (
     _("Enter a valid integer."),
     _("Ensure this value is less than or equal to %(limit_value)s."),
     _("Ensure this value is greater than or equal to %(limit_value)s."),
+    # django/utils/dateformat.py, for the "a" code of TIME_FORMAT and DATETIME_FORMAT
+    _("a.m."),
+    _("p.m."),
     # allauth/account/forms.py
     _("You must type the same password each time."),
     _("You must type the same email each time."),

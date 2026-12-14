@@ -1,15 +1,52 @@
 {% extends "underground_crm/form_page.html" %}
-{% load i18n %}
+{% load i18n tz %}
 
 {% comment %}
   The event's details follow the page body, as they did before the body moved
   inside the form, and precede the RSVP fields that are not part of the body
   (the visitor's name and email address, and how many guests are coming).
 {% endcomment %}
+{# The notice that the visitor is not logged in is drawn below, after the RSVP heading. #}
+{% block login_notice %}{% endblock %}
 {% block after_body %}
   <div class="event-details my-4">
-    {% if page.start_time %}<p>{% trans "Starts" %}: {{ page.start_time }}</p>{% endif %}
-    {% if page.end_time %}<p>{% trans "Ends" %}: {{ page.end_time }}</p>{% endif %}
-    {% if page.venue %}<p>{% trans "Venue" %}: {{ page.venue }}</p>{% endif %}
+    {% block details_title %}
+    <h2>{% trans "Details" %}</h2>
+    {% endblock %}
+    {% comment %}
+      The times are shown in the event's own time zone, with its abbreviation, rather than
+      in the visitor's or the site's.
+    {% endcomment %}
+    {% timezone page.time_zone %}
+      {% comment %}
+        The end time of an event that finishes on the day that it starts is shown without
+        its date, to avoid repetition. The abbreviation of the time zone is likewise shown
+        once, after the end, unless the clocks change during the event and the start's
+        abbreviation differs from the end's. An abbreviation such as "AEDT" doesn't say
+        whether daylight saving applies at the venue, so the name of the time zone itself,
+        such as "Australia/Melbourne", follows in smaller text. That name is written out
+        rather than given as a title, which a phone has no way to show.
+      {% endcomment %}
+      {% if page.start_time %}
+        {% with start_zone=page.start_time|date:"T" end_zone=page.end_time|date:"T" %}
+          <p class="event-date">
+            {{ page.start_time|date:"DATETIME_FORMAT" }}{% if start_zone != end_zone %} {{ start_zone }}{% endif %}
+            {% if page.end_time %}
+              &ndash;
+              {% if page.is_multi_day %}{{ page.end_time|date:"DATETIME_FORMAT" }}{% else %}{{ page.end_time|date:"TIME_FORMAT" }}{% endif %}
+              {{ end_zone }}
+            {% endif %}
+            <small class="event-time-zone text-muted">({{ page.get_time_zone_display }})</small>
+          </p>
+        {% endwith %}
+      {% endif %}
+    {% endtimezone %}
+    {% if page.venue %}<p>{{ page.venue }}</p>{% endif %}
+    {% if page.capacity %}<p class="event-capacity">{% trans "Capacity" %}: {{ page.capacity }}</p>{% endif %}
+    {% block rsvp_title %}
+    <h2>{% trans "RSVP" %}</h2>
+    <p>{% trans "Will you be joining us?" %}</p>
+    {% endblock %}
+    {% include "underground_crm/includes/login_notice.html" %}
   </div>
 {% endblock %}
