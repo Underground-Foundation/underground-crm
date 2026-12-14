@@ -222,7 +222,7 @@ class EventPageBuildingTest(django.test.TestCase):
         legacy_start, _ = extract_event_time(event_soup)
         self.assertEqual(
             page.time_zone,
-            legacy_start.tzinfo.key,
+            legacy_start.tzinfo,
             msg="The editor must see the times as the legacy page gave them",
         )
 

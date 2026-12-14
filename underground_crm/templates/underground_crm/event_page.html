@@ -36,7 +36,7 @@
               {% if page.is_multi_day %}{{ page.end_time|date:"DATETIME_FORMAT" }}{% else %}{{ page.end_time|date:"TIME_FORMAT" }}{% endif %}
               {{ end_zone }}
             {% endif %}
-            <small class="event-time-zone text-muted">({{ page.time_zone_name }})</small>
+            <small class="event-time-zone text-muted">({{ page.get_time_zone_display }})</small>
           </p>
         {% endwith %}
       {% endif %}

@@ -28,6 +28,8 @@ dependencies = [
     # The /health/ endpoint. 4.x replaced settings-based configuration with arguments to
     # HealthCheckView, which underground_crm/views/health.py subclasses.
     "django-health-check>=4.8,<5",
+    # The time zone of an event, stored by name and read as a ZoneInfo.
+    "django-timezone-field>=7.0",
     "django-phonenumber-field[phonenumbers]",
     # underground_crm/management/commands/import_pages.py and legacy_html.py parse
     # legacy CMS HTML with this unconditionally at import time, so it has to be a

@@ -4,7 +4,6 @@ import logging
 import uuid
 import zoneinfo
 
-from django import forms
 from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.syndication.views import Feed
@@ -28,6 +27,7 @@ from django.utils.translation import gettext_lazy as _
 from modelcluster.contrib.taggit import ClusterTaggableManager
 from modelcluster.fields import ParentalKey
 from taggit.models import TaggedItemBase
+from timezone_field import TimeZoneField
 from wagtail.admin.forms import WagtailAdminPageForm
 from wagtail.admin.panels import (
     FieldPanel,
@@ -81,11 +81,6 @@ from underground_crm.fields import DeclaredBlocksStreamField
 from underground_crm.forms.address import (
     StructuredAddressField,
     SubmittedAddress,
-)
-from underground_crm.forms.event_time import (
-    NaiveDateTimeField,
-    get_time_zone_choices,
-    place_in_time_zone,
 )
 from underground_crm.image_alignment import (
     DEFAULT_IMAGE_ALIGNMENT,
@@ -1102,48 +1097,42 @@ class EventPageForm(PageWithMetadataForm):
 
     venue_address = StructuredAddressField(label=_("Venue"))
 
-    NAIVE_TIME_FIELDS = ("start_time", "end_time")
+    EVENT_TIME_FIELDS = ("start_time", "end_time")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.initial.setdefault("venue_address", self.instance.venue)
-        time_zone_field = self.fields["time_zone"]
-        self.fields["time_zone"] = forms.ChoiceField(
-            choices=get_time_zone_choices(),
-            label=time_zone_field.label,
-            help_text=time_zone_field.help_text,
-        )
         if self.instance._state.adding:
             # A new event is offered the editor's own time zone, which they can change,
             # rather than the site's TIME_ZONE ✅.
             self.initial["time_zone"] = get_editors_time_zone(self.for_user)
-        # The start and end times are shown and typed as the clocks at the venue show them,
-        # in the event's own time zone rather than the editor's ✅.
-        event_time_zone = self.instance.get_time_zone()
-        for name in self.NAIVE_TIME_FIELDS:
-            self.fields[name] = NaiveDateTimeField.replace(self.fields[name])
+        # The start and end times are shown as the clocks at the venue show them, in the
+        # event's own time zone rather than the editor's ✅. A DateTimeField would show a
+        # stored time in the current time zone, which is the editor's when Wagtail renders the
+        # form, so the times are given to the form already without a time zone.
+        for name in self.EVENT_TIME_FIELDS:
             moment = getattr(self.instance, name)
             if moment is not None:
-                self.initial[name] = timezone.make_naive(moment, event_time_zone)
+                self.initial[name] = timezone.make_naive(moment, self.instance.time_zone)
 
-    def clean(self):
-        cleaned_data = super().clean()
-        time_zone_name = cleaned_data.get("time_zone")
-        if time_zone_name is None:
-            # The time zone was not valid, and its field already says so.
-            for name in self.NAIVE_TIME_FIELDS:
-                cleaned_data.pop(name, None)
-            return cleaned_data
-        time_zone = zoneinfo.ZoneInfo(time_zone_name)
-        for name in self.NAIVE_TIME_FIELDS:
-            naive_time = cleaned_data.get(name)
-            if naive_time is None:
-                continue
-            try:
-                cleaned_data[name] = place_in_time_zone(naive_time=naive_time, time_zone=time_zone)
-            except forms.ValidationError as error:
-                self.add_error(name, error)
-        return cleaned_data
+    def full_clean(self):
+        """
+        Reads the start and end times that were typed in the event's own time zone rather
+        than the editor's ✅. A DateTimeField reads a typed time in the current time zone,
+        which the Wagtail admin makes the editor's, so the event's time zone is the current
+        one while the form is cleaned.
+        """
+        # An unknown time zone fails its own field, which says so. UTC then stands in for it,
+        # because no time is skipped or shown twice in UTC, so the start and end times can't
+        # raise errors of their own that would only be about the stand-in ✅.
+        with timezone.override(self._get_submitted_time_zone() or datetime.UTC):
+            super().full_clean()
+
+    def _get_submitted_time_zone(self) -> zoneinfo.ZoneInfo | None:
+        try:
+            return self.fields["time_zone"].clean(self["time_zone"].data)
+        except ValidationError:
+            return None
 
     def save(self, commit=True):
         self.instance.venue = self._resolve_venue(self.cleaned_data.get("venue_address"))
@@ -1206,8 +1195,7 @@ class EventPage(FeedChildPageMixin, FormPage):
         verbose_name=_("End time"),
         help_text=_("Like the start time, this is read in the event's time zone."),
     )
-    time_zone = models.CharField(
-        max_length=64,
+    time_zone = TimeZoneField(
         default=get_site_time_zone,
         verbose_name=_("Time zone"),
         help_text=_(
@@ -1253,28 +1241,19 @@ class EventPage(FeedChildPageMixin, FormPage):
         ]
     )
 
-    def get_time_zone(self) -> zoneinfo.ZoneInfo:
-        return zoneinfo.ZoneInfo(self.time_zone)
-
-    @property
-    def time_zone_name(self) -> str:
-        """The name of the time zone as visitors read it, with spaces where its key has
-        underscores, so that "Australia/Lord_Howe" is "Australia/Lord Howe"."""
-        return self.time_zone.replace("_", " ")
-
     @property
     def local_start_time(self) -> datetime.datetime | None:
         """The start time as the clocks at the venue show it."""
         if self.start_time is None:
             return None
-        return timezone.localtime(self.start_time, self.get_time_zone())
+        return timezone.localtime(self.start_time, self.time_zone)
 
     @property
     def local_end_time(self) -> datetime.datetime | None:
         """The end time as the clocks at the venue show it."""
         if self.end_time is None:
             return None
-        return timezone.localtime(self.end_time, self.get_time_zone())
+        return timezone.localtime(self.end_time, self.time_zone)
 
     @property
     def is_multi_day(self):

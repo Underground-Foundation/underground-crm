@@ -106,7 +106,7 @@ browser, the request or anything else.
 
 A date and time without a time zone is a "naïve" time. Prose (comments, docstrings, test
 messages, help text and documentation) spells it "naïve", with the diaeresis. Code keeps to
-ASCII and spells it "naive", as in `NaiveDateTimeField` and Django's `timezone.make_naive`.
+ASCII and spells it "naive", as in Django's `timezone.make_naive`.
 Never call such a time a "wall time" or a "wall-clock time".
 
 ## Internationalization

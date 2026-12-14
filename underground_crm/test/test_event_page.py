@@ -36,15 +36,27 @@ from underground_crm.models.pages import (
     FeedPage,
 )
 from underground_crm.test.form_inputs import checkbox_input
-from underground_crm.test.forms.test_event_time import (
-    AUSTRALIAN_TIME_ZONES,
-    MELBOURNE,
-    REPEATED_IN_MELBOURNE,
-    SKIPPED_IN_MELBOURNE,
-)
 from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 logger = logging.getLogger(__name__)
+
+# Time zones whose clocks disagree with each other for much of the year, any of which an editor
+# or an event could be in.
+AUSTRALIAN_TIME_ZONES = (
+    "Australia/Perth",
+    "Australia/Darwin",
+    "Australia/Adelaide",
+    "Australia/Brisbane",
+    "Australia/Melbourne",
+    "Australia/Hobart",
+)
+MELBOURNE = ZoneInfo("Australia/Melbourne")
+BRISBANE = ZoneInfo("Australia/Brisbane")
+
+# Victoria's clocks go forward from 2 a.m. to 3 a.m. on the first Sunday of October, and back
+# from 3 a.m. to 2 a.m. on the first Sunday of April.
+SKIPPED_IN_MELBOURNE = datetime(2026, 10, 4, 2, 30)
+REPEATED_IN_MELBOURNE = datetime(2027, 4, 4, 2, 30)
 
 Person = get_user_model()
 
@@ -290,10 +302,10 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         return ZoneInfo(editors_time_zone), ZoneInfo(events_time_zone)
 
     def test_typed_times_are_read_in_the_events_time_zone(self):
-        self.assert_claim_has_checkmark(
-            module=pages,
-            declaration="event_time_zone = self.instance.get_time_zone()",
-            stems=("event's own time zone", "editor"),
+        self.assert_docstring_claim_has_checkmark(
+            documented=EventPageForm.full_clean,
+            name="EventPageForm.full_clean",
+            stems=("typed", "event's own time zone"),
         )
         editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
         typed = datetime(2026, 12, 31, 12, 0)
@@ -307,7 +319,7 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
             page = form.save()
 
         page.refresh_from_db()
-        self.assertEqual(page.time_zone, events_time_zone.key)
+        self.assertEqual(page.time_zone, events_time_zone)
         self.assertEqual(
             page.start_time,
             typed.replace(tzinfo=events_time_zone),
@@ -316,9 +328,14 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         )
 
     def test_stored_times_are_shown_as_the_clocks_at_the_venue_show_them(self):
+        self.assert_claim_has_checkmark(
+            module=pages,
+            declaration="for name in self.EVENT_TIME_FIELDS:",
+            stems=("shown", "event's own time zone"),
+        )
         editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
         at_the_venue = datetime(2026, 12, 31, 12, 0)
-        self.event_page.time_zone = events_time_zone.key
+        self.event_page.time_zone = events_time_zone
         self.event_page.start_time = at_the_venue.replace(tzinfo=events_time_zone)
 
         with timezone.override(editors_time_zone):
@@ -327,13 +344,37 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
 
         self.assertEqual(shown, at_the_venue)
 
-    def test_time_that_the_events_clocks_skip_is_rejected(self):
-        form = self._form(
-            start_time=SKIPPED_IN_MELBOURNE.strftime("%Y-%m-%d %H:%M"),
-            time_zone="Australia/Melbourne",
+    def test_times_that_the_events_clocks_skip_or_repeat_are_rejected(self):
+        for naive_time in (SKIPPED_IN_MELBOURNE, REPEATED_IN_MELBOURNE):
+            with self.subTest(naive_time=naive_time):
+                form = self._form(
+                    start_time=naive_time.strftime("%Y-%m-%d %H:%M"), time_zone=MELBOURNE.key
+                )
+                self.assertFalse(form.is_valid())
+                self.assertTrue(
+                    form.has_error("start_time", code="ambiguous_timezone"),
+                    msg=f"Form errors: {form.errors}",
+                )
+                self.assertIn(
+                    MELBOURNE.key,
+                    form.errors["start_time"][0],
+                    msg="The error names the event's time zone, not the editor's",
+                )
+
+    def test_time_skipped_in_the_editors_time_zone_is_accepted_where_clocks_do_not_change(
+        self,
+    ):
+        with timezone.override(MELBOURNE):
+            form = self._form(
+                start_time=SKIPPED_IN_MELBOURNE.strftime("%Y-%m-%d %H:%M"), time_zone=BRISBANE.key
+            )
+            self.assertTrue(form.is_valid(), msg=f"Form errors: {form.errors}")
+            page = form.save()
+        self.assertEqual(
+            page.start_time,
+            SKIPPED_IN_MELBOURNE.replace(tzinfo=BRISBANE),
+            msg="Queensland has no daylight saving, so its clocks show every time of the night",
         )
-        self.assertFalse(form.is_valid())
-        self.assertIn("start_time", form.errors)
 
     def _add_form_for_editor_in(self, editors_time_zone: str):
         """The form that Wagtail shows for adding an event, to an editor who chose
@@ -373,7 +414,7 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
 
     def test_existing_event_keeps_its_own_time_zone(self):
         editors_time_zone, events_time_zone = self._choose_time_zones_of_editor_and_event()
-        self.event_page.time_zone = events_time_zone.key
+        self.event_page.time_zone = events_time_zone
         profile = UserProfile.get_for_user(self.editor)
         profile.current_time_zone = editors_time_zone.key
         profile.save()
@@ -382,7 +423,7 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
 
         self.assertEqual(
             form["time_zone"].value(),
-            events_time_zone.key,
+            events_time_zone,
             msg="Opening an event must not move it into the time zone of whoever edits it",
         )
 
@@ -390,6 +431,25 @@ class EventPageFormTest(VerifiedCommentMixin, django.test.TestCase):
         form = self._form(time_zone="Australia/Fitzroy")
         self.assertFalse(form.is_valid())
         self.assertIn("time_zone", form.errors)
+
+    def test_unknown_time_zone_leaves_the_times_without_errors_of_their_own(self):
+        self.assert_claim_has_checkmark(
+            module=pages,
+            declaration="with timezone.override(self._get_submitted_time_zone() or datetime.UTC):",
+            stems=("UTC", "skipped"),
+        )
+        with timezone.override(MELBOURNE):
+            form = self._form(
+                start_time=SKIPPED_IN_MELBOURNE.strftime("%Y-%m-%d %H:%M"),
+                time_zone="Australia/Fitzroy",
+            )
+            self.assertFalse(form.is_valid())
+        self.assertNotIn(
+            "start_time",
+            form.errors,
+            msg="A time can only be skipped in a known time zone, and the editor's own "
+            "time zone is not the event's",
+        )
 
 
 class EventPageRenderingTest(VerifiedCommentMixin, django.test.TestCase):
@@ -405,7 +465,7 @@ class EventPageRenderingTest(VerifiedCommentMixin, django.test.TestCase):
             slug="new-years-eve-lunch",
             start_time=start,
             end_time=start + timedelta(hours=3),
-            time_zone=events_time_zone.key,
+            time_zone=events_time_zone,
         )
         self.events.add_child(instance=event_page)
 
@@ -459,7 +519,7 @@ class EventPageRenderingTest(VerifiedCommentMixin, django.test.TestCase):
             slug="state-conference",
             start_time=start,
             end_time=end,
-            time_zone=start.tzinfo.key,
+            time_zone=start.tzinfo,
             capacity=capacity,
         )
         self.events.add_child(instance=event_page)
@@ -553,7 +613,7 @@ class EventPageStartTest(django.test.TestCase):
         return EventPage(
             title="Branch meeting",
             start_time=timezone.localtime(timezone.now() + after, events_time_zone),
-            time_zone=events_time_zone.key,
+            time_zone=events_time_zone,
         )
 
     def test_event_that_started_an_hour_ago_has_started(self):
