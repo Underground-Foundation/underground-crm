@@ -104,11 +104,6 @@ that the user can see and change: for an event's time zone, the time zone in the
 member's account settings. Don't infer such a value behind the user's back, whether from the
 browser, the request or anything else.
 
-A date and time without a time zone is a "naïve" time. Prose (comments, docstrings, test
-messages, help text and documentation) spells it "naïve", with the diaeresis. Code keeps to
-ASCII and spells it "naive", as in Django's `timezone.make_naive`.
-Never call such a time a "wall time" or a "wall-clock time".
-
 ## Internationalization
 All strings being presented to users should be sent for translation. This is supported in
 Django templates and in Python code (`from django.utils.translation import gettext_lazy as _`).
@@ -421,14 +416,20 @@ do not shorten words into the wrong conjugation, like "invite" as a noun instead
 verb form is only correct when the identifier literally names the action of unsubscribing (e.g.
 `unsubscribe_via_email_campaign`). Apply this principle to all similar verb/noun pairs.
 
-Please use US English spelling for the documentation too, but maintain clearer grammar than
-mainstream US parlance. Comments (and your own speech) should always be clear prose, never
-"keyword soup". A "grammar Nazi" should not be able to criticize you for omitting words.
+Please lean towards US English spelling for the documentation too, but maintain clearer 
+grammar than mainstream US parlance and don't strip away accents for words from Europe.
+Comments (and your own speech) should always be clear prose, never "keyword soup". 
+A "grammar Nazi" should not be able to criticize you for omitting words.
 That includes the relative pronouns "that" and "which": write "the placeholder that the row
 would be given", not "the placeholder the row would be given". Be concise by choosing fewer
 ideas and plainer words, never by dropping the words that hold a sentence together. "A tag
 that's only visible to staff, not the tagged person" is better than a longer sentence about
 who has no business learning what.
+
+A date and time without a time zone is a "naïve" time. Prose (comments, docstrings, test
+messages, help text and documentation) spells it "naïve", with the diaeresis. Code keeps to
+ASCII and spells it "naive", as in Django's `timezone.make_naive`.
+Never call such a time a "wall time" or a "wall-clock time".
 
 Minimize ambiguous labels such as "it", "this" and "they", and name the actual thing instead.
 Write "this form saves the password field alone, by naming that field in update_fields", not

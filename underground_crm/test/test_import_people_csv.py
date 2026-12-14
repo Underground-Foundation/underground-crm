@@ -848,7 +848,7 @@ class ImportPeopleCsvIdentityMatchTest(django.test.TestCase):
 
 
 # The legacy CRM writes the date a person was first recorded as an American-format
-# (month/day/year) local time with no offset, and the loader has to
+# (month/day/year) naïve time, and the loader has to
 # reconstruct the absolute instant. This is the exact shape seen in a real export,
 # down to the two spaces the legacy system puts between the date and the time.
 LEGACY_CREATED_AT_CELL = "04/14/2016  3:41 PM"
