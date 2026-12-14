@@ -657,7 +657,6 @@ def build_event_page(
     page.host = extract_event_host(document_soup)
     page.start_time, page.end_time = extract_event_time(document_soup)
     if page.start_time is not None:
-        # The legacy page names the states whose time zone the event is in.
         page.time_zone = page.start_time.tzinfo
     page.venue = extract_event_venue(document_soup)
     page.population = extract_event_population(document_soup)
