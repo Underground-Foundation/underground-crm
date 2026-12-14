@@ -1185,25 +1185,18 @@ class EventPage(FeedChildPageMixin, FormPage):
         blank=True,
         verbose_name=_("Start time"),
         help_text=_(
-            "The date and time on the clocks at the venue, in the event's time zone (below). "
-            "The time zone in your account settings doesn't change how this is read."
+            "The date and time, as it would be displayed in the local time zone where the event is held."
         ),
     )
     end_time = models.DateTimeField(
         null=True,
         blank=True,
         verbose_name=_("End time"),
-        help_text=_("Like the start time, this is read in the event's time zone."),
     )
     time_zone = TimeZoneField(
         default=get_site_time_zone,
         verbose_name=_("Time zone"),
-        help_text=_(
-            "Where the event is held, which starts as the time zone in your account "
-            "settings. Visitors see the start and end times in this time zone, "
-            "with its abbreviation, wherever they are. Changing it keeps the times that you "
-            "typed, which then name different moments."
-        ),
+        help_text=_("The time zone used for defining and displaying the time of the event."),
     )
     venue = models.ForeignKey(Address, null=True, blank=True, on_delete=models.SET_NULL)
     # todo: keep this in sync
@@ -1243,14 +1236,14 @@ class EventPage(FeedChildPageMixin, FormPage):
 
     @property
     def local_start_time(self) -> datetime.datetime | None:
-        """The start time as the clocks at the venue show it."""
+        """The start time as the clocks at the venue would display it."""
         if self.start_time is None:
             return None
         return timezone.localtime(self.start_time, self.time_zone)
 
     @property
     def local_end_time(self) -> datetime.datetime | None:
-        """The end time as the clocks at the venue show it."""
+        """The end time as the clocks at the venue would display it."""
         if self.end_time is None:
             return None
         return timezone.localtime(self.end_time, self.time_zone)
