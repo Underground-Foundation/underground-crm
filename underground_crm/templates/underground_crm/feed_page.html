@@ -61,4 +61,11 @@
       {% endif %}
     </nav>
   {% endif %}
+  {% if show_fallback_section %}
+    <section class="feed-fallback-section">
+      {% for block in page.fallback_section %}
+        {% include_block block %}
+      {% endfor %}
+    </section>
+  {% endif %}
 {% endblock %}

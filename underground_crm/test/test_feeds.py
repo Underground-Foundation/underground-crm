@@ -1,8 +1,9 @@
 """
 Tests for FeedPage: the RSS/Atom feeds served by its rss/ and atom/
 sub-routes, the shared selectors (BlogPost.published, EventPage.upcoming)
-that those feeds and the HTML listing both rely on, and the merging of
-items from external feed subscriptions into the listing.
+that those feeds and the HTML listing both rely on, the merging of items
+from external feed subscriptions into the listing, and the fallback section
+that is displayed beneath a listing whose first page is not full.
 """
 
 import datetime
@@ -20,6 +21,7 @@ from wagtail.models import (
     PageViewRestriction,
     Site,
 )
+from wagtail.rich_text import RichText
 
 from underground_crm.external_feeds import (
     ParsedEntry,
@@ -257,6 +259,67 @@ class BlogListingTest(TestCase):
             "feed_items"
         ]
         self.assertEqual(len(second_page), expected_remainder)
+
+
+class FallbackSectionTest(TestCase):
+    """FeedPage.fallback_section is displayed beneath the listing only while
+    the listing's first page has fewer items than page_size."""
+
+    PAGE_SIZE = 2
+    FALLBACK_HEADING = "Previous Events"
+
+    def setUp(self) -> None:
+        self.event_index = add_feed_page(
+            title="Events",
+            slug="events",
+            page_size=self.PAGE_SIZE,
+            ordering=FeedPage.Ordering.SOONEST_FIRST,
+            fallback_section=[("rich_text", RichText(f"<h2>{self.FALLBACK_HEADING}</h2>"))],
+        )
+
+    def add_upcoming_events(self, count: int) -> None:
+        for index in range(count):
+            add_event(
+                self.event_index,
+                title=f"Upcoming event {index}",
+                start_time=timezone.now() + datetime.timedelta(days=DAYS_UNTIL_SOON_EVENT + index),
+            )
+
+    def test_section_is_displayed_when_the_listing_is_empty(self) -> None:
+        response = self.client.get(self.event_index.url)
+
+        self.assertContains(response, self.FALLBACK_HEADING)
+
+    def test_section_is_displayed_when_the_first_page_is_not_full(self) -> None:
+        self.add_upcoming_events(self.PAGE_SIZE - 1)
+
+        response = self.client.get(self.event_index.url)
+
+        self.assertContains(response, "Upcoming event 0")
+        self.assertContains(response, self.FALLBACK_HEADING)
+
+    def test_section_is_not_displayed_when_the_first_page_is_full(self) -> None:
+        self.add_upcoming_events(self.PAGE_SIZE)
+
+        response = self.client.get(self.event_index.url)
+
+        self.assertNotContains(response, self.FALLBACK_HEADING)
+
+    def test_section_is_not_displayed_on_any_page_of_a_longer_listing(self) -> None:
+        self.add_upcoming_events(self.PAGE_SIZE + 1)
+
+        response = self.client.get(self.event_index.url, {"page": "2"})
+
+        self.assertContains(response, f"Upcoming event {self.PAGE_SIZE}")
+        self.assertNotContains(response, self.FALLBACK_HEADING)
+
+    def test_empty_section_renders_no_element(self) -> None:
+        self.event_index.fallback_section = []
+        self.event_index.save()
+
+        response = self.client.get(self.event_index.url)
+
+        self.assertNotContains(response, "feed-fallback-section")
 
 
 class EventFeedTest(TestCase):
