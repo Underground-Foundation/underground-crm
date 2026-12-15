@@ -1,6 +1,7 @@
 import datetime
 import logging
 import os
+import re
 from typing import (
     TYPE_CHECKING,
     Dict,
@@ -60,6 +61,12 @@ CAMPAIGN_BATCH_TIMEOUT_SECONDS = 1_800
 # by which time most of the recipients who will ever open it have done so.
 EMAIL_RESULTS_DELAY = datetime.timedelta(hours=24)
 
+# The opening of an href or src attribute whose value is a root-relative URL, such as the
+# "/events/melbourne-nye-lunch/" that Wagtail writes for a link to a page when only one
+# Site exists (see Page.get_url). A protocol-relative URL ("//cdn.example.org/...") is
+# already absolute apart from its scheme, so it is not matched.
+_ROOT_RELATIVE_URL = re.compile(r"""(\s(?:href|src)\s*=\s*["']?)/(?!/)""", re.IGNORECASE)
+
 
 @cached({})
 def _api_key() -> str:
@@ -85,6 +92,16 @@ def _render_greeting(greeting_template: str, person) -> str:
     return t.render(Context(_get_greeting_context(person)))
 
 
+def _make_urls_absolute(html: str, root_url: str) -> str:
+    """Prefix every root-relative href and src in `html` with `root_url`.
+
+    A mail client has no page address against which to resolve a root-relative URL, so
+    such a link goes either nowhere or to a host named after the path's first segment
+    (http://events/...).
+    """
+    return _ROOT_RELATIVE_URL.sub(lambda match: f"{match.group(1)}{root_url}/", html)
+
+
 def _render_email_html(
     campaign: EmailCampaign, person, unsubscription_page_url: Optional[str] = None
 ) -> str:
@@ -98,7 +115,7 @@ def _render_email_html(
     if unsubscription_page_url is None:
         unsubscription_page_url = subscription_page_url(campaign.site)
 
-    return render_to_string(
+    html = render_to_string(
         campaign.template,
         {
             "subject": campaign.subject,
@@ -115,6 +132,7 @@ def _render_email_html(
             "site_url": root_url,
         },
     )
+    return _make_urls_absolute(html, root_url)
 
 
 def send_emails(campaign_utm_id: str) -> None:
