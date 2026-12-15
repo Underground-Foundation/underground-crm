@@ -53,7 +53,7 @@ please replicate the nested directories of the file being tested.
 | `Interaction` | Logged staff–person contact (phone call, face-to-face, email, SMS, etc.). |
 | `PersonNote` | Freetext staff notes about a person, with optional author FK. |
 | `BasicPage` | Wagtail page with StreamField body (RichText, RawHTML, Image, BlockQuote blocks). |
-| `FeedPage` | Index page listing dated items (child `BlogPost`s/`EventPage`s merged with subscribed external feed items), with RSS/Atom feeds of its local items at `rss/` and `atom/`. Ordering is a per-page choice: newest first (blog) or soonest first, upcoming only (events calendar). |
+| `FeedPage` | Index page listing dated items (child `BlogPost`s/`EventPage`s merged with subscribed external feed items), with RSS/Atom feeds of its local items at `rss/` and `atom/`. Ordering is a per-page choice: newest first (blog) or soonest first, upcoming only (events calendar). Its `fallback_section` is displayed beneath the listing when the listing's first page is not full. |
 | `FeedSubscription` | External RSS/Atom feed shown on a FeedPage (edited inline on the page). Items are fetched on demand at render time through an in-process TTL cache (`underground_crm.external_feeds`), never stored, and never re-syndicated in our own feed output (prevents subscription loops). |
 
 ### Vocabulary
@@ -444,6 +444,11 @@ field also being returned. We might indeed be doing this, but if the key thing t
 models that have authors, then `…_having_authors` makes the most sense.
 
 For variables and functions, keyword soup is similarly frowned upon.
+
+If a variable is a Boolean, the name should be something like `is…`, `has…` or `should…`, so it's
+immediately obvious that it is going to hold a Boolean value. Maybe there is a flag triggering the
+display of something − don't name that flag "show_something", as that sounds like the actual function
+to show it. Instead, call it `should_display_something`.
 
 ## Reinvention
 

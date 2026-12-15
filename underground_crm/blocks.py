@@ -10,6 +10,7 @@ from django.core.validators import URLValidator
 from django.utils.text import capfirst
 from django.utils.translation import gettext_lazy as _
 from wagtail.blocks import (
+    Block,
     BooleanBlock,
     CharBlock,
     ChoiceBlock,
@@ -18,6 +19,9 @@ from wagtail.blocks import (
     FieldBlock,
     FloatBlock,
     IntegerBlock,
+    ListBlock,
+    RawHTMLBlock,
+    StreamBlock,
     StructBlock,
     StructValue,
     TextBlock,
@@ -27,6 +31,27 @@ from wagtail.blocks import (
 from underground_crm.widgets import AddressAutocompleteInput
 
 logger = logging.getLogger(__name__)
+
+
+def contains_raw_html(block: Block, value) -> bool:
+    """Whether `value`, as held by `block`, includes a Raw HTML block at any
+    depth: in a stream, a struct's fields or a list's items. A theme's
+    blocks can nest one (a column of a struct, say), so the top level of a
+    StreamField alone does not show whether its content holds any."""
+    if isinstance(block, RawHTMLBlock):
+        return True
+    if value is None:
+        return False
+    if isinstance(block, StreamBlock):
+        return any(contains_raw_html(child.block, child.value) for child in value)
+    if isinstance(block, StructBlock):
+        return any(
+            contains_raw_html(child_block, value.get(name))
+            for name, child_block in block.child_blocks.items()
+        )
+    if isinstance(block, ListBlock):
+        return any(contains_raw_html(block.child_block, item) for item in value)
+    return False
 
 
 class ColorBlock(FieldBlock):

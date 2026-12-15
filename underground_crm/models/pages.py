@@ -42,6 +42,7 @@ from wagtail.blocks import (
     ChoiceBlock,
     RawHTMLBlock,
     RichTextBlock,
+    StreamValue,
     StructBlock,
 )
 from wagtail.contrib.routable_page.models import (
@@ -74,6 +75,7 @@ from underground_crm.blocks import (
     TextInputBlock,
     TimeInputBlock,
     URLInputBlock,
+    contains_raw_html,
     default_registration_body,
     registration_person_field_names,
 )
@@ -123,12 +125,22 @@ class PageWithMetadataForm(WagtailAdminPageForm):
 
     def clean(self):
         cleaned_data = super().clean()
-        if "body" in cleaned_data and not getattr(self.for_user, "has_html_permission", False):
-            if any(b.block_type == "html" for b in cleaned_data["body"]):
-                raise ValidationError(
-                    "This page contains Raw HTML blocks. "
-                    "You need HTML permission to save it. "
-                    "Ask an admin to remove the Raw HTML blocks or grant you permission."
+        if not getattr(self.for_user, "has_html_permission", False):
+            # add_error() removes the field from cleaned_data, so the fields are
+            # selected before any error is added.
+            fields_with_raw_html = [
+                field_name
+                for field_name, value in cleaned_data.items()
+                if isinstance(value, StreamValue) and contains_raw_html(value.stream_block, value)
+            ]
+            for field_name in fields_with_raw_html:
+                self.add_error(
+                    field_name,
+                    _(
+                        "This field contains Raw HTML blocks. "
+                        "You need HTML permission to save it. "
+                        "Ask an admin to remove the Raw HTML blocks or grant you permission."
+                    ),
                 )
         return cleaned_data
 
@@ -918,9 +930,20 @@ class FeedPage(FeedRoutedIndexMixin, BasicPage):
             "events calendar."
         ),
     )
+    fallback_section = DeclaredBlocksStreamField(
+        BASIC_PAGE_BLOCKS,
+        use_json_field=True,
+        blank=True,
+        verbose_name=_("Fallback section"),
+        help_text=_(
+            "Shown beneath the listing when its first page is not full, such as "
+            "a section about previous events."
+        ),
+    )
     content_panels = BasicPage.content_panels + [
         FieldPanel("page_size"),
         FieldPanel("ordering"),
+        FieldPanel("fallback_section"),
         InlinePanel(
             "subscriptions",
             heading=_("External feed subscriptions"),
@@ -984,11 +1007,19 @@ class FeedPage(FeedRoutedIndexMixin, BasicPage):
             items.sort(key=lambda item: item.date or _DISTANT_PAST, reverse=True)
         return items
 
+    def should_display_fallback(self, item_count: int) -> bool:
+        """Whether the listing displays its fallback section: only when the
+        section has content and the listing's first page is not full. A
+        listing that fits on its first page has no other page, so the
+        section is never displayed beside a pagination link."""
+        return bool(self.fallback_section) and item_count < self.page_size
+
     def get_context(self, request, *args, **kwargs) -> dict:
         context = super().get_context(request, *args, **kwargs)
         source = request.GET.get(self.SOURCE_QUERY_PARAM, "")
         items = self.feed_items(include_external=source != self.SOURCE_LOCAL)
         context["feed_items"] = Paginator(items, self.page_size).get_page(request.GET.get("page"))
+        context["should_display_fallback"] = self.should_display_fallback(len(items))
         context["source"] = source
         context["has_subscriptions"] = self.subscriptions.exists()
         context["site_name"] = self.site_name
