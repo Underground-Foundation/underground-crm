@@ -147,3 +147,58 @@ def _accepting_session(session_class: MagicMock) -> MagicMock:
         "data": {"succeeded": 1, "failed": 0, "failures": []},
     }
     return session
+
+
+class SingleSiteCampaignLinkTests(TestCase):
+    """
+    With only one Site, Wagtail writes a link to a page as a root-relative URL (see
+    Page.get_url), which a mail client cannot resolve. The email has to carry the site's
+    root URL itself.
+    """
+
+    def setUp(self) -> None:
+        self.site = Site.objects.get(is_default_site=True)
+        self.event_page = self.site.root_page.add_child(
+            instance=Page(title="Melbourne NYE lunch", slug="melbourne-nye-lunch")
+        )
+        self.recipient = get_user_model().objects.create_user(
+            email="margaret.thompson@example.org",
+            first_name="Margaret",
+            last_name="Thompson",
+            email_opt_in=True,
+        )
+        organiser = get_user_model().objects.create_user(
+            email="events@fusionparty.org.au", first_name="Bob", last_name="Smith"
+        )
+        self.campaign = EmailCampaign.objects.create(
+            subject="Join us for lunch on New Year's Eve",
+            sender=EmailSender.objects.create(sender=organiser),
+            site=self.site,
+            template="underground_email/smtp2go_base.html",
+            body=[
+                (
+                    "rich_text",
+                    f'<p><a linktype="page" id="{self.event_page.pk}">RSVP here</a></p>'
+                    '<p><a href="/donate">Donate</a></p>'
+                    '<p><a href="//cdn.example.org/flyer.pdf">Flyer</a></p>',
+                )
+            ],
+        )
+
+    def test_page_links_are_root_relative_on_the_website(self) -> None:
+        self.assertEqual(Site.objects.count(), 1)
+        self.assertTrue(self.event_page.url.startswith("/"))
+
+    def test_root_relative_links_carry_the_site_root_url(self) -> None:
+        html = _render_email_html(self.campaign, self.recipient)
+
+        self.assertIn(f'href="{self.site.root_url}{self.event_page.url}"', html)
+        self.assertIn(f'href="{self.site.root_url}/donate"', html)
+        self.assertNotRegex(
+            html, r'href="/(?!/)', "No root-relative link should remain in the email."
+        )
+
+    def test_protocol_relative_links_are_left_alone(self) -> None:
+        html = _render_email_html(self.campaign, self.recipient)
+
+        self.assertIn('href="//cdn.example.org/flyer.pdf"', html)
