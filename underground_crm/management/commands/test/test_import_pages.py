@@ -1,4 +1,5 @@
 import json
+import random
 import tempfile
 import unittest
 from datetime import datetime
@@ -10,17 +11,24 @@ import django.test
 from bs4 import BeautifulSoup
 from django.conf import settings
 from django.core.management.base import CommandError
+from django.core.paginator import Paginator
+from django.test import SimpleTestCase
 from wagtail.models import (
     Page,
     Site,
 )
 
 from underground_crm.contactability import get_validated_email_address
-from underground_crm.legacy_html import IMAGE_BLOCK
+from underground_crm.legacy_html import (
+    IMAGE_BLOCK,
+    RICH_TEXT_BLOCK,
+)
 from underground_crm.management.commands.import_pages import (
+    FALLBACK_HEADING_PREFIXES,
     PAGE_BUILDING_MAP,
     Command,
     build_event_page,
+    build_feed_page,
     build_form_page,
     build_registration_page,
     decode_cloudflare_protected_email,
@@ -35,15 +43,22 @@ from underground_crm.management.commands.import_pages import (
     form_input_block_value,
     get_event_detail_pairs,
     get_host_by_email_address,
+    get_page_size_without_next_page,
+    is_fallback_heading,
     is_site_root,
     parse_event_datetime,
     restore_cloudflare_protected_email_addresses,
 )
-from underground_crm.models import UndergroundBasicPage
+from underground_crm.models import (
+    FeedPage,
+    UndergroundBasicPage,
+)
 from underground_crm.models.pages import (
+    DEFAULT_PAGE_SIZE,
     FormPage,
     RegistrationPage,
 )
+from underground_crm.test.verified_comments import VerifiedCommentMixin
 
 
 class TestParseEventDatetime(unittest.TestCase):
@@ -951,4 +966,264 @@ class TestImportedPagesArePublished(django.test.TestCase):
         self.assertEqual(post.get_parent().slug, self.NEWS_SLUG)
         self.assertIsNotNone(
             post.live_revision, msg="A post nested under a feed should be published as well"
+        )
+
+
+# Tests for how import_pages builds a FeedPage's fallback section from a legacy
+# Blog or Calendar page that has a section headed "Previous …" or "Past …".
+#
+# The HTML mirrors the legacy pages that were fetched for the migration: the
+# Candidates blog ends its list with a "Previous Candidates" section beside the
+# list, and the Events calendar keeps its "Previous Events" section inside a
+# ``div#intro``.
+
+CANDIDATES_LEGACY_ID = "4215"
+CANDIDATES_SLUG = "candidates"
+CANDIDATE_NAMES = [
+    "Margaret Thompson",
+    "Bob Smith",
+    "Susan Clarke",
+    "David Walker",
+    "Helen Fraser",
+    "Peter Morrison",
+    "Janet Hughes",
+    "Michael Bennett",
+    "Karen Wilson",
+    "Andrew Campbell",
+    "Elizabeth Turner",
+    "Richard Doyle",
+]
+# More or fewer candidates than the default page size, to show that the page
+# size follows the length of the list in either case.
+LISTED_CANDIDATES = random.sample(CANDIDATE_NAMES, k=random.randint(1, len(CANDIDATE_NAMES)))
+
+PREVIOUS_CANDIDATES_HEADING = "Previous Candidates"
+PREVIOUS_CANDIDATES_TEXT = "You can see our history of candidates for past elections here."
+FIND_YOUR_CANDIDATES_TEXT = (
+    "Visit the Australian Electoral Commission website to check your electorate."
+)
+
+EVENTS_SLUG = "events"
+CALENDAR_INTRODUCTION = "Keep us close and plan ahead by adding our calendar."
+PAST_EVENTS_HEADING = "Past Events"
+PAST_EVENT_TITLES = random.sample(
+    [
+        "Annual General Meeting, 23rd October 2022",
+        "Monthly Members' Meeting, 30th November 2022",
+        "NSW Candidates Forum, 4th May 2022",
+        "National Campaign Launch, 26th March 2022",
+    ],
+    k=2,
+)
+
+
+def page_html(content: str, title: str) -> str:
+    """A whole legacy page, with the ``<head>`` that get_page_args reads."""
+    return f"""<!DOCTYPE html>
+<html>
+<head>
+  <title>{title} - Fusion Party</title>
+  <meta property="og:image" content="https://example.org/share.png">
+  <meta property="og:type" content="website">
+  <meta property="og:description" content="{title} of the Fusion Party">
+</head>
+<body>
+  <main id="content">
+    <div id="content">{content}</div>
+  </main>
+</body>
+</html>"""
+
+
+def candidate_list_item(name: str) -> str:
+    slug = name.lower().replace(" ", "_")
+    return f"""
+      <li id="blog-post-page-{slug}">
+        <header><h3><a href="/{slug}" class="text-reset">{name} for the Senate</a></h3></header>
+      </li>"""
+
+
+def pagination_html(slug: str, last_page_number: int) -> str:
+    """The legacy listing's ``<ul class="pagination">``, as shown on its first page."""
+    numbered = "".join(
+        f'<li class="page-item"><a class="page-link" href="https://www.fusionparty.org.au/{slug}?page={number}">{number}</a></li>'
+        for number in range(2, last_page_number + 1)
+    )
+    return f"""
+    <nav><ul class="pagination">
+      <li class="page-item active"><a class="page-link" href="#">1</a></li>{numbered}
+    </ul></nav>"""
+
+
+def candidates_page_html(
+    names: list[str], fallback_heading: str = PREVIOUS_CANDIDATES_HEADING, pagination: str = ""
+) -> str:
+    items = "".join(candidate_list_item(name) for name in names)
+    return page_html(
+        f"""
+      <h2>Find Your Candidates</h2>
+      <p>{FIND_YOUR_CANDIDATES_TEXT}</p>
+      <div class="isogrid">
+        <ul class="list-unstyled mb-4" id="blog-page-{CANDIDATES_LEGACY_ID}">{items}</ul>
+      </div>
+      {pagination}
+      <h2 class="h-underline h-pink">{fallback_heading}</h2>
+      <p>{PREVIOUS_CANDIDATES_TEXT}</p>""",
+        title="Candidates",
+    )
+
+
+def events_page_html() -> str:
+    past_events = "".join(f"<p>{title}</p>" for title in PAST_EVENT_TITLES)
+    return page_html(
+        f"""
+      <p>{CALENDAR_INTRODUCTION}</p>
+      No events yet.
+      <div class="intro" id="intro">
+        <h2 class="h-underline h-purple">{PAST_EVENTS_HEADING}</h2>
+        {past_events}
+      </div>""",
+        title="Events",
+    )
+
+
+def build_candidates_page(html: str) -> FeedPage:
+    return build_feed_page(
+        document_soup=BeautifulSoup(html, "html.parser"),
+        importable_html=html,
+        attributes={"id": CANDIDATES_LEGACY_ID, "name": "Candidates"},
+        slug=CANDIDATES_SLUG,
+        site=None,
+    )
+
+
+def get_stream_text(stream_json: str) -> str:
+    """The text of every rich text block in a StreamField's JSON."""
+    return " ".join(
+        BeautifulSoup(block["value"], "html.parser").get_text(" ")
+        for block in json.loads(stream_json)
+        if block["type"] == RICH_TEXT_BLOCK
+    )
+
+
+def get_stream_json(stream_value) -> str:
+    """The JSON that a StreamField would save for `stream_value`."""
+    return json.dumps(stream_value.get_prep_value())
+
+
+class FallbackHeadingTest(SimpleTestCase):
+    def test_a_heading_beginning_with_each_prefix_is_a_fallback_heading(self):
+        for prefix in FALLBACK_HEADING_PREFIXES:
+            heading_text = f"{prefix.strip().title()} Candidates"
+            with self.subTest(heading_text=heading_text):
+                heading = BeautifulSoup(f"<h2>{heading_text}</h2>", "html.parser").h2
+                self.assertTrue(is_fallback_heading(heading))
+
+    def test_markup_within_the_heading_is_ignored(self):
+        heading = BeautifulSoup(
+            "<h2><span>Previous</span>\n  <em>Events</em></h2>", "html.parser"
+        ).h2
+        self.assertTrue(
+            is_fallback_heading(heading),
+            "The words of the heading are split across elements and lines, which should "
+            "be read as the one phrase that a visitor sees.",
+        )
+
+    def test_a_word_merely_beginning_with_a_prefix_is_not_a_fallback_heading(self):
+        heading = BeautifulSoup("<h2>Previously on the campaign trail</h2>", "html.parser").h2
+        self.assertFalse(
+            is_fallback_heading(heading),
+            "Each prefix ends with a space, so that only the whole word counts.",
+        )
+
+
+class BlogFallbackSectionTest(VerifiedCommentMixin, django.test.TestCase):
+    def setUp(self):
+        self.page = build_candidates_page(candidates_page_html(LISTED_CANDIDATES))
+
+    def test_the_section_from_the_heading_onwards_becomes_the_fallback_section(self):
+        fallback_text = get_stream_text(get_stream_json(self.page.fallback_section))
+        self.assertIn(PREVIOUS_CANDIDATES_HEADING, fallback_text)
+        self.assertIn(PREVIOUS_CANDIDATES_TEXT, fallback_text)
+        self.assertNotIn(FIND_YOUR_CANDIDATES_TEXT, fallback_text)
+
+    def test_the_body_no_longer_holds_the_fallback_section(self):
+        body_text = get_stream_text(get_stream_json(self.page.body))
+        self.assertIn(FIND_YOUR_CANDIDATES_TEXT, body_text)
+        self.assertNotIn(PREVIOUS_CANDIDATES_HEADING, body_text)
+        self.assertNotIn(PREVIOUS_CANDIDATES_TEXT, body_text)
+
+    def test_the_listing_has_no_next_page_and_displays_its_fallback_section(self):
+        self.assert_docstring_claim_has_checkmark(
+            documented=get_page_size_without_next_page,
+            name="get_page_size_without_next_page",
+            stems=("equal", "next page"),
+        )
+        listed_count = len(LISTED_CANDIDATES)
+        pages = Paginator(range(listed_count), self.page.page_size)
+        self.assertEqual(pages.num_pages, 1, "Every listed candidate should be on the first page.")
+        self.assertTrue(self.page.should_display_fallback(listed_count))
+        self.assertFalse(
+            self.page.should_display_fallback(self.page.page_size),
+            "A full first page hides the fallback section, which is why the page size "
+            "must exceed the number of listed items.",
+        )
+
+    def test_a_page_without_a_fallback_heading_keeps_its_section_in_the_body(self):
+        page = build_candidates_page(
+            candidates_page_html(LISTED_CANDIDATES, fallback_heading="Our Candidates' Record")
+        )
+        self.assertFalse(page.fallback_section)
+        self.assertIn(PREVIOUS_CANDIDATES_TEXT, get_stream_text(get_stream_json(page.body)))
+        self.assertEqual(page.page_size, len(LISTED_CANDIDATES))
+
+    def test_a_listing_continuing_onto_further_pages_is_reported(self):
+        last_page_number = random.randint(2, 7)
+        with self.assertLogs(
+            "underground_crm.management.commands.import_pages", level="WARNING"
+        ) as logs:
+            build_candidates_page(
+                candidates_page_html(
+                    LISTED_CANDIDATES,
+                    pagination=pagination_html(CANDIDATES_SLUG, last_page_number),
+                )
+            )
+        self.assertTrue(
+            any("[fallback]" in message and CANDIDATES_SLUG in message for message in logs.output),
+            logs.output,
+        )
+
+
+class CalendarFallbackSectionTest(VerifiedCommentMixin, django.test.TestCase):
+    def setUp(self):
+        html = events_page_html()
+        self.page = build_feed_page(
+            document_soup=BeautifulSoup(html, "html.parser"),
+            importable_html=html,
+            attributes={"id": "3453", "name": "Events"},
+            slug=EVENTS_SLUG,
+            site=None,
+            ordering=FeedPage.Ordering.SOONEST_FIRST,
+        )
+
+    def test_the_section_within_the_intro_becomes_the_fallback_section(self):
+        fallback_text = get_stream_text(get_stream_json(self.page.fallback_section))
+        self.assertIn(PAST_EVENTS_HEADING, fallback_text)
+        for title in PAST_EVENT_TITLES:
+            self.assertIn(title, fallback_text)
+        body_text = get_stream_text(get_stream_json(self.page.body))
+        self.assertIn(CALENDAR_INTRODUCTION, body_text)
+        self.assertNotIn(PAST_EVENTS_HEADING, body_text)
+
+    def test_an_empty_calendar_gets_the_default_page_size(self):
+        self.assert_docstring_claim_has_checkmark(
+            documented=get_page_size_without_next_page,
+            name="get_page_size_without_next_page",
+            stems=("never below", "DEFAULT_PAGE_SIZE"),
+        )
+        self.assertEqual(
+            self.page.page_size,
+            DEFAULT_PAGE_SIZE,
+            "The legacy calendar lists no events, so one more than its item count is "
+            "below the default page size.",
         )

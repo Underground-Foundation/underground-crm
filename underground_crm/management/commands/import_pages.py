@@ -21,6 +21,9 @@ Supported page types:
   "Event"            -> EventPage
   "Blog"             -> FeedPage (ordered newest first), with a stub BlogPost
                         for each post in its list (see build_blog_post_stubs)
+                        Both kinds of FeedPage take a section headed "Previous
+                        …" or "Past …" as their fallback_section (see
+                        extract_fallback_section).
   "Blog Post"        -> BlogPost (keeping the intro of a stub made from its
                         blog's list, and cutting the intro's text from the
                         start of the body; see build_blog_post)
@@ -102,6 +105,10 @@ from underground_crm.legacy_images import RemoteImageResolver
 from underground_crm.management.commands.importing import (
     iter_pages_breadth_first,
     read_page_graph,
+)
+from underground_crm.management.commands.legacy_api_client import (
+    FIRST_PAGE_NUMBER,
+    extract_pagination_page_numbers,
 )
 from underground_crm.models import (
     Address,
@@ -710,6 +717,74 @@ def build_feed_body_blocks(
     )
 
 
+# The beginnings of a heading (in lower case, with the space that ends the first
+# word) over a section about what a listing used to hold, such as "Previous
+# Events" or "Past Candidates". On a legacy page, such a section is shown
+# beneath a listing that has run out of items.
+FALLBACK_HEADING_PREFIXES = ("previous ", "past ")
+_HEADING_TAGS = ["h1", "h2", "h3", "h4", "h5", "h6"]
+
+
+def is_fallback_heading(heading: Tag) -> bool:
+    """Whether the text of `heading` starts with one of
+    FALLBACK_HEADING_PREFIXES, ignoring case and the markup within it."""
+    text = " ".join(heading.get_text(" ").split()).lower()
+    return text.startswith(FALLBACK_HEADING_PREFIXES)
+
+
+def extract_fallback_section(document_soup: BeautifulSoup) -> Optional[Tag]:
+    """
+    Detach the fallback section from the article of `document_soup`, and return
+    the section's elements in a new ``<div>``, or None when the article has no
+    such section.
+
+    The section begins with the first heading whose text starts with one of
+    FALLBACK_HEADING_PREFIXES, and holds that heading and each element after
+    it beside the heading (its following siblings). `document_soup` is
+    changed in place, so the caller should pass a copy when it still needs
+    the whole page.
+    """
+    article = get_body_soup(document_soup)
+    if article is None:
+        return None
+    heading = next(
+        (
+            candidate
+            for candidate in article.find_all(_HEADING_TAGS)
+            if is_fallback_heading(candidate)
+        ),
+        None,
+    )
+    if heading is None:
+        return None
+    section = document_soup.new_tag("div")
+    for element in [heading, *heading.find_next_siblings()]:
+        section.append(element.extract())
+    return section
+
+
+def has_next_listing_page(document_soup: BeautifulSoup) -> bool:
+    """Whether the legacy listing in `document_soup` links to a page after
+    its first."""
+    return any(
+        number > FIRST_PAGE_NUMBER for number in extract_pagination_page_numbers(str(document_soup))
+    )
+
+
+def get_page_size_without_next_page(listed_item_count: int) -> int:
+    """
+    A page size for a FeedPage whose listing has `listed_item_count` items,
+    which keeps all of those items on the first page with room to spare.
+
+    FeedPage.should_display_fallback displays the fallback section only when
+    the listing's first page is not full, so a page size equal to the item
+    count would hide the section behind a next page (✅). The page size is
+    never below DEFAULT_PAGE_SIZE (✅), so that a calendar listing only one or
+    two events keeps its fallback section after a few more events are added.
+    """
+    return max(listed_item_count + 1, DEFAULT_PAGE_SIZE)
+
+
 def build_feed_page(
     document_soup,
     importable_html: str,
@@ -720,14 +795,30 @@ def build_feed_page(
     ordering: str = FeedPage.Ordering.NEWEST_FIRST,
     image_resolver: Optional[ImageResolver] = None,
 ) -> FeedPage:
+    """
+    Build an unsaved FeedPage from a legacy Blog or Calendar page.
+
+    A section headed "Previous …" or "Past …" becomes the page's
+    fallback_section rather than part of its body (see
+    extract_fallback_section), and the page size then leaves the listing
+    without a next page, so that the section is displayed (see
+    get_page_size_without_next_page).
+    """
+    body_document_soup = copy.copy(document_soup)
+    fallback_section = extract_fallback_section(body_document_soup)
+    if fallback_section is not None:
+        # build_body_blocks falls back to the importable HTML in a Raw HTML
+        # block, which must not repeat the fallback section either.
+        body_soup = get_body_soup(body_document_soup)
+        importable_html = _prettify(body_soup) if body_soup is not None else ""
     kwargs = get_page_args(
-        document_soup=document_soup,
+        document_soup=body_document_soup,
         importable_html=importable_html,
         attributes=attributes,
         slug=slug,
         site=site,
         body_blocks=(
-            build_feed_body_blocks(document_soup, attributes.get("id"), image_resolver)
+            build_feed_body_blocks(body_document_soup, attributes.get("id"), image_resolver)
             if ordering == FeedPage.Ordering.NEWEST_FIRST
             else None
         ),
@@ -738,8 +829,25 @@ def build_feed_page(
         FeedPage,
         return_class(**kwargs),
     )
-    page.page_size = extract_page_size(document_soup) or DEFAULT_PAGE_SIZE
+    listed_item_count = extract_page_size(document_soup)
     page.ordering = ordering
+    if fallback_section is None:
+        page.page_size = listed_item_count or DEFAULT_PAGE_SIZE
+        return page
+    fallback_blocks = recompose_legacy_content(fallback_section, image_resolver=image_resolver)
+    page.fallback_section = json.dumps(
+        fallback_blocks or [{"type": RAW_HTML_BLOCK, "value": _prettify(fallback_section)}]
+    )
+    page.page_size = get_page_size_without_next_page(listed_item_count or 0)
+    if has_next_listing_page(document_soup):
+        logger.warning(
+            "[fallback] '%s' has a fallback section, but its legacy listing continues "
+            "onto further pages. Its page size of %d only covers the first page's "
+            "items, so the fallback section stays hidden until the page size is "
+            "raised above the number of items in the whole listing.",
+            slug,
+            page.page_size,
+        )
     return page
 
 
