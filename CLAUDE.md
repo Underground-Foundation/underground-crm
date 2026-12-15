@@ -445,6 +445,11 @@ models that have authors, then `…_having_authors` makes the most sense.
 
 For variables and functions, keyword soup is similarly frowned upon.
 
+If a variable is a Boolean, the name should be something like `is…`, `has…` or `should…`, so it's
+immediately obvious that it is going to hold a Boolean value. Maybe there is a flag triggering the
+display of something − don't name that flag "show_something", as that sounds like the actual function
+to show it. Instead, call it `should_display_something`.
+
 ## Reinvention
 
 Please use client libraries where possible − if we're calling SMTP2Go for instance, and they provide a

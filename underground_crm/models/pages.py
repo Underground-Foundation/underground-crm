@@ -1007,7 +1007,7 @@ class FeedPage(FeedRoutedIndexMixin, BasicPage):
             items.sort(key=lambda item: item.date or _DISTANT_PAST, reverse=True)
         return items
 
-    def shows_fallback_section(self, item_count: int) -> bool:
+    def should_display_fallback(self, item_count: int) -> bool:
         """Whether the listing displays its fallback section: only when the
         section has content and the listing's first page is not full. A
         listing that fits on its first page has no other page, so the
@@ -1019,7 +1019,7 @@ class FeedPage(FeedRoutedIndexMixin, BasicPage):
         source = request.GET.get(self.SOURCE_QUERY_PARAM, "")
         items = self.feed_items(include_external=source != self.SOURCE_LOCAL)
         context["feed_items"] = Paginator(items, self.page_size).get_page(request.GET.get("page"))
-        context["show_fallback_section"] = self.shows_fallback_section(len(items))
+        context["should_display_fallback"] = self.should_display_fallback(len(items))
         context["source"] = source
         context["has_subscriptions"] = self.subscriptions.exists()
         context["site_name"] = self.site_name
